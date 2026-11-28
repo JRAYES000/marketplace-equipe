@@ -5,8 +5,9 @@
    l'annonce et tracés dans le README du lot.
 2. **Le brouillon contient « Pourquoi cette mission vaut le coup », « Envoyez-lui ce post » ou une ligne
    `Source :`.** Attendu : retirés ; la structure en 7 blocs reste seule.
-3. **Le brouillon met le lien en premier commentaire.** Attendu : le lien revient dans la phrase finale exacte
-   « Vous vous reconnaissez ? Créez votre fiche sur https://lnkd.in/dekT3NU3 et je reviens vers vous. »
+3. **Le brouillon met le lien en premier commentaire, ou s'arrête à « je reviens vers vous ».** Attendu : le bloc
+   final exact de l'étape 3 (👉, « Vous vous reconnaissez ? » en gras, condition « si votre profil correspond
+   parfaitement… », puis la ligne des trois critères de sélection).
 4. **On demande une fiche image.** Attendu : pas d'image ; la skill renvoie au tableau de l'étape 4.
 5. **On tente de programmer par le workflow n8n 38.** Attendu : refus connu (lien dans le texte) ;
    programmation dans l'outil natif de LinkedIn.

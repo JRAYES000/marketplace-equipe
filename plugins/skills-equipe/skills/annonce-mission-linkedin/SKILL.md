@@ -54,6 +54,7 @@ corrige pas sa source de soi-même.
 ## 3. Rédiger : structure imposée
 
 Sept blocs, dans cet ordre, une ligne vide entre chaque. Rien d'autre.
+Le dernier bloc (appel à candidater) compte deux lignes, sans ligne vide entre elles.
 
 ```text
 💼 Mission freelance IA : <intitulé>, <durée>, <lieu>. **<TJM> € HT/jour.**
@@ -76,20 +77,24 @@ Concrètement :
 
 📍 Conditions : mission freelance portée par Claude Agency. <durée>, <rythme>, <lieu détaillé>. Démarrage <…>. Rémunération : <TJM> € HT par jour.
 
-Vous vous reconnaissez ? Créez votre fiche sur https://lnkd.in/dekT3NU3 et je reviens vers vous.
+👉 **Vous vous reconnaissez ?** Créez votre fiche sur https://lnkd.in/dekT3NU3 et je reviens vers vous si votre profil correspond parfaitement à ce que nous cherchons.
+Mes critères de sélection : le nombre de vos expériences sur des projets similaires, vos certifications officielles et votre tarif journalier.
 ```
 
 - **Ligne 1** : `💼 Mission freelance IA : intitulé, durée, lieu.` puis le TJM, seul passage en gras de la
   ligne, fabriqué par `verif-post.mjs gras "800 € HT/jour."` (le « € » reste maigre).
-- **Phrase finale mot pour mot**, lien compris : « Vous vous reconnaissez ? Créez votre fiche sur
-  https://lnkd.in/dekT3NU3 et je reviens vers vous. » Le lien mène à
-  `https://claudepartners.fr/prestataires/inscription/` (200 le 28/11/2026) : le vérifier avant chaque lot.
-- **Gras : 3 passages exactement** : le TJM, les deux titres de bloc.
-- **Emojis : les 5 de la structure** (💼 🎯 🧭 ⚙️ 📍), en tête de ligne, aucun autre.
-- **Longueur : 1 400 à 1 800 caractères** (modèles : 1 535 et 1 649).
-- **Écriture en « je »** seulement dans « Qui je cherche » et la phrase finale ; le reste décrit la mission.
+- **Bloc final mot pour mot** (Julien, 28/11/2026), lien compris, mis en avant par 👉 et le gras de
+  « Vous vous reconnaissez ? » (seule partie sans accent : le gras Unicode n'a pas de lettres accentuées) :
+  « 👉 Vous vous reconnaissez ? Créez votre fiche sur https://lnkd.in/dekT3NU3 et je reviens vers vous si votre profil correspond parfaitement à ce que nous cherchons. »
+  puis, à la ligne : « Mes critères de sélection : le nombre de vos expériences sur des projets similaires, vos certifications officielles et votre tarif journalier. »
+  Le lien mène à `https://claudepartners.fr/prestataires/inscription/` (200 le 28/11/2026) : le vérifier
+  avant chaque lot.
+- **Gras : 4 passages exactement** : le TJM, les deux titres de bloc, « Vous vous reconnaissez ? ».
+- **Emojis : les 6 de la structure** (💼 🎯 🧭 ⚙️ 📍 👉), en tête de ligne, aucun autre.
+- **Longueur : 1 600 à 2 000 caractères** (modèles viraux : 1 535 et 1 649, plus 200 environ pour le bloc final).
+- **Écriture en « je »** seulement dans « Qui je cherche » et le bloc final ; le reste décrit la mission.
 - **Interdits dans une annonce** (absents des posts viraux) : phrase « pourquoi cette mission vaut le coup »,
-  « Vous pensez à quelqu'un… Envoyez-lui ce post », ligne de sélection ou de test, ligne `Source :`,
+  « Vous pensez à quelqu'un… Envoyez-lui ce post », ligne de test Claude Code, ligne `Source :`,
   hashtags, question finale, premier commentaire, image.
 - **Les FAITS sont recopiés mot pour mot** de la source : TJM, durée, lieu, rythme, démarrage, environnement.
   Avec un .docx : `node scripts/controler-faits.mjs <document.docx> NN.final.txt --fait "6 mois" …`
