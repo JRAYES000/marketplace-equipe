@@ -14,3 +14,9 @@
   annonces 💼 affichaient toutes 800 €, les v4 de 320 à 600 €. Refaire la mesure au prochain lot.
 
 - La routine « LinkedIn - 5 Releve 48 h des annonces » avait une date de fin au 15/11/2026.
+- 28/11/2026 : décisions de Julien (1.3.0). Structure de ses deux annonces virales imposée (Fabrique
+  pédagogique IA, 116 079 impressions ; Portail de support B2B), archivées dans `posts-viraux.md`. Texte seul,
+  sans image (mesure à l'étape 4). Lien de la fiche de retour dans le corps, phrase finale exacte. Compte
+  julien-agency. Mandat présumé pour toute annonce soumise par Julien. Deux-points gardés en ligne 1.
+  Retirés : phrase « pourquoi cette mission vaut le coup », phrase d'envoi, premier commentaire, fiches image,
+  alternance avec / sans image. Programmation dans l'outil natif LinkedIn : le workflow 38 refuse les liens.

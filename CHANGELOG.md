@@ -2,6 +2,11 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 28/11/2026 (1.66.0)
+
+- annonce-mission-linkedin 1.3.0 : structure imposée, celle des deux annonces virales de Julien (sept blocs, phrase finale « Vous vous reconnaissez ? Créez votre fiche sur https://lnkd.in/dekT3NU3 et je reviens vers vous. »), modèles dans `references/posts-viraux.md`. Texte seul, sans image : médiane 647 impressions avec image contre 2 296 sans (octobre 2026, n = 3 et 4). Compte julien-agency, mandat présumé, lien dans le corps, programmation dans l'outil natif LinkedIn (le workflow 38 refuse les liens). Cas de test réécrits.
+- linkedin-mise-en-forme 1.16.1 : exception à la règle 5 pour les annonces de mission (lien de la fiche dans le corps).
+
 ## 28/11/2026 (1.65.1)
 
 - revue-qualite 1.1.3 : la grille web renvoie vers `site-ops-ecole-naturo` (ecole-naturo.fr est un site statique depuis le 28/11/2026) au lieu de `wordpress-ops-ecole-naturo`.

@@ -64,6 +64,8 @@ Une règle plus ancienne, d'une autre skill ou d'un calendrier, qui les contredi
 5. **Le lien va en premier commentaire, jamais dans le post.** On peut écrire « le lien est en
    commentaire ». Aucune précaution du type « ce texte ne donne pas un avis juridique » ou « cette
    liste ne remplace pas un audit ».
+   **Exception (Julien, 28/11/2026)** : les annonces de mission (`annonce-mission-linkedin`) gardent le lien
+   de la fiche dans leur phrase finale ; l'échec « règle 5 lien » y est attendu.
 6. **Le client visé s'arrêterait-il de faire défiler pour lire ?** Sans oui franc, on ne publie pas.
    Aucun code ne le juge : écrire la réponse, en une phrase, à côté du brouillon.
 
