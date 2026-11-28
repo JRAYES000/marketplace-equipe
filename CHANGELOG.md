@@ -2,6 +2,11 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 28/11/2026 (1.66.2)
+
+- annonce-mission-linkedin 1.3.2 : programmation de nouveau par le workflow n8n 38, dont le nœud `Preparer` admet désormais le seul lien `https://lnkd.in/dekT3NU3` dans le texte (tout autre lien reste refusé ; testé en brouillon le 28/11/2026). L'outil natif LinkedIn devient le repli. Cas de test 5 réécrit. Étape 3 : « aucune phrase > 20 mots » sur la liste « Concrètement : » devient un échec connu de `verif-post.mjs`.
+- Référence `publication-linkedin-n8n.md` : exception du lien de la fiche dans la colonne `texte`.
+
 ## 28/11/2026 (1.66.1)
 
 - annonce-mission-linkedin 1.3.1 : bloc final mis en avant (👉, « Vous vous reconnaissez ? » en gras), condition « si votre profil correspond parfaitement à ce que nous cherchons » et ligne des critères de sélection (expériences similaires, certifications officielles, tarif journalier). Gras : 4 passages ; emojis : 6 ; longueur cible 1 600 à 2 000.
