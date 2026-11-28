@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 28/11/2026 (1.66.1)
+
+- annonce-mission-linkedin 1.3.1 : bloc final mis en avant (👉, « Vous vous reconnaissez ? » en gras), condition « si votre profil correspond parfaitement à ce que nous cherchons » et ligne des critères de sélection (expériences similaires, certifications officielles, tarif journalier). Gras : 4 passages ; emojis : 6 ; longueur cible 1 600 à 2 000.
+
 ## 28/11/2026 (1.66.0)
 
 - annonce-mission-linkedin 1.3.0 : structure imposée, celle des deux annonces virales de Julien (sept blocs, phrase finale « Vous vous reconnaissez ? Créez votre fiche sur https://lnkd.in/dekT3NU3 et je reviens vers vous. »), modèles dans `references/posts-viraux.md`. Texte seul, sans image : médiane 647 impressions avec image contre 2 296 sans (octobre 2026, n = 3 et 4). Compte julien-agency, mandat présumé, lien dans le corps, programmation dans l'outil natif LinkedIn (le workflow 38 refuse les liens). Cas de test réécrits.

@@ -20,3 +20,6 @@
   julien-agency. Mandat présumé pour toute annonce soumise par Julien. Deux-points gardés en ligne 1.
   Retirés : phrase « pourquoi cette mission vaut le coup », phrase d'envoi, premier commentaire, fiches image,
   alternance avec / sans image. Programmation dans l'outil natif LinkedIn : le workflow 38 refuse les liens.
+- 28/11/2026, plus tard (1.3.1) : bloc final mis en avant (👉 et « Vous vous reconnaissez ? » en gras), condition
+  « si votre profil correspond parfaitement à ce que nous cherchons » et ligne des critères de sélection
+  (expériences similaires, certifications officielles, tarif journalier). Demande de Julien.
