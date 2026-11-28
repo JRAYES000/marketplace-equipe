@@ -104,7 +104,9 @@ Mes critères de sélection : le nombre de vos expériences sur des projets simi
 - Charger `linkedin-mise-en-forme` pour le reste de la forme (phrases, accents dans le gras, anglicismes).
 - Fichiers par annonce : `NN.md` (relecture, gras en `**…**`) et `NN.final.txt` (gras Unicode, à coller).
 - `verif-post.mjs verif` sur chaque annonce. Échecs connus et assumés : « aucun chiffre sans source » (TJM,
-  durée) et « règle 5 lien » (le lien de la fiche, voulu). Tout autre échec se corrige. La variété entre
+  durée), « règle 5 lien » (le lien de la fiche, voulu) et « aucune phrase > 20 mots » quand la phrase
+  signalée est la liste « Concrètement : » (puces sans point final, voulues par la structure ; le post viral
+  Fabrique échoue aussi sur ce critère, vérifié le 28/11/2026). Tout autre échec se corrige. La variété entre
   annonces porte sur l'intitulé et la phrase 2, pas sur la structure, qui reste identique.
 - Passe `humanizer` si la skill existe sur le poste, sans toucher à la structure ni à la phrase finale.
 
@@ -137,18 +139,18 @@ structure.
 
 ## 6. Programmer
 
-Le **workflow n8n 38 refuse tout lien dans le texte** (contrôle « lien dans le texte » du nœud `Preparer`,
-relu le 28/11/2026) : une annonce n'y passe pas. Tant que ce contrôle n'admet pas `lnkd.in/dekT3NU3` :
+Par le **workflow n8n 38** : une ligne `a_publier` par annonce dans `publications_linkedin`
+(`compte: agency`, `format: texte`, sans `premier_commentaire`, `source: annonce-mission-linkedin`) ;
+référence : `../../references/publication-linkedin-n8n.md`. Depuis le 28/11/2026, le contrôle « lien dans
+le texte » du nœud `Preparer` admet **le seul lien `https://lnkd.in/dekT3NU3`** (ponctuation finale
+tolérée) ; tout autre lien fait passer la ligne en `erreur`.
 
-- programmer chaque annonce **dans LinkedIn, outil natif de programmation**, profil Julien Rayes - Claude
-  Agency, via Claude in Chrome (comme le lot du 17/11/2026) ;
-- coller le `.final.txt`, relire le texte dans l'éditeur avant de programmer (identique au fichier, lien compris) ;
-- noter la date et l'heure affichées par LinkedIn, et le décalage horaire du navigateur, dans le README du lot ;
-- programmer d'abord **une seule** annonce, relire sa programmation, puis les autres.
+- `texte` = le `.final.txt` tel quel, lien compris ;
+- programmer d'abord **une seule** annonce, relire sa ligne (`statut`, `publier_le`), puis les autres ;
+- après le créneau, relire le post en ligne (`post_url`) : texte identique au fichier, lien cliquable.
 
-Si le workflow 38 admet un jour le lien de la fiche, revenir à une ligne `a_publier` par annonce dans
-`publications_linkedin` (`compte: agency`, `format: texte`, sans `premier_commentaire`) ; référence :
-`../../references/publication-linkedin-n8n.md`.
+Repli si le workflow 38 est en panne : outil natif de programmation de LinkedIn, profil Julien Rayes -
+Claude Agency, via Claude in Chrome ; date, heure et décalage du navigateur notés dans le README du lot.
 
 ## 7. Relire la file
 

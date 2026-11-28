@@ -23,3 +23,6 @@
 - 28/11/2026, plus tard (1.3.1) : bloc final mis en avant (👉 et « Vous vous reconnaissez ? » en gras), condition
   « si votre profil correspond parfaitement à ce que nous cherchons » et ligne des critères de sélection
   (expériences similaires, certifications officielles, tarif journalier). Demande de Julien.
+- 28/11/2026 (1.3.2) : le workflow 38 admet le seul lien `https://lnkd.in/dekT3NU3` dans le texte (nœud
+  `Preparer`, testé en brouillon). Programmation de nouveau par n8n ; l'outil natif LinkedIn devient le repli.
+  « aucune phrase > 20 mots » sur la liste « Concrètement : » devient un échec connu de `verif-post.mjs`.
