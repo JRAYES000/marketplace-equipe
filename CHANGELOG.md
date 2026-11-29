@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 29/11/2026 (1.68.0)
+
+- annonce-mission-linkedin 1.4.0 : les annonces repartent sur le profil Claude Partners (`julien-partners`, `compte: partners`), décision de Julien du 29/11/2026. Les 7 annonces déjà programmées (lignes 37 à 43 de `publications_linkedin`) basculées de `agency` à `partners` le même jour.
+
 ## 29/11/2026 (1.67.0)
 
 - Profil `julien-rayes-claude-partners` rétabli pour Claude Partners (décision de Julien du 29/11/2026) : fin de l'essai Mes Droits Chômage des 27 et 28/11.
