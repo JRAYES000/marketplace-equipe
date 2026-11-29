@@ -44,10 +44,10 @@ test('registre : quota reellement partage quelle que soit la casse d\'appel -- m
   }
 });
 
-test('validerQuotaHebdomadaire : date avec heure/fuseau refusee explicitement plutot que de fausser "meme jour"', () => {
+test('validerQuotaHebdomadaire : date avec heure/fuseau refusee explicitement (format strict garde apres le 29/11/2026)', () => {
   const entreesSemaine = [{ date: '2026-09-15' }];
-  // Avant correction : "2026-09-15T18:00:00.000Z" !== "2026-09-15" (egalite stricte) -->
-  // un 2e post le meme jour calendaire passait silencieusement.
+  // Le jour fixe l'entree du registre et la semaine du quota : un autre format
+  // trahit un appelant qui se trompe et reste refuse.
   assert.throws(
     () => validerQuotaHebdomadaire(entreesSemaine, { date: '2026-09-15T18:00:00.000Z' }),
     /hors du format attendu/

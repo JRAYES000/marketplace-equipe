@@ -25,8 +25,9 @@ lien en commentaire, aucune précaution, et le client visé doit s'arrêter de d
 Le post part d'un fait réel de Julien (mission, chiffre, cas client non nommé). Sans fait réel à y
 accrocher, on ne le rédige pas, et aucun cas n'est fabriqué pour l'illustrer.
 
-**Quota propre à la veille** : 3 posts de veille par semaine et par compte au plus, jamais deux le
-même jour. Il s'ajoute à la limite de 2 posts par jour tous types confondus : les deux s'appliquent.
+**Quota propre à la veille** : 3 posts de veille par semaine et par compte au plus. Deux posts de
+veille le même jour sont permis (règle « jamais deux le même jour » levée le 29/11/2026 : aucune
+pénalité LinkedIn documentée). Il s'ajoute à la limite de 2 posts par jour tous types confondus : les deux s'appliquent.
 
 **Forme** : `linkedin-mise-en-forme` fait foi ; cette skill ne recopie pas ses critères.
 
@@ -86,7 +87,7 @@ explicite ; seul `dry-run.js` a un repli fixture, pour `APIFY_TOKEN`.
 - **Accents** : `../../lib/valider-orthographe.js` (`validerAccents`, partagé entre les skills LinkedIn), qui ignore le contenu des
   `**…**`. En cas d'échec, `contenuFinal` devient `null` et `erreurOrthographe` porte le détail.
 - **Quota de veille** : `validerQuotaHebdomadaire` (semaine du lundi au dimanche,
-  `debutSemaineISO`) refuse un 4e post dans la semaine ou un 2e le même jour ; `erreurQuota` porte
+  `debutSemaineISO`) refuse un 4e post dans la semaine (un 2e le même jour passe) ; `erreurQuota` porte
   le détail. Compte normalisé (`julien-agency` / `julien-partners`), date au format `AAAA-MM-JJ`.
 - **Seuil fixe** : `seuilScore` vient uniquement de `reglage-score.json`. Si un seul post franchit
   le seuil dans la semaine, une seule proposition ; jamais un candidat plus faible pour compléter.

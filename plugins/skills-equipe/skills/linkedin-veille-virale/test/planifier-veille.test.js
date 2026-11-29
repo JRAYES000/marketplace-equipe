@@ -26,11 +26,16 @@ test('refuse au-dela de 3 posts la meme semaine -- cas demande', () => {
   );
 });
 
-test('refuse un second post le meme jour -- cas demande', () => {
+test('accepte un second post le meme jour sous le quota -- regle levee le 29/11/2026', () => {
   const entreesSemaine = [{ date: '2026-09-15' }];
+  assert.doesNotThrow(() => validerQuotaHebdomadaire(entreesSemaine, { date: '2026-09-15' }));
+});
+
+test('un 2e post le meme jour compte dans le quota : refuse si la semaine est deja a 3', () => {
+  const entreesSemaine = [{ date: '2026-09-15' }, { date: '2026-09-15' }, { date: '2026-09-16' }];
   assert.throws(
-    () => validerQuotaHebdomadaire(entreesSemaine, { date: '2026-09-15' }),
-    /jamais deux le meme jour/
+    () => validerQuotaHebdomadaire(entreesSemaine, { date: '2026-09-16' }),
+    /quota hebdomadaire atteint \(3\/3/
   );
 });
 

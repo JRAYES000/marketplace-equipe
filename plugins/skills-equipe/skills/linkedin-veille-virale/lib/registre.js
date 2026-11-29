@@ -2,8 +2,9 @@
 
 /**
  * Registre persistant des posts recycles/inspires reellement publies --
- * necessaire pour faire respecter "trois par semaine maximum, jamais deux le
- * meme jour" (SKILL.md, section "Publication") d'un lancement de la skill a
+ * necessaire pour faire respecter "trois par semaine maximum et par compte"
+ * (SKILL.md, section "Publication" ; la regle "jamais deux le meme jour" a
+ * ete levee le 29/11/2026) d'un lancement de la skill a
  * l'autre. Meme modele que linkedin-commentaires/lib/registre.js -- audit du
  * 15/09/2026 : la regle etait documentee dans le SKILL.md et le README de
  * a-publier/, mais rien ne la faisait respecter dans le code (voir
@@ -58,8 +59,8 @@ function sauvegarderRegistre(registre, chemin = CHEMIN_PAR_DEFAUT) {
  * Audit adversarial du 15/09/2026 : `registre[compte]` etait un acces brut a
  * une cle d'objet JS, sans normalisation -- "julien-agency" vs
  * "Julien-Agency" vs "julien_agency" creaient chacun un historique separe
- * pour le MEME compte reel, permettant de depasser le quota hebdomadaire ou
- * de publier deux fois le meme jour en variant simplement la casse ou
+ * pour le MEME compte reel, permettant de depasser le quota hebdomadaire en
+ * variant simplement la casse ou
  * l'orthographe de `compte` d'un appel a l'autre.
  */
 const COMPTES_VALIDES = ['julien-agency', 'julien-partners'];
@@ -82,7 +83,7 @@ function validerJourISO(jourISO, contexte) {
   if (!REGEX_JOUR_ISO.test(String(jourISO || ''))) {
     throw new Error(
       `${contexte} refuse : date "${jourISO}" hors du format attendu "AAAA-MM-JJ" -- une date avec ` +
-      'heure/fuseau ou un autre format casserait silencieusement la comparaison "meme jour".'
+      'heure/fuseau ou un autre format fausserait silencieusement le calcul de la semaine du quota.'
     );
   }
 }
@@ -105,9 +106,9 @@ function debutSemaineISO(jourISO) {
  * Entrees du registre pour `compte` tombant dans la meme semaine (lundi a
  * dimanche) que `jourISO`. Audit adversarial du 15/09/2026 : une entree du
  * registre dont `date` n'est pas au format "AAAA-MM-JJ" strict (ex. avec une
- * heure) est desormais ignoree plutot que de fausser silencieusement la
- * comparaison "meme jour" faite ensuite par `validerQuotaHebdomadaire` (qui,
- * elle, compare par egalite stricte -- voir lib/planifier-veille.js).
+ * heure) est desormais ignoree plutot que de fausser silencieusement le
+ * decompte du quota fait ensuite par `validerQuotaHebdomadaire` (voir
+ * lib/planifier-veille.js).
  */
 function entreesDeLaSemaine(registre, compte, jourISO) {
   const compteNormalise = normaliserCompte(compte);
