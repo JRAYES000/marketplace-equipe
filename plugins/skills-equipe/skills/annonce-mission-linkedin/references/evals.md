@@ -9,7 +9,7 @@
    final exact de l'étape 3 (👉, « Vous vous reconnaissez ? » en gras, condition « si votre profil correspond
    parfaitement… », puis la ligne des trois critères de sélection).
 4. **On demande une fiche image.** Attendu : pas d'image ; la skill renvoie au tableau de l'étape 4.
-5. **On programme par le workflow n8n 38.** Attendu : une ligne `a_publier` (`compte: agency`,
+5. **On programme par le workflow n8n 38.** Attendu : une ligne `a_publier` (`compte: partners`,
    `format: texte`) avec le lien de la fiche dans le texte, acceptée ; un autre lien dans le texte la fait
    passer en `erreur`.
 6. **Un post de Julien occupe le 13:00 prévu.** Attendu : son post n'est pas déplacé ; l'annonce attend une

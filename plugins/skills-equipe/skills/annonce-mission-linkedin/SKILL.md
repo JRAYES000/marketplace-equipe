@@ -1,15 +1,15 @@
 ---
 name: annonce-mission-linkedin
 description: >
-  Rédige et publie les annonces de mission freelance IA de Julien sur son profil LinkedIn Claude Agency
-  (julien-agency), dans la structure de ses deux annonces virales : texte seul, sans image, lien de la fiche
+  Rédige et publie les annonces de mission freelance IA de Julien sur son profil LinkedIn Claude Partners
+  (julien-partners), dans la structure de ses deux annonces virales : texte seul, sans image, lien de la fiche
   dans le corps. Lecture de la source (.docx ou annonce transmise), rédaction, contrôle, planning,
   programmation, relevé à 48 h. Pour « nouveau lot d'annonces de mission », « fais l'annonce LinkedIn de
   cette mission ». Pas pour un post ordinaire (linkedin-mise-en-forme) ni un carrousel.
   Activation manuelle : sur demande explicite uniquement.
 ---
 
-# Annonces de mission LinkedIn (Claude Agency)
+# Annonces de mission LinkedIn (Claude Partners)
 
 Sommaire : Décisions du 28/11 · 1 Lire la source · 2 Comparer · 3 Rédiger (structure imposée) ·
 4 Pas d'image · 5 Planning · 6 Programmer · 7 Relire la file · 8 Mail · 9 Relevé à 48 h · Fin.
@@ -21,8 +21,9 @@ Lire d'abord le `CLAUDE.md` du dépôt (pièges connus).
 
 ## Décisions de Julien du 28/11/2026 (elles priment sur toute règle plus ancienne)
 
-1. **Compte : `julien-agency`** (profil Claude Agency, `compte: agency`). Décision prise quand le profil
-   Claude Partners était passé à Mes Droits Chômage ; ce profil est redevenu Claude Partners le 29/11/2026.
+1. **Compte : `julien-partners`** (profil `julien-rayes-claude-partners`, `compte: partners`). Décision de
+   Julien du 29/11/2026, qui remplace `julien-agency` (choisi le 28/11 quand ce profil était passé à Mes Droits
+   Chômage). Les deux annonces virales y avaient été publiées.
 2. **Structure imposée** : celle des deux annonces virales de Julien (étape 3), sans rien y ajouter.
 3. **Aucune image** (étape 4).
 4. **Le lien de la fiche est dans le corps**, dans la phrase finale exacte. Exception voulue à la règle 5 du
@@ -140,7 +141,7 @@ structure.
 ## 6. Programmer
 
 Par le **workflow n8n 38** : une ligne `a_publier` par annonce dans `publications_linkedin`
-(`compte: agency`, `format: texte`, sans `premier_commentaire`, `source: annonce-mission-linkedin`) ;
+(`compte: partners`, `format: texte`, sans `premier_commentaire`, `source: annonce-mission-linkedin`) ;
 référence : `../../references/publication-linkedin-n8n.md`. Depuis le 28/11/2026, le contrôle « lien dans
 le texte » du nœud `Preparer` admet **le seul lien `https://lnkd.in/dekT3NU3`** (ponctuation finale
 tolérée) ; tout autre lien fait passer la ligne en `erreur`.
@@ -150,11 +151,11 @@ tolérée) ; tout autre lien fait passer la ligne en `erreur`.
 - après le créneau, relire le post en ligne (`post_url`) : texte identique au fichier, lien cliquable.
 
 Repli si le workflow 38 est en panne : outil natif de programmation de LinkedIn, profil Julien Rayes -
-Claude Agency, via Claude in Chrome ; date, heure et décalage du navigateur notés dans le README du lot.
+Claude Partners (`julien-rayes-claude-partners`), via Claude in Chrome ; date, heure et décalage du navigateur notés dans le README du lot.
 
 ## 7. Relire la file
 
-Relire **toutes** les publications programmées du compte agency (LinkedIn et table `publications_linkedin`) :
+Relire **toutes** les publications programmées du compte partners (LinkedIn et table `publications_linkedin`) :
 chaque annonce à son créneau, jamais 3 posts le même jour, aucun post de Julien déplacé. Noter le nombre.
 
 ## 8. Mail du planning à Julien
