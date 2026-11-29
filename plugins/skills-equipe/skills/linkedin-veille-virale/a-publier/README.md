@@ -33,7 +33,8 @@ garde-fous d'ecriture que le carrousel (gras Unicode, 3-5 emojis, 1300-1900 cara
 interrogative, 0-2 hashtags, aucun interdit, chiffre source, accents), pas encore natifs a
 `linkedin-veille-virale` mais explicitement demandes pour ce livrable.
 
-**Regle de publication -- trois maximum, jamais deux le meme jour** : verifiee par
+**Regle de publication -- trois maximum par semaine** (la regle "jamais deux le meme jour" a ete
+levee le 29/11/2026 par Julien, aucune penalite LinkedIn documentee) : verifiee par
 `validerQuotaHebdomadaire` (voir "Methode de publication" plus bas, corrige le 15/09/2026) des
 qu'un post est reellement enregistre dans `data/registre-veille.json` apres programmation --
 espacer les 3 nouveaux posts sur au moins 3 jours differents si le GO de Julien les valide tous,
@@ -74,7 +75,7 @@ connectes -- voir `references/actions-composio.md`), un par jour distinct :
 notees a partir d'une vue du tableau de bord Buffer reglee sur le fuseau Minsk (GMT+3) au lieu de
 Paris (GMT+2) -- corrige ici a l'heure reelle en fuseau Paris, verifiee dans l'editeur du post
 (pas dans la vue liste). La programmation elle-meme n'a pas ete touchee : la regle du brief qui
-compte ("jamais deux posts le meme jour") reste respectee dans les deux cas. Le troisieme
+compte ("jamais deux posts le meme jour", levee depuis le 29/11/2026) restait respectee dans les deux cas. Le troisieme
 (Justin Welsh) affichait deja la bonne heure en vue Paris, non decale.
 
 **Codie Sanchez avancee a 19h00 (15/09/2026, plus tard dans la journee)** : sur demande explicite,
@@ -159,11 +160,11 @@ await publierPost({
 });
 ```
 
-Respecter la regle "trois maximum, jamais deux le meme jour" quelle que soit la methode utilisee
+Respecter la regle "trois maximum par semaine et par compte" quelle que soit la methode utilisee
 -- **desormais verifiee par du code, pas seulement une consigne a suivre** (corrige le
 15/09/2026) : `lib/planifier-veille.js` (`validerQuotaHebdomadaire`) refuse explicitement si un
-registre reel (`data/registre-veille.json`, `lib/registre.js`) montre le quota deja atteint ou le
-jour deja pris. `dry-run.js` applique ce controle avant de retenir un candidat. **Ce registre ne
+registre reel (`data/registre-veille.json`, `lib/registre.js`) montre le quota deja atteint (un
+jour deja pris ne bloque plus depuis le 29/11/2026). `dry-run.js` applique ce controle avant de retenir un candidat. **Ce registre ne
 se remplit pas tout seul** : une fois un post reellement programme (Buffer) ou publie
 (`publierPost`), enregistrer l'evenement explicitement --
 

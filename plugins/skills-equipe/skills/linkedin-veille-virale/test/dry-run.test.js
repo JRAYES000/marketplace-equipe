@@ -43,9 +43,8 @@ test('quota hebdomadaire deja atteint (registre reel) -- refuse le candidat malg
   const compte = 'julien-agency';
   const config = reglages[compte];
   // La fixture est datee au lundi 2026-09-14 (MAINTENANT_FIXTURE) : 3 posts
-  // deja "publies" plus tot la meme semaine (mardi a jeudi, donc PAS le
-  // 14 -- sinon c'est la regle "jamais deux le meme jour" qui refuserait en
-  // premier, pas celle testee ici) pour saturer le quota hebdomadaire.
+  // deja "publies" plus tot la meme semaine (mardi a jeudi) pour saturer le
+  // quota hebdomadaire.
   const cheminRegistre = path.join(os.tmpdir(), `registre-veille-test-${Date.now()}-${Math.random()}.json`);
   fs.writeFileSync(
     cheminRegistre,
@@ -70,7 +69,7 @@ test('quota hebdomadaire deja atteint (registre reel) -- refuse le candidat malg
   }
 });
 
-test('deja un post publie le meme jour (registre reel) -- refuse malgre un quota hebdomadaire non atteint', async () => {
+test('deja un post publie le meme jour (registre reel) -- accepte, quota hebdomadaire non atteint (regle levee le 29/11/2026)', async () => {
   const compte = 'julien-partners';
   const config = reglages[compte];
   // MAINTENANT_FIXTURE = 2026-09-14T12:00:00.000Z -> aujourdhui = 2026-09-14.
@@ -79,8 +78,9 @@ test('deja un post publie le meme jour (registre reel) -- refuse malgre un quota
 
   try {
     const resultat = await executerPourCompte(compte, config, { cheminRegistre });
-    assert.equal(resultat.contenuFinal, null, 'contenuFinal doit etre null : deja publie ce jour');
-    assert.match(resultat.erreurQuota, /jamais deux le meme jour/);
+    assert.equal(resultat.erreurQuota, null, 'un 2e post le meme jour ne doit plus etre refuse');
+    assert.equal(resultat.quotaDejaUtiliseCetteSemaine, 1);
+    assert.ok(resultat.contenuFinal && resultat.contenuFinal.length > 0, 'contenuFinal attendu');
   } finally {
     fs.rmSync(cheminRegistre, { force: true });
   }

@@ -1,5 +1,11 @@
 # linkedin-veille-virale : historique et décisions datées
 
+**29/11/2026** : règle « jamais deux posts le même jour » levée par Julien. Posée sans source le
+26/08, codée le 15/09 ; aucune pénalité LinkedIn documentée (seulement des affirmations de blogs non
+sourcées ; Buffer, sur 2 M de posts, trouve de meilleurs résultats par post quand la fréquence
+monte). Le quota de 3 posts de veille par semaine et par compte reste. Les mentions de la règle
+plus bas sont historiques.
+
 Ancien corps de `SKILL.md`, conservé tel quel au 2026-11-21 lors de sa réduction aux règles en
 vigueur. Les règles actuelles sont dans `SKILL.md`. Les chemins `references/…` ci-dessous
 désignent le dossier `references/` du plugin (`../../references/` depuis la skill).

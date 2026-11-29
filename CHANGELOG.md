@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 29/11/2026 (1.69.0)
+
+- linkedin-veille-virale 0.6.0 : règle « jamais deux posts le même jour » levée (décision de Julien du 29/11/2026, aucune pénalité LinkedIn documentée). `validerQuotaHebdomadaire` ne refuse plus un 2e post le même jour ; le quota de 3 posts de veille par semaine et par compte reste.
+
 ## 29/11/2026 (1.68.0)
 
 - annonce-mission-linkedin 1.4.0 : les annonces repartent sur le profil Claude Partners (`julien-partners`, `compte: partners`), décision de Julien du 29/11/2026. Les 7 annonces déjà programmées (lignes 37 à 43 de `publications_linkedin`) basculées de `agency` à `partners` le même jour.
