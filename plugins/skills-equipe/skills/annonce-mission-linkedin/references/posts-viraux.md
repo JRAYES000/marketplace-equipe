@@ -1,7 +1,7 @@
 # Les deux annonces virales de Julien (modèles de structure)
 
-Relues le 28/11/2026 sur leur page publique LinkedIn (`lire-page.py`). Publiées sur l'ancien profil
-Claude Partners (devenu Mes Droits Chômage le 27/11/2026). Aucune image, lien dans le corps.
+Relues le 28/11/2026 sur leur page publique LinkedIn (`lire-page.py`). Publiées sur le profil
+Claude Partners (`julien-rayes-claude-partners`). Aucune image, lien dans le corps.
 
 | Post | Publié | Impressions | Réactions | Commentaires | Source |
 |---|---|---|---|---|---|

@@ -548,9 +548,9 @@ const dire = (bon, nom, detail) => ({ bon, nom, detail });
  * compte, du plus recent au plus ancien (5 au plus) ; le premier tient lieu de `precedent`, et le
  * critere "variete sur les 5 derniers posts" s'ajoute. Retourne { resultats, passes, total }.
  */
-// Plafonds par compte (27/11/2026) : julien-mdc (Mes Droits Chômage) monte a 8 passages en gras et demande 3 a 8 emojis
+// Plafonds par compte : { 'julien-xxx': { grasMax, emojisMin, emojisMax } }. Aucun depuis le retrait de julien-mdc (29/11/2026)
 // (demande de Julien : plus de gras, des emojis pour la lisibilite). Les autres comptes gardent 4 gras et 0 a 6 emojis.
-export const LIMITES_PAR_COMPTE = { 'julien-mdc': { grasMax: 8, emojisMin: 3, emojisMax: 8 } };
+export const LIMITES_PAR_COMPTE = {};
 export const LIMITES_DEFAUT = { grasMax: 4, emojisMin: 0, emojisMax: 6 };
 
 export function verifierTexte(corps, { precedent, precedents, nomsPropres = [], offre, limites = LIMITES_DEFAUT } = {}) {

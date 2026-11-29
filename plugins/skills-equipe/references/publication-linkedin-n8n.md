@@ -12,7 +12,7 @@ Par le MCP `n8n` : `add_data_table_rows` (table `GCjlt3vNRlqbBfUB`, projet `2MVl
 
 | Colonne | Valeur |
 |---|---|
-| `compte` | `agency` (Claude Agency), `mdc` (Mes Droits Chômage) ou `partners` (même profil que `mdc`, plus utilisé depuis le 27/11/2026) |
+| `compte` | `agency` (Claude Agency, profil `julien-rayes`) ou `partners` (Claude Partners, profil `julien-rayes-claude-partners`) ; `mdc` est refusé depuis le 29/11/2026 |
 | `format` | `texte`, `image`, `carrousel` (document PDF) ou `video` (MP4, depuis le 27/11/2026) |
 | `texte` | le post, 3 000 caractères au plus ; `**mot**` est converti en gras Unicode ; **aucun lien** (refusé), sauf `https://lnkd.in/dekT3NU3` (fiche prestataire des annonces de mission, permis depuis le 28/11/2026) |
 | `media_url` | image, PDF ou MP4 : URL **https publique** que n8n peut télécharger (pas un fichier local). Vidéo : LinkedIn la récupère lui-même par `LINKEDIN_UPLOAD_VIDEO` (Composio), qui attend qu'elle soit prête |

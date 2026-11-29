@@ -836,15 +836,15 @@ test("offre : sans --offre, meme avec la ligne dans le .md, l'exception ne s'app
   assert.equal(r.stdout.includes("Exception « offre »"), false);
 });
 
-test("limites par compte : julien-mdc accepte 8 gras et exige 3 a 8 emojis (27/11/2026)", async () => {
-  const { LIMITES_PAR_COMPTE } = await import("../scripts/lib.mjs");
+test("limites par compte : un plafond de 8 gras et 3 a 8 emojis passe a verifierTexte", async () => {
+  const L = { grasMax: 8, emojisMin: 3, emojisMax: 8 };
   const mots = ["un", "deux", "trois", "quatre", "cinq", "six"];
   const corps = "Une accroche simple et claire.\n\n" + mots.map((m) => `Phrase courte. **Point ${m}**`).join("\n\n");
   const nom = (r, debut) => r.resultats.find((x) => x.nom.startsWith(debut));
   assert.equal(nom(verifierTexte(corps), "gras :").bon, false);
-  const mdc = verifierTexte(corps, { limites: LIMITES_PAR_COMPTE["julien-mdc"] });
+  const mdc = verifierTexte(corps, { limites: L });
   assert.equal(nom(mdc, "gras :").bon, true);
   assert.equal(nom(mdc, "3 a 8 emojis").bon, false);
-  const avecEmojis = verifierTexte("Une accroche simple.\n\n✅ un\n\n✅ deux\n\n✅ trois", { limites: LIMITES_PAR_COMPTE["julien-mdc"] });
+  const avecEmojis = verifierTexte("Une accroche simple.\n\n✅ un\n\n✅ deux\n\n✅ trois", { limites: L });
   assert.equal(nom(avecEmojis, "3 a 8 emojis").bon, true);
 });

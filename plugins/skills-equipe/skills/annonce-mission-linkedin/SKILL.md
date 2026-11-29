@@ -21,8 +21,8 @@ Lire d'abord le `CLAUDE.md` du dépôt (pièges connus).
 
 ## Décisions de Julien du 28/11/2026 (elles priment sur toute règle plus ancienne)
 
-1. **Compte : `julien-agency`** (profil Claude Agency, `compte: agency`). L'ancien profil Claude Partners est
-   devenu Mes Droits Chômage le 27/11/2026 : rien n'y est publié.
+1. **Compte : `julien-agency`** (profil Claude Agency, `compte: agency`). Décision prise quand le profil
+   Claude Partners était passé à Mes Droits Chômage ; ce profil est redevenu Claude Partners le 29/11/2026.
 2. **Structure imposée** : celle des deux annonces virales de Julien (étape 3), sans rien y ajouter.
 3. **Aucune image** (étape 4).
 4. **Le lien de la fiche est dans le corps**, dans la phrase finale exacte. Exception voulue à la règle 5 du
