@@ -26,7 +26,7 @@ export function fileDepuisN8n(lignes, { statut = "a_publier" } = {}) {
   return lignes.filter((l) => l && l.statut === statut).map((l) => {
     const t = new Date(l.publier_le);
     if (!l.publier_le || Number.isNaN(t.getTime())) throw new Error(`Ligne ${l.id ?? "?"} : publier_le illisible (${l.publier_le}).`);
-    const compte = { agency: "julien-agency", partners: "julien-partners", mdc: "julien-mdc" }[String(l.compte || "").replace(/^julien-/, "")];
+    const compte = { agency: "julien-agency", partners: "julien-partners" }[String(l.compte || "").replace(/^julien-/, "")];
     if (!compte) throw new Error(`Ligne ${l.id ?? "?"} : compte inconnu (${l.compte}).`);
     return { ...paris(t), instant: t.toISOString(), compte, format: FORMATS[l.format] || "?", texte: String(l.texte || ""), id: l.id };
   }).sort((a, b) => a.instant.localeCompare(b.instant));

@@ -2,6 +2,14 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 29/11/2026 (1.67.0)
+
+- Profil `julien-rayes-claude-partners` rétabli pour Claude Partners (décision de Julien du 29/11/2026) : fin de l'essai Mes Droits Chômage des 27 et 28/11.
+- linkedin-mise-en-forme 1.17.0 : compte `julien-mdc` retiré (section de règles, préfixe `m<N>`, plafonds `LIMITES_PAR_COMPTE`, regex de `controle-avant-publication.mjs`). Le mécanisme des plafonds par compte reste, vide. Tests : mêmes 6 échecs CLI qu'avant le changement, aucun nouveau.
+- analyse-lundi-linkedin 1.3.3, linkedin-carrousel 1.12.4, linkedin-commentaires 1.3.5, linkedin-veille-virale 0.4.4 : l'avertissement « compte recyclé » devient une note d'une ligne sur le profil rétabli.
+- annonce-mission-linkedin 1.3.3 : la décision du 28/11 (compte `julien-agency`) reste ; sa justification est mise à jour.
+- `lib/file-n8n.mjs` et référence `publication-linkedin-n8n.md` : `mdc` retiré (le workflow 38 refuse ce compte depuis le 29/11/2026).
+
 ## 28/11/2026 (1.66.2)
 
 - annonce-mission-linkedin 1.3.2 : programmation de nouveau par le workflow n8n 38, dont le nœud `Preparer` admet désormais le seul lien `https://lnkd.in/dekT3NU3` dans le texte (tout autre lien reste refusé ; testé en brouillon le 28/11/2026). L'outil natif LinkedIn devient le repli. Cas de test 5 réécrit. Étape 3 : « aucune phrase > 20 mots » sur la liste « Concrètement : » devient un échec connu de `verif-post.mjs`.
