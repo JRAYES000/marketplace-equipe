@@ -66,7 +66,7 @@ lui, reste inchange) :
 
 | Fichier | Contenu | Remplacement |
 |---|---|---|
-| `logo-claude-agency-512.png` | Logo reel Claude Agency (soleil 8 branches, terracotta), 512x512, depuis `JRAYES000/CLAUDEAGENCY` (`app/public/logo.png`) | Remplacer le fichier suffit |
+| `logo-claude-agency-512.png` | Logo commun Claude Agency et Claude Partners depuis le 01/12/2026 : symbole réseau (hexagone terracotta, moyeu relié à trois nœuds), 512x512, rendu depuis `claudepartners-fr/src/data/logo-symbole.mjs` ; remplace le soleil à 8 branches, trop proche du logo d'Anthropic | Remplacer le fichier suffit |
 | `logo-claude-partners.svg` | Logo reel Claude Partners (medaille, coche evidee), vectoriel, releve en direct sur claudepartners.fr (`header svg`) | Remplacer le fichier suffit |
 | `photo-julien-rayes.png` | Photo de Julien, affichee en medaillon <=240px de large (96px reel dans les gabarits) sur chaque diapo | **Provisoire au 24/09/2026** : capture d'ecran de son profil LinkedIn (`linkedin.com/in/julien-rayes`), ~362x389px -- pas le fichier original (son URL contient des jetons que l'outil de navigation bloque d'extraire, mesure de confidentialite). Suffisant pour un medaillon <=240px (verifie visuellement, aucun flou a 96px), mais A REMPLACER par le fichier source des que Julien le fournit -- remplacer ce meme fichier suffit, aucun changement de template |
 | `fonts/bricolage-grotesque-variable.woff2`, `fonts/schibsted-grotesk-variable.woff2` | Polices variables completes (poids 200-900 / 400-900) | -- |
