@@ -1,5 +1,6 @@
 ---
 name: annonce-mission-linkedin
+disable-model-invocation: true
 description: >
   Rédige et publie les annonces de mission freelance IA de Julien sur son profil LinkedIn Claude Partners
   (julien-partners), dans la structure de ses deux annonces virales : texte seul, sans image, lien de la fiche

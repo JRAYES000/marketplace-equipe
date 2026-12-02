@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 02/12/2026 (1.69.2)
+
+- 11 skills passent en `disable-model-invocation: true` : analyse-lundi-linkedin, annonce-mission-linkedin, creation-page-web, fonce, france-travail-extraction, linkedin-carrousel, linkedin-commentaires, linkedin-veille-virale, parallelisation-et-routage, phrase-magique, revue-qualite. Elles sortent de la liste chargée au démarrage de chaque session (~4 000 jetons gagnés par session) et ne se lancent plus que par leur commande `/skills-equipe:<nom>`. linkedin-mise-en-forme reste invocable par Claude : les autres skills LinkedIn la chargent.
+
 ## 29/11/2026 (1.69.0)
 
 - linkedin-veille-virale 0.6.0 : règle « jamais deux posts le même jour » levée (décision de Julien du 29/11/2026, aucune pénalité LinkedIn documentée). `validerQuotaHebdomadaire` ne refuse plus un 2e post le même jour ; le quota de 3 posts de veille par semaine et par compte reste.

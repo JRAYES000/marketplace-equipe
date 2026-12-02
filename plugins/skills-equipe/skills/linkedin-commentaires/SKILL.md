@@ -1,5 +1,6 @@
 ---
 name: linkedin-commentaires
+disable-model-invocation: true
 description: >
   Trouve des posts LinkedIn de moins de 4 h chez les comptes cibles et rédige un commentaire, ou
   une réponse à un commentaire reçu, pour julien-agency ou julien-partners. Pour « les
