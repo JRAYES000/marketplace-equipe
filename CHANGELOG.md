@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 02/12/2026 (1.71.0)
+
+- annonce-mission-linkedin 1.5.0 : routine hebdomadaire Upwork par les workflows n8n 101 (sélection, anti-doublon `upwork_annonces`, rédaction, programmation mardi, jeudi, samedi sur partners, fiche Notion, e-mail) et 102 (relevé à 48 h, bilan mensuel). Pour ces annonces, Julien lève les trois accords et autorise le samedi (décision du 02/12/2026).
+
 ## 02/12/2026 (1.70.0)
 
 - phrase-magique 1.12.0 : 4 à 8 questions de cadrage au lieu de 4 (décision de Julien du 02/12/2026). Au-delà de 4, deux appels `AskUserQuestion` enchaînés aussitôt, sans rien produire entre les deux ; jamais de troisième appel ni de questions après production.

@@ -26,3 +26,7 @@
 - 28/11/2026 (1.3.2) : le workflow 38 admet le seul lien `https://lnkd.in/dekT3NU3` dans le texte (nœud
   `Preparer`, testé en brouillon). Programmation de nouveau par n8n ; l'outil natif LinkedIn devient le repli.
   « aucune phrase > 20 mots » sur la liste « Concrètement : » devient un échec connu de `verif-post.mjs`.
+- 02/12/2026 (1.5.0) : routine Upwork hebdomadaire confiée à n8n (workflows 101 et 102). Choix de Julien :
+  publication directe sans validation, mardi, jeudi et samedi, exécution n8n, clients hors France en repli,
+  relevé à 48 h et bilan mensuel. Essais à blanc du 02/12 : 125 à 134 annonces lues, 26 à 43 candidates, 2 ou 3
+  retenues ; textes trop longs et budget de 200 $ corrigés avant activation.
