@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 02/12/2026 (1.70.0)
+
+- phrase-magique 1.12.0 : 4 à 8 questions de cadrage au lieu de 4 (décision de Julien du 02/12/2026). Au-delà de 4, deux appels `AskUserQuestion` enchaînés aussitôt, sans rien produire entre les deux ; jamais de troisième appel ni de questions après production.
+
 ## 02/12/2026 (1.69.2)
 
 - 11 skills passent en `disable-model-invocation: true` : analyse-lundi-linkedin, annonce-mission-linkedin, creation-page-web, fonce, france-travail-extraction, linkedin-carrousel, linkedin-commentaires, linkedin-veille-virale, parallelisation-et-routage, phrase-magique, revue-qualite. Elles sortent de la liste chargée au démarrage de chaque session (~4 000 jetons gagnés par session) et ne se lancent plus que par leur commande `/skills-equipe:<nom>`. linkedin-mise-en-forme reste invocable par Claude : les autres skills LinkedIn la chargent.
