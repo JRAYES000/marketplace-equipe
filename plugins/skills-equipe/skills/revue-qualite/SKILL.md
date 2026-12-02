@@ -1,5 +1,6 @@
 ---
 name: revue-qualite
+disable-model-invocation: true
 description: >
   Revue de fin de tâche avant de rendre un travail : relit la demande et les livrables réels,
   contrôle le socle et la grille du type (web/SEO, réseaux sociaux), donne 3 corrections

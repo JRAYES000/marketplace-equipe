@@ -1,5 +1,6 @@
 ---
 name: phrase-magique
+disable-model-invocation: true
 description: >
   Disposition exigeante tenue toute la session : 4 questions de cadrage en un appel, critères de
   réussite binaires repris à la fin, aucun « vérifié » sans preuve, périmètre tenu, contradicteur.

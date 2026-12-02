@@ -1,5 +1,6 @@
 ---
 name: parallelisation-et-routage
+disable-model-invocation: true
 description: >
   Route une demande vers un sous-agent au bon modèle et au bon effort (Sonnet 5.5 effort bas, Sonnet 5.5, Opus 5.5) et parallélise un lot
   d'unités indépendantes en vagues, en déléguant le moins possible. Pour « parallélise », « lance

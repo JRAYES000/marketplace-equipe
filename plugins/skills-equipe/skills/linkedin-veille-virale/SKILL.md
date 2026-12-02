@@ -1,5 +1,6 @@
 ---
 name: linkedin-veille-virale
+disable-model-invocation: true
 description: >
   Surveille les comptes LinkedIn suivis, repère les posts au meilleur score d'engagement et rédige
   un post inspiré, ancré sur un fait réel de Julien, pour julien-agency ou julien-partners. Pour

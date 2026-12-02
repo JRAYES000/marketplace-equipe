@@ -1,5 +1,6 @@
 ---
 name: fonce
+disable-model-invocation: true
 description: >
   Mode autonome : pose une condition de fin vérifiable (/goal), exécute la demande de bout en bout
   sans poser de question, note ses hypothèses et ne rend qu'un récap final. Pour « /fonce »,

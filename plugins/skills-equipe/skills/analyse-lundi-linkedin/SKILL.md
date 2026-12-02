@@ -1,5 +1,6 @@
 ---
 name: analyse-lundi-linkedin
+disable-model-invocation: true
 description: >
   Analyse hebdomadaire des comptes LinkedIn Claude Agency et Claude Partners : relevé des
   chiffres, médianes par format (texte, image, carrousel) calculées par script, rapport à forme

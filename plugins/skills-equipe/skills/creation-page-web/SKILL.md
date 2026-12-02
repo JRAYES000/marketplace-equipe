@@ -1,5 +1,6 @@
 ---
 name: creation-page-web
+disable-model-invocation: true
 description: >
   Consignes par défaut d'une page web à créer ou refaire (landing, page de site, page HTML,
   artifact, maquette) : design non générique (impeccable si disponible), textes humanisés, gras

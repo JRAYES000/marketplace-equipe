@@ -1,5 +1,6 @@
 ---
 name: linkedin-carrousel
+disable-model-invocation: true
 description: >
   Compose, rend en PDF et publie un carrousel LinkedIn pour Claude Agency ou Claude Partners à
   partir d'un sujet, avec garde-fous d'écriture et contrôle du rendu. Pour « fais-moi un

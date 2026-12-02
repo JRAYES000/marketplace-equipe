@@ -209,6 +209,8 @@ session au démarrage.
 
 Une skill qui se déclenche sans qu'on l'ait demandée est un bug.
 
+Depuis le 02/12/2026, chaque skill porte aussi `disable-model-invocation: true` dans son frontmatter (sauf `linkedin-mise-en-forme`, que les autres skills LinkedIn chargent) : elle sort de la liste chargée au démarrage des sessions et ne se lance que par `/skills-equipe:<nom>`. Toute nouvelle skill reprend cette ligne.
+
 **Cette règle ne vaut que pour nos skills.** Les modules externes listés dans le
 README — `superpowers` en particulier, qui se lance seul quand le travail est
 compliqué — peuvent s'activer automatiquement. C'est accepté et ce n'est pas à
