@@ -34,6 +34,8 @@ Lire d'abord le `CLAUDE.md` du dépôt (pièges connus).
    Agency ». Ne pas redemander de confirmation écrite.
 6. **Deux-points après « IA »** dans la ligne 1, jamais de tiret long (les originaux en avaient un ; choix
    de Julien).
+7. **Dollars Upwork en euros, 1 pour 1** (Julien, 02/12/2026) : 800 $ par jour s'écrit 800 € par jour,
+   15 à 35 $/h s'écrit « entre 15 et 35 € de l'heure ». Aucun taux de change ; ce n'est pas un écart de fait.
 
 Trois accords distincts de l'utilisateur, dans la conversation en cours : textes, planning, programmation.
 Rien n'est programmé avant le troisième. Aucun mail n'est envoyé par outil.
@@ -50,7 +52,7 @@ accords), **samedi autorisé**, mandat présumé pour toute annonce choisie par 
   **Anti-doublon** : table n8n `upwork_annonces` (`KuotLs0C77XXsRBx`), par identifiant Upwork et par titre
   normalisé (une annonce republiée est reconnue). Claude Sonnet choisit 3 missions au plus (note de 6/10
   minimum : mieux vaut 1 bonne que 3 moyennes). Le modèle de `ia_modeles.publier` (Cadence) rédige dans la
-  structure de l'étape 3 ; la rémunération vient du code, pas du modèle. Contrôle de forme : une alerte fait
+  structure de l'étape 3 ; la rémunération vient du code, pas du modèle, en euros au même chiffre que les dollars d'Upwork. Contrôle de forme : une alerte fait
   passer la ligne en `idee` dans Cadence au lieu de `a_publier`. Créneaux : prochains mardi, jeudi et samedi à
   13:00, puis 17:30 ou 08:30 si pris ; un jour déjà à 2 posts partners décale au lendemain (jamais un
   dimanche). Fiche dans la base Notion « Annonces Upwork — intermédiation IA ». E-mail récapitulatif à Julien.
