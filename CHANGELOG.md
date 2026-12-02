@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 02/12/2026 (1.71.1)
+
+- annonce-mission-linkedin 1.5.1 : un montant Upwork en dollars s'écrit en euros au même chiffre (800 $ = 800 €), décision de Julien du 02/12/2026. Workflow n8n 101 aligné.
+
 ## 02/12/2026 (1.71.0)
 
 - annonce-mission-linkedin 1.5.0 : routine hebdomadaire Upwork par les workflows n8n 101 (sélection, anti-doublon `upwork_annonces`, rédaction, programmation mardi, jeudi, samedi sur partners, fiche Notion, e-mail) et 102 (relevé à 48 h, bilan mensuel). Pour ces annonces, Julien lève les trois accords et autorise le samedi (décision du 02/12/2026).
