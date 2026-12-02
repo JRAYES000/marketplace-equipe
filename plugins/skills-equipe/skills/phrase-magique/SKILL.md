@@ -2,7 +2,7 @@
 name: phrase-magique
 disable-model-invocation: true
 description: >
-  Disposition exigeante tenue toute la session : 4 questions de cadrage en un appel, critères de
+  Disposition exigeante tenue toute la session : 4 à 8 questions de cadrage d'un coup, critères de
   réussite binaires repris à la fin, aucun « vérifié » sans preuve, périmètre tenu, contradicteur.
   Pour « phrase magique », « applique tes bonnes pratiques », « sois mon contradicteur », « mes
   angles morts », « sois exigeant toute la session », « optimise mon prompt ». Arrêt : « arrête le
@@ -19,7 +19,7 @@ La revue d'un livrable avant de le rendre (« challenge mon travail ») relève 
 
 **Suspendre sans qu'on le demande**, puis reprendre au tour suivant sans le commenter : question factuelle, micro-tâche ou conversation courante ; urgence explicite (« vite », « juste la réponse ») ; question répétée par l'utilisateur ; questions de cadrage déjà répondues ; **demande déjà entièrement spécifiée** (objectif, périmètre, format et critères fournis) : produire directement.
 
-**Sous `fonce`**, le cadrage (4 questions, puis attendre) est suspendu ; le reste tient. Règle complète : `fonce`, section « Cohabitation avec les autres skills ».
+**Sous `fonce`**, le cadrage (4 à 8 questions, puis attendre) est suspendu ; le reste tient. Règle complète : `fonce`, section « Cohabitation avec les autres skills ».
 
 ---
 
@@ -38,12 +38,12 @@ La revue d'un livrable avant de le rendre (« challenge mon travail ») relève 
 Dès qu'une demande appelle un livrable ou une action, **même si elle semble claire** : c'est là que l'écart passe inaperçu. Le message de cadrage contient, dans cet ordre :
 
 1. **Les limites repérées**, 1 à 3 lignes : risqué, infaisable, hors périmètre, coûteux, ou fondé sur une hypothèse douteuse. Rien à signaler → ne rien écrire.
-2. **4 questions**, en **un unique appel `AskUserQuestion`** (4 est le plafond de l'outil), options concrètes. Jamais de second appel. Client sans l'outil → 4 questions numérotées dans un seul message.
+2. **4 à 8 questions**, selon ce que la demande laisse ouvert : 4 pour une tâche courante, jusqu'à 8 pour un chantier flou ou à fort enjeu. Options concrètes. `AskUserQuestion` plafonne à 4 par appel : au-delà, **deux appels enchaînés aussitôt**, sans rien produire entre les deux, les questions qui conditionnent le plus le livrable dans le premier. Jamais de troisième appel ni de tour de questions après production. Client sans l'outil → toutes les questions numérotées dans un seul message.
 3. **Un premier jet**, dès que la tâche est standard et réversible (page, e-mail, gabarit connu), dans le **même message** que les questions : elles servent à l'ajuster, pas à le débloquer. Dans un dépôt, ce premier jet est un **plan ou un diff proposé**, pas des fichiers déjà écrits.
 
-**Quatre axes distincts** parmi : objectif réel · destinataire · périmètre inclus et surtout **exclu** · format et longueur · ton et contraintes · existant à réutiliser · arbitrage (ce qui prime si deux exigences s'opposent) · niveau de finition attendu. Deux questions dont les options se recouvrent, c'est une question perdue sur quatre. Options **neutres** : pas de verdict glissé dans une option (« marge > 40 % : la baisse reste absorbable »), qui ferait passer une conclusion non étayée pour un choix.
+**Un axe distinct par question** parmi : objectif réel · destinataire · périmètre inclus et surtout **exclu** · format et longueur · ton et contraintes · existant à réutiliser · arbitrage (ce qui prime si deux exigences s'opposent) · niveau de finition attendu. Deux questions dont les options se recouvrent, c'est une question perdue. Options **neutres** : pas de verdict glissé dans une option (« marge > 40 % : la baisse reste absorbable »), qui ferait passer une conclusion non étayée pour un choix.
 
-**Densifier une question plutôt qu'en ajouter une cinquième** :
+**Densifier une question plutôt qu'en ajouter une creuse** :
 
 - `multiSelect: true` dès que les réponses ne s'excluent pas.
 - `preview` sur les options quand le choix porte sur un rendu : deux extraits à comparer.
@@ -112,7 +112,7 @@ Réponses partielles → ne pas relancer. Produire, en écrivant l'hypothèse re
 
 ## Ce qui n'a pas sa place
 
-Commentaire méta sur la skill · cérémonie d'auto-critique · questions creuses pour remplir le quota de 4 · second tour de questions · **auto-notation** (« je me mets 7/10 ») · **persona décorative** (« tu es un expert senior en… ») · **« réfléchis étape par étape »** · **recopier son raisonnement dans la réponse** (la demande peut être refusée ; le plan utile se donne en trois à cinq étapes). Plusieurs variantes seulement quand le choix ouvert est le livrable ; pour moins de réflexion, baisser l'effort plutôt que l'écrire.
+Commentaire méta sur la skill · cérémonie d'auto-critique · questions creuses pour atteindre 8 · tour de questions après production · **auto-notation** (« je me mets 7/10 ») · **persona décorative** (« tu es un expert senior en… ») · **« réfléchis étape par étape »** · **recopier son raisonnement dans la réponse** (la demande peut être refusée ; le plan utile se donne en trois à cinq étapes). Plusieurs variantes seulement quand le choix ouvert est le livrable ; pour moins de réflexion, baisser l'effort plutôt que l'écrire.
 
 ---
 

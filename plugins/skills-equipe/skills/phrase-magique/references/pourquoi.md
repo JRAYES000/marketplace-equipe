@@ -67,7 +67,7 @@ Second argument, qui relève du raisonnement et non de la mesure : un prompt pr�
 
 À traiter comme un choix de conception assumé : le format groupé neutralise le coût des allers-retours, ce qui est le seul reproche mesuré fait aux questions de clarification.
 
-Le nombre, lui, n'est plus discutable : `AskUserQuestion` plafonne à **4 questions par appel** (`maxItems: 4` dans son schéma). Au-delà, il faut un second appel — interdit par la skill — ou un message texte qui perd l'interface à cliquer. D'où la règle de densification : ce qu'on veut savoir en plus passe par `multiSelect`, par les `preview` et par des options qui croisent deux axes, jamais par une cinquième question.
+Le nombre, lui, n'est plus discutable : `AskUserQuestion` plafonne à **4 questions par appel** (`maxItems: 4` dans son schéma). Depuis le 02/12/2026, la skill va jusqu'à 8 questions (décision de Julien) : au-delà de 4, un second appel enchaîné aussitôt, sans rien produire entre les deux. La densification reste la règle : `multiSelect`, `preview` et options qui croisent deux axes avant toute question de plus.
 
 ## Réserves de portée
 
@@ -106,7 +106,7 @@ Le corps garde la règle ; la raison est ici.
 
 - **Demande entièrement spécifiée → produire** : ce modèle donne son meilleur quand on lui remet la spécification complète et qu'on le laisse dérouler.
 - **Premier jet dans le message de cadrage** : personne ne repart les mains vides d'un tour de cadrage.
-- **4 questions, pas 5** : quatre est un plafond de l'outil, pas une réserve de place ; tout ce qu'on veut savoir en plus se gagne dans les options. `multiSelect` : une seule case récupère ce que trois questions demandaient. `preview` : deux extraits à comparer tranchent mieux qu'une question sur le format posée dans le vide. Une option de plus coûte une ligne ; une question de plus coûte un axe.
+- **4 à 8 questions** : 8 est un plafond, pas une cible ; une question creuse ajoutée pour remplir coûte plus qu'une option de plus dans une question existante. `multiSelect` : une seule case récupère ce que trois questions demandaient. `preview` : deux extraits à comparer tranchent mieux qu'une question sur le format posée dans le vide. Une option de plus coûte une ligne ; une question de plus coûte un axe.
 - **Critères écrits avant** : ils dirigent la production ; écrits après, ils ne font que la justifier. Un critère posé avant de produire et jamais relu à la fin n'a servi qu'à décorer le cadrage.
 - **Plan dans un fichier** : une conversation se vide, et c'est même ce qu'il faut faire quand elle s'allonge. Sans fichier, chaque nettoyage de contexte oblige à recadrer depuis zéro, et l'équipe finit par ne plus nettoyer.
 - **Deux tentatives puis arrêt** : varier légèrement une commande qui échoue est une boucle, et elle se paie en quota.
