@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 02/12/2026 (1.71.2)
+
+- annonce-mission-linkedin 1.5.2 : routine Upwork limitée aux missions en télétravail (mots-clés puis classement par Claude) ; fiche Notion enrichie (tarif, durée, niveau, mode, compétences, à propos du client) ; coordonnées client hors d'atteinte (règles Upwork).
+
 ## 02/12/2026 (1.71.1)
 
 - annonce-mission-linkedin 1.5.1 : un montant Upwork en dollars s'écrit en euros au même chiffre (800 $ = 800 €), décision de Julien du 02/12/2026. Workflow n8n 101 aligné.
