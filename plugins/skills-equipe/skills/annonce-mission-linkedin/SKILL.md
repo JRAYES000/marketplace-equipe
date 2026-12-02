@@ -49,13 +49,19 @@ accords), **samedi autorisé**, mandat présumé pour toute annonce choisie par 
 - **101** (`rzUSOjiqKr6C0YiD`, lundi 07:00) : 18 recherches Upwork par GetAnyAPI (France ; Belgique, Suisse,
   Luxembourg, Canada en repli), environ 0,13 $. Filtres : publiée depuis 10 jours au plus, paiement vérifié,
   100 propositions au plus, budget fixe d'au moins 300 $, aucun mot d'arnaque (clés, identifiants…).
+  **Télétravail seulement** (Julien, 02/12/2026) : GetAnyAPI ne donne pas le mode de travail ; une annonce
+  qui parle de sur site, hybride, présentiel ou déménagement est écartée par mots-clés, puis Claude classe
+  chaque mission retenue et seules les missions « a_distance » passent. Déduction, pas un champ Upwork.
   **Anti-doublon** : table n8n `upwork_annonces` (`KuotLs0C77XXsRBx`), par identifiant Upwork et par titre
   normalisé (une annonce republiée est reconnue). Claude Sonnet choisit 3 missions au plus (note de 6/10
   minimum : mieux vaut 1 bonne que 3 moyennes). Le modèle de `ia_modeles.publier` (Cadence) rédige dans la
   structure de l'étape 3 ; la rémunération vient du code, pas du modèle, en euros au même chiffre que les dollars d'Upwork. Contrôle de forme : une alerte fait
   passer la ligne en `idee` dans Cadence au lieu de `a_publier`. Créneaux : prochains mardi, jeudi et samedi à
   13:00, puis 17:30 ou 08:30 si pris ; un jour déjà à 2 posts partners décale au lendemain (jamais un
-  dimanche). Fiche dans la base Notion « Annonces Upwork — intermédiation IA ». E-mail récapitulatif à Julien.
+  dimanche). Fiche dans la base Notion « Annonces Upwork — intermédiation IA » : tarif, durée, niveau, mode de
+  travail, compétences (tags Upwork), à propos du client (pays, note, avis, dépenses, paiement, propositions),
+  date de publication LinkedIn. **Aucune coordonnée client** : Upwork les masque et interdit le contact hors
+  plateforme avant contrat ; seule la messagerie Upwork (proposition ou invitation) permet de le joindre. E-mail récapitulatif à Julien.
 - **102** (`y4SBw0UfA7Edcdhr`) : chaque jour à 10:00, relevé à 48 h (ScrapeCreators : réactions,
   commentaires, abonnés ; **pas d'impressions**) dans `upwork_annonces` et la fiche Notion ; le 1er du mois à
   08:00, bilan du mois précédent par e-mail (médianes par pays, jour, type de rémunération, analyse Claude).
