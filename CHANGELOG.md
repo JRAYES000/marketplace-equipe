@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 04/12/2026 (1.75.3)
+
+- france-travail-extraction 11.11.3 : un CV rangé dans le dossier d'un autre tour est retrouvé au dépôt sur Drive ; l'alarme de connexion attend la fenêtre Chromium (4 min, en arrière-plan) au lieu d'abandonner.
+
 ## 04/12/2026 (1.75.2)
 
 - france-travail-extraction 11.11.2 : assistance dentaire et médecine esthétique ajoutées aux projets écartés pour l'École.
