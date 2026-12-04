@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code. Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.9.2'
+  version: '11.10.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -152,8 +152,19 @@ Ne pas réécrire un script de mémoire, ne pas le remplacer par du code improvi
 échoue se diagnostique ; il ne se contourne pas.
 
 Les CV et le journal arrivent dans le **dossier de téléchargements du lot**,
-`%LOCALAPPDATA%/france-travail-extraction/telechargements`, nommés `Document.pdf`,
+`~/.france-travail-extraction/telechargements`, nommés `Document.pdf`,
 `Document (1).pdf`… dans l'ordre réel de téléchargement. Jamais dans Downloads.
+
+**Dossier d'état unique (v11.10)** : `~/.france-travail-extraction[-projet]` (ou `FT_DOSSIER`)
+porte secrets, hors-cible, file d'attente et téléchargements. Plus `%LOCALAPPDATA%` : Claude
+Desktop le redirige vers son cache, la CLI non, et `ecartes.json` existait en deux copies qui
+divergeaient. L'ancien dossier est repris une fois, de lui-même.
+
+**Lancer un lot hors de Claude Desktop (v11.10)** : Desktop masque les outils Playwright. Un lot se
+lance dans un terminal par `scripts/lancer-lot.ps1 -Requete "…" -Filtre <filtre> [-Taille 10]`,
+plusieurs requêtes séparées par des virgules. Il force l'abonnement Claude (variables de clé API
+et de fournisseur retirées, `claude auth status` contrôlé), met le plugin à jour et lance
+Claude Sonnet 5.5 (`-Modele` pour un autre). `-Voir` affiche le prompt sans lancer.
 
 ---
 
@@ -209,10 +220,19 @@ Playwright en Phase 2.
 ```bash
 bash "<skill>/scripts/charger-secrets.sh"
 node "<skill>/scripts/notion.js" situer "<tmp>/connus.json"
-node "<skill>/scripts/playwright.js" preparer "<tmp>/connus.json" <nombre de nouveaux candidats>
+node "<skill>/scripts/playwright.js" preparer "<tmp>/connus.json" <nombre de nouveaux candidats> [--filtre <nom>]
 ```
 
-`charger-secrets.sh` lit le coffre de Julien et range `NOTION_TOKEN_FT` dans `%LOCALAPPDATA%/france-travail-extraction/secrets.env`. `notion.js` l'y lit s'il manque
+**Pré-filtre (v11.10)** : `--filtre` saute dans la page, **avant tout CV**, les profils dont le
+panneau ne contient aucun mot du métier visé, ou qui désigne un naturopathe déjà formé ou en
+formation. Filtres (`scripts/filtres.json`) : `infirmiere`, `preparatrice`, `aide-soignante` (une
+passe par métier), `ecole` (naturopathes seulement, pour une requête large). `--inclure` et
+`--exclure` ajoutent un motif (regex sur le texte normalisé). École : toujours un filtre ; profil
+`mdc` : aucun. Un profil filtré ne compte pas dans la cible, ne laisse aucune empreinte, et
+apparaît dans `run.filtresHorsMetier` / `run.filtresExclus`. Le filtre n'enlève que l'évident :
+la Phase 4 reste le tri.
+
+`charger-secrets.sh` lit le coffre de Julien et range `NOTION_TOKEN_FT` dans `~/.france-travail-extraction/secrets.env`. `notion.js` l'y lit s'il manque
 dans l'environnement. La sortie ne montre que des noms. Ne jamais charger ces jetons à la main
 par `export` : des backticks entourent certaines valeurs du coffre, bash les a exécutées et a
 affiché une partie d'un jeton. Hors du poste de Julien, définir la
@@ -449,7 +469,7 @@ tout `Statut = Ecarte`.
 **Codes de sortie.** `0` : tout est bon. `2` : relecture fausse ou `Note` vide — le dire avec les
 chiffres. `3` : **échec Notion** (panne, jeton refusé, 429 persistant) ; les fiches non écrites
 sont dans la file d'attente locale
-(`%LOCALAPPDATA%/france-travail-extraction/notion-attente.json`, données de candidats, jamais
+(`~/.france-travail-extraction/notion-attente.json`, données de candidats, jamais
 versionnée). Le dire tout de suite, en première ligne, avec le message de Notion et le nombre de
 fiches en attente. Ne pas relancer en boucle : **une** reprise (`notion.js reprendre`) après
 quelques minutes, puis continuer le run. La reprise ne recrée jamais une fiche déjà arrivée.

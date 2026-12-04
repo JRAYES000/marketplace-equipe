@@ -1,4 +1,5 @@
 // Script d'extraction v9.6 — un lot de profils France Travail Pro.
+// v11.10 (2026-12-04) : pre-filtre par mots du panneau (`window.__filtre`), avant tout CV.
 // v11.3 (2026-11-26) : profil sans CV ecarte d'office (`deja: true, sansCV: true`), plus aucun
 //   clic « Afficher le numero ».
 // v10.0 (2026-10-04) : route Playwright. Injecte par ft-extraction.js (scripts/playwright.js), qui
@@ -172,7 +173,7 @@ window.__corps = async (BATCH, BUDGET_MS) => {
 
   const lot = [];
   let arret = 'batch atteint';
-  let sautes = 0, sautesEcartes = 0, sansCV = 0, sautesPres = 0;
+  let sautes = 0, sautesEcartes = 0, sansCV = 0, sautesPres = 0, filtresExclus = 0, filtresHorsMetier = 0;
 
   for (let i = 0; lot.length < BATCH; i++) {
     if (Date.now() - debut > BUDGET_MS) { arret = 'budget'; break; }
@@ -224,6 +225,26 @@ window.__corps = async (BATCH, BUDGET_MS) => {
       nxp.click();
       if (await attendre(courant) === courant) { arret = 'pagination bloquee a ' + courant; break; }
       continue;
+    }
+
+    // v11.10 : pre-filtre (`window.__filtre = { inclure: [...], exclure: [...] }`, pose par
+    // ft-extraction.js depuis `playwright.js preparer --filtre`). Regex sur le texte normalise
+    // (__cle) de tout le panneau. Profil refuse = saute sans CV ni OCR, ne compte pas dans la
+    // cible, ne laisse aucune empreinte : un lot sans filtre ou avec un autre filtre le reverra.
+    const F = window.__filtre;
+    if (F && ((F.inclure || []).length || (F.exclure || []).length)) {
+      const tx = window.__cle(t0);
+      const exclu = (F.exclure || []).find(m => new RegExp(m).test(tx));
+      const horsMetier = !exclu && (F.inclure || []).length > 0 && !F.inclure.some(m => new RegExp(m).test(tx));
+      if (exclu || horsMetier) {
+        window.__log.push({ pag: courant, nom: nom0, deja: true, filtre: exclu ? 'exclu' : 'hors-metier', recherche: window.__recherche || null });
+        if (exclu) filtresExclus++; else filtresHorsMetier++;
+        const nxf = suivant();
+        if (!nxf) { arret = 'suivant introuvable'; break; }
+        nxf.click();
+        if (await attendre(courant) === courant) { arret = 'pagination bloquee a ' + courant; break; }
+        continue;
+      }
     }
 
     const boutonCV = () => { const x = P(); return !!(x && [...x.querySelectorAll('a,button')].find(e => /Télécharger/i.test(norm(e.textContent)))); };
@@ -298,7 +319,7 @@ window.__corps = async (BATCH, BUDGET_MS) => {
 
   // Compact : le pont coupe vers 1 000 caracteres. Le detail se lit par `__exporter()`.
   return JSON.stringify({
-    nouveaux: lot.length, sautes, sautesEcartes, sautesPres, sansCV, total: window.__log.length,
+    nouveaux: lot.length, sautes, sautesEcartes, sautesPres, sansCV, filtresExclus, filtresHorsMetier, total: window.__log.length,
     nouveauxTotal: window.__log.filter(r => !r.deja).length,
     telecharges: window.__log.filter(r => r.telecharge).length,
     arret, secondes: Math.round((Date.now() - debut) / 1000),

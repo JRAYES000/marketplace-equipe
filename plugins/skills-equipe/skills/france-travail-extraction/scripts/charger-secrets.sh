@@ -8,7 +8,7 @@
 # la valeur va dans un fichier a droits 600, et la sortie ne porte que des noms.
 #
 # Usage : bash charger-secrets.sh
-#   Ecrit %LOCALAPPDATA%/france-travail-extraction/secrets.env (ou $FT_SECRETS).
+#   Ecrit ~/.france-travail-extraction/secrets.env (v11.10 ; FT_DOSSIER, ou $FT_SECRETS).
 #   nettoyer-cv.sh l'envoie a la corbeille en fin de run.
 # v10.0 : plus de jetons NocoDB (NocoDB abandonne, Julien 04/10/2026).
 # v11.0 : plus de cle SalesHandy (SalesHandy abandonne, Julien 16/11/2026).
@@ -20,9 +20,9 @@
 set -u
 set -o pipefail
 
-if [ -n "${LOCALAPPDATA:-}" ]; then D="$(cygpath -u "$LOCALAPPDATA" 2>/dev/null || printf '%s' "$LOCALAPPDATA")/france-travail-extraction${FT_PROJET:+-$FT_PROJET}"
-else D="$HOME/.local/state/france-travail-extraction${FT_PROJET:+-$FT_PROJET}"
-fi
+# v11.10 : dossier d etat unique, comme secrets-env.js (FT_DOSSIER, sinon ~/.france-travail-extraction[-projet])
+ETAT="${FT_DOSSIER:+$(cygpath -u "$FT_DOSSIER" 2>/dev/null || printf '%s' "$FT_DOSSIER")}"; ETAT="${ETAT:-$HOME/.france-travail-extraction${FT_PROJET:+-$FT_PROJET}}"
+D="$ETAT"
 F="${FT_SECRETS:-$D/secrets.env}"
 CLES="NOTION_TOKEN_FT"
 

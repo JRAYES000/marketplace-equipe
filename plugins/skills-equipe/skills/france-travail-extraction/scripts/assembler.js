@@ -29,7 +29,7 @@
 // Jamais d'attribution par elimination : un email au mauvais nom est pire
 // qu'un email manquant.
 //
-// Hors-cible (v9.2) : « lot » range dans %LOCALAPPDATA%/france-travail-extraction/ecartes.json
+// Hors-cible (v9.2) : « lot » range dans ~/.france-travail-extraction/ecartes.json
 // l'empreinte de chaque nouveau profil nomme absent de choix.json. « notion.js situer » la
 // transmet a la page, qui saute ces profils au lot suivant sans CV ni OCR. Seule l'empreinte
 // (SHA-256 tronque du « prenom nom » normalise) est gardee, 180 jours au plus ; jamais un nom,

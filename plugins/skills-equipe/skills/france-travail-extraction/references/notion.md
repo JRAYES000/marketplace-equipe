@@ -57,7 +57,7 @@ Mesuré : 9 s pour 3 fiches.
 
 Si Notion refuse une écriture après 5 essais (panne, 429 persistant, jeton invalide, délai de
 30 s), `publier` sort en code 3 et range les fiches non écrites dans
-`%LOCALAPPDATA%/france-travail-extraction/notion-attente.json` (données de candidats : locale,
+`~/.france-travail-extraction/notion-attente.json` (données de candidats : locale,
 jamais versionnée, jamais sur GitHub). `situer`, `dedup` et `publier` en tiennent compte.
 `reprendre` (ou le prochain `publier`) la repousse, sans recréer une fiche déjà arrivée. La file
 est propre à chaque poste.
@@ -91,7 +91,7 @@ du 04/12/2026 n'a plus `Accroche` ni `Commune`. Règles de suivi : `references/s
 
 Il range aussi les **hors-cible** : chaque nouveau profil nommé absent de `choix.json` laisse son
 empreinte (SHA-256 tronqué du « prénom nom ») dans
-`%LOCALAPPDATA%/france-travail-extraction/ecartes.json`, 180 jours au plus. Jamais un nom en
+`~/.france-travail-extraction/ecartes.json`, 180 jours au plus. Jamais un nom en
 clair, rien dans Notion. Les lots suivants sautent ces profils sans CV ni OCR. Un profil gardé
 plus tard est retiré de la liste. Les profils anonymes n'y entrent jamais. La liste est propre à
 chaque poste.

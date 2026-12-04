@@ -1,0 +1,16 @@
+{
+  "_lisezmoi": "Pre-filtres de playwright.js preparer --filtre <nom> (v11.10). Regex JavaScript testees sur le texte normalise de tout le panneau du profil (minuscules, sans accents, ponctuation remplacee par une espace). inclure : au moins un motif doit se trouver, sinon profil saute (hors-metier). exclure : un seul motif suffit a sauter le profil. Les prefiltres de l'Ecole excluent tous les naturopathes deja formes ou en formation (regle 11.9) ; les motifs ecartent les tournures « devenir naturopathe ». Un profil saute ne laisse aucune empreinte. La Phase 4 reste le vrai tri : le filtre n'enleve que l'evident.",
+  "naturopathes": [
+    "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe (certifiee?|diplomee?|praticienne?|independante?|liberale?|installee?|en exercice|en activite)",
+    "(?<!devenir )(?<!etre )praticienne? (en |de )?naturopathie",
+    "cabinet (de |en )?naturopathie",
+    "en formation (de |en )?naturopathie",
+    "formation (de |en )?naturopath\\w* en cours"
+  ],
+  "filtres": {
+    "ecole": { "inclure": [], "exclureNaturopathes": true },
+    "infirmiere": { "inclure": ["infirmi"], "exclureNaturopathes": true },
+    "preparatrice": { "inclure": ["preparat\\w* (en |de )?pharmac", "pharmacie"], "exclureNaturopathes": true },
+    "aide-soignante": { "inclure": ["aide soignant"], "exclureNaturopathes": true }
+  }
+}
