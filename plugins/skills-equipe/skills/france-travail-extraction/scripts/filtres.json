@@ -1,5 +1,5 @@
 {
-  "_lisezmoi": "Pre-filtres de playwright.js preparer --filtre <nom> (v11.10). Regex JavaScript testees sur le texte normalise de tout le panneau du profil (minuscules, sans accents, ponctuation remplacee par une espace). inclure : au moins un motif doit se trouver, sinon profil saute (hors-metier). exclure : un seul motif suffit a sauter le profil. Les prefiltres de l'Ecole excluent tous les naturopathes deja formes ou en formation (regle 11.9) ; les motifs ecartent les tournures « devenir naturopathe ». Un profil saute ne laisse aucune empreinte. La Phase 4 reste le vrai tri : le filtre n'enleve que l'evident.",
+  "_lisezmoi": "Pre-filtres de playwright.js preparer --filtre <nom> (v11.10). Regex JavaScript testees sur le texte normalise de tout le panneau du profil (minuscules, sans accents, ponctuation remplacee par une espace). inclure : au moins un motif doit se trouver, sinon profil saute (hors-metier). exclure : un seul motif suffit a sauter le profil. Les prefiltres de l'Ecole excluent tous les naturopathes deja formes ou en formation (regle 11.9) ; les motifs ecartent les tournures « devenir naturopathe ». Un profil saute ne laisse aucune empreinte. La Phase 4 reste le vrai tri : le filtre n'enleve que l'evident. v11.11 : exclure de chaque filtre metier = les aspirants a ce metier (« aspirante », « future », « devenir », « reconversion vers le metier de ») : l'Ecole vise celles qui l'exercent ou l'ont exerce.",
   "naturopathes": [
     "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe (certifiee?|diplomee?|praticienne?|independante?|liberale?|installee?|en exercice|en activite)",
     "(?<!devenir )(?<!etre )praticienne? (en |de )?naturopathie",
@@ -8,9 +8,44 @@
     "formation (de |en )?naturopath\\w* en cours"
   ],
   "filtres": {
-    "ecole": { "inclure": [], "exclureNaturopathes": true },
-    "infirmiere": { "inclure": ["infirmi"], "exclureNaturopathes": true },
-    "preparatrice": { "inclure": ["preparat\\w* (en |de )?pharmac", "pharmacie"], "exclureNaturopathes": true },
-    "aide-soignante": { "inclure": ["aide soignant"], "exclureNaturopathes": true }
+    "ecole": {
+      "inclure": [],
+      "exclureNaturopathes": true
+    },
+    "infirmiere": {
+      "inclure": [
+        "infirmi"
+      ],
+      "exclure": [
+        "(aspirante?|futur|future) infirmi",
+        "devenir infirmi",
+        "vers (le metier|la profession) d(e|) ?infirmi"
+      ],
+      "exclureNaturopathes": true
+    },
+    "preparatrice": {
+      "inclure": [
+        "preparat\\w* (en |de )?pharmac",
+        "pharmacie"
+      ],
+      "exclure": [
+        "(aspirante?|futur|future) prepara",
+        "devenir prepara",
+        "vers (le metier|la profession) d(e|) ?prepara",
+        "(preparer|effectuer|faire|integrer) (le |un |une )?(deust|bp|brevet professionnel)"
+      ],
+      "exclureNaturopathes": true
+    },
+    "aide-soignante": {
+      "inclure": [
+        "aide soignant"
+      ],
+      "exclure": [
+        "(aspirante?|futur|future) aide soignant",
+        "devenir aide soignant",
+        "vers (le metier|la profession) d(e|) ?aide soignant"
+      ],
+      "exclureNaturopathes": true
+    }
   }
 }

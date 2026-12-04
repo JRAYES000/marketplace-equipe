@@ -97,7 +97,7 @@ test('v11.6 : un texte de presentation court ne fait jamais sauter un profil', a
 
 // v11.10 : pre-filtre dans la page, avant tout CV.
 const REF = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'filtres.json'), 'utf8'));
-const filtreDe = nom => { const f = REF.filtres[nom]; return { inclure: f.inclure, exclure: f.exclureNaturopathes ? REF.naturopathes : [] }; };
+const filtreDe = nom => { const f = REF.filtres[nom]; return { inclure: f.inclure, exclure: [...(f.exclure || []), ...(f.exclureNaturopathes ? REF.naturopathes : [])] }; };
 const SOIN = [
   { nom: 'Alice INFIRMIERE', titre: 'Infirmière diplômée', cv: true, pres: 'Infirmière en reconversion, je veux devenir naturopathe certifiée.' },
   { nom: 'Bruno VENDEUR', titre: 'Vendeur', cv: true, pres: 'Vendeur en magasin, reconversion envisagée.' },
@@ -130,4 +130,18 @@ test('v11.10 : sans filtre, aucun profil n est filtre', async () => {
   const { run } = await lancer(5, null, null, SOIN);
   assert.strictEqual(run.filtresExclus + run.filtresHorsMetier, 0);
   assert.strictEqual(run.nouveaux, 5);
+});
+
+test('v11.11 : les filtres metier sautent les aspirants au metier', async () => {
+  const P = [
+    { nom: 'Fanny ASPIRANTE', titre: 'Aspirante aide-soignante', cv: true, pres: 'Formation aide soignante a partir de janvier.' },
+    { nom: 'Gaelle FUTURE', titre: 'Aide-soignant', cv: true, pres: "Auxiliaire de vie en reconversion vers le métier d'aide-soignante." },
+    { nom: 'Helene ANCIENNE', titre: 'Aide-soignante', cv: true, pres: 'Aide-soignante depuis 12 ans, je veux changer de voie et me former au bien-être.' },
+    { nom: 'Ines DEUST', titre: 'Préparatrice en pharmacie', cv: true, pres: 'Je cherche une alternance pour préparer le DEUST préparateur en pharmacie.' },
+  ];
+  const as = await lancer(5, null, filtreDe('aide-soignante'), P);
+  assert.deepStrictEqual(as.telecharges, ['Helene ANCIENNE']);
+  assert.strictEqual(as.run.filtresExclus, 2);
+  const pp = await lancer(5, null, filtreDe('preparatrice'), P);
+  assert.deepStrictEqual(pp.telecharges, []);
 });
