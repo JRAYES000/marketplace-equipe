@@ -113,7 +113,11 @@ Quand aucune recherche enregistrée ne convient (Phase 2, étape 4) :
    `?mot=...` est ignoré. Cliquer le champ « Métier, compétences, mots clés », taper la requête,
    cliquer la suggestion « **Ajouter : <requête>** ». Entrée vide le champ sans créer de tag. Un
    tag se retire par `li.tag span.delete`.
-2. **Cliquer « Rechercher ».** L'en-tête « N résultats pour : X » fait foi, pas les tags.
+2. **Cliquer « Rechercher »** (`#lancerRechercheCv`). L'en-tête « N résultats pour : X » fait foi,
+   pas les tags. Le bandeau `ft-header` intercepte le vrai clic (04/12/2026 : délai dépassé, puis
+   clic par coordonnées sans effet) : `locator('#lancerRechercheCv').evaluate(b => b.click())`.
+   Plus court : lancer une recherche enregistrée qui porte déjà les deux filtres, retirer son
+   tag de mot-clé, poser le nouveau.
 3. **Filtres** (« Disponibilité immédiate », « Profil mis à jour depuis moins de 3 mois »).
    « Tout réinitialiser » les retire aussi.
 4. « Enregistrez votre recherche », nom en ASCII sans `<`, case d'abonnement décochée, puis
@@ -124,10 +128,12 @@ Quand aucune recherche enregistrée ne convient (Phase 2, étape 4) :
 Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistrée) :
 
 - « Formation naturopathie dispo immediate maj 3 mois » (créée le 29/09/2026) ;
-- « Reconversion bien-etre dispo immediate maj 3 mois » (créée le 04/10/2026).
-- Lot ciblé métiers (04/12/2026) : « Infirmiere reconversion dispo immediate maj 3 mois »,
-  « Preparatrice pharmacie reconversion dispo immediate maj 3 mois », « Aide-soignante
-  reconversion dispo immediate maj 3 mois » (créées au premier lot, à confirmer ici s'il manque).
+- « Reconversion bien-etre dispo immediate maj 3 mois » (créée le 04/10/2026) ;
+- « Naturopathie animale dispo immediate maj 3 mois » (présente dans l'espace, notée le 04/12/2026) ;
+- « Infirmiere reconversion dispo immediate maj 3 mois », « Preparatrice pharmacie reconversion
+  dispo immediate maj 3 mois », « Aide-soignante reconversion dispo immediate maj 3 mois »
+  (créées le 04/12/2026 ; mots-clés « infirmière reconversion », « préparatrice en pharmacie
+  reconversion », « aide-soignante reconversion », mêmes deux filtres).
 
 Profil `mdc` :
 
