@@ -125,6 +125,9 @@ Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistr
 
 - « Formation naturopathie dispo immediate maj 3 mois » (créée le 29/09/2026) ;
 - « Reconversion bien-etre dispo immediate maj 3 mois » (créée le 04/10/2026).
+- Lot ciblé métiers (04/12/2026) : « Infirmiere reconversion dispo immediate maj 3 mois »,
+  « Preparatrice pharmacie reconversion dispo immediate maj 3 mois », « Aide-soignante
+  reconversion dispo immediate maj 3 mois » (créées au premier lot, à confirmer ici s'il manque).
 
 Profil `mdc` :
 

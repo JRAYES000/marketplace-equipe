@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 04/12/2026 (1.73.0)
+
+- france-travail-extraction 11.9.0 : naturopathes déjà formés (diplômés, praticiens, en exercice) hors-cible d'office pour l'École ; recherches par métier (« <métier> reconversion ») notées dans les annexes.
+
 ## 04/12/2026 (1.72.0)
 
 - france-travail-extraction 11.8.0 : base Notion de l'École refaite (nouvel identifiant `42ce7fe5…`, structure et vues de la base Mes Droits Chômage) ; colonne `Metier` obligatoire pour l'École (infirmière, préparatrice en pharmacie, aide-soignante, autre soin ou bien-être), vérifiée par `assembler.js lot` ; anciens leads gardés en empreintes locales.
