@@ -19,7 +19,7 @@
 // Codes de sortie : 0 ok ; 1 erreur ; 2 relecture fausse ou Note vide ; 3 fiches en file d'attente.
 // Environnement : NOTION_TOKEN_FT. A defaut, lu dans le fichier ecrit par charger-secrets.sh
 // (secrets-env.js).
-// File d'attente : %LOCALAPPDATA%/france-travail-extraction/notion-attente.json (donnees de
+// File d'attente : ~/.france-travail-extraction/notion-attente.json (donnees de
 // candidats : locale, jamais versionnee). Meme dossier : ecartes.json (voir assembler.js).
 'use strict';
 const fs = require('fs');

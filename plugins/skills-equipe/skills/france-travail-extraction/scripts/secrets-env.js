@@ -11,7 +11,30 @@ const path = require('path');
 // le dossier historique, celui de l'Ecole.
 const PROJET = (process.env.FT_PROJET || '').toLowerCase();
 if (PROJET && !/^[a-z0-9-]{1,30}$/.test(PROJET)) { console.error('ERREUR : FT_PROJET invalide (lettres, chiffres, tirets)'); process.exit(1); }
-const DOSSIER = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'state'), 'france-travail-extraction' + (PROJET ? '-' + PROJET : ''));
+// v11.10 : dossier d'etat unique, dans le dossier personnel. %LOCALAPPDATA% ne l'etait pas : Claude
+// Desktop (MSIX) le redirige vers son cache, la CLI non, et ecartes.json existait en deux copies qui
+// divergeaient (939 et 926 empreintes le 04/12/2026). FT_DOSSIER impose un autre chemin.
+const NOM = 'france-travail-extraction' + (PROJET ? '-' + PROJET : '');
+const DOSSIER = process.env.FT_DOSSIER || path.join(os.homedir(), '.' + NOM);
+// Reprise unique de l'ancien dossier : chaque fichier absent ici y est recopie, puis un temoin
+// empeche de recommencer. Les deux copies du 04/12/2026 ont ete fusionnees a la main.
+const ANCIEN = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, NOM) : '';
+const TEMOIN = path.join(DOSSIER, '.repris-de-localappdata');
+if (ANCIEN && !process.env.FT_DOSSIER && fs.existsSync(ANCIEN) && !fs.existsSync(TEMOIN)) {
+  try {
+    fs.mkdirSync(DOSSIER, { recursive: true });
+    fs.cpSync(ANCIEN, DOSSIER, { recursive: true, force: false, errorOnExist: false });
+    // ecartes.json deja present ici (charger-secrets.sh passe parfois avant) : union des empreintes.
+    const lire = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return []; } };
+    const parH = new Map();
+    for (const e of [...lire(path.join(ANCIEN, 'ecartes.json')), ...lire(path.join(DOSSIER, 'ecartes.json'))]) {
+      const x = parH.get(e.h); if (!x || e.d > x.d) parH.set(e.h, e);
+    }
+    if (parH.size) fs.writeFileSync(path.join(DOSSIER, 'ecartes.json'), JSON.stringify([...parH.values()]));
+    fs.writeFileSync(TEMOIN, new Date().toISOString() + ' ' + ANCIEN + '\n');
+    console.error('dossier d etat repris de ' + ANCIEN + ' vers ' + DOSSIER);
+  } catch (e) { console.error('reprise de ' + ANCIEN + ' en echec : ' + e.message); }
+}
 const FICHIER = process.env.FT_SECRETS || path.join(DOSSIER, 'secrets.env');
 try {
   for (const l of fs.readFileSync(FICHIER, 'utf8').split(/\r?\n/)) {

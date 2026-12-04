@@ -701,3 +701,12 @@ la nouvelle base (« Formation naturopathie », 10 fiches) : 6 naturopathes dipl
 retires (corbeille Notion et Drive) et ajoutes aux empreintes ; 1 infirmiere, 1 aide-soignante.
 Requete « Formation naturopathie » = surtout des naturopathes : lots suivants par metier
 (« <metier> reconversion »).
+
+2026-12-04 — v11.10.0 : aller plus vite (Julien). (1) Pre-filtre dans la page : sur les deux lots
+du jour, la plupart des profils parcourus n'etaient pas du metier ou etaient naturopathes, et
+chacun coutait un CV et un OCR. `preparer --filtre` les saute avant tout clic de telechargement,
+sans empreinte (un faux refus ne cache personne 180 jours). (2) Dossier d'etat unique
+~/.france-travail-extraction : Claude Desktop (MSIX) redirige %LOCALAPPDATA% vers son cache, la
+CLI non ; ecartes.json avait 939 empreintes d'un cote, 926 de l'autre. Copies fusionnees (939).
+(3) lancer-lot.ps1 : lot en CLI sur l'abonnement Claude (Max 20x verifie : authMethod claude.ai),
+Sonnet 5.5 par defaut. Les cles OpenRouter du settings.local.json ne servent pas aux lots.

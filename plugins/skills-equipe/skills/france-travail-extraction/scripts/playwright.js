@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Prepare la route Playwright d'un lot (v10.0, 2026-10-04 ; purge de l'historique v10.6).
 //
-// Usage : node playwright.js preparer <connus.json> <cible>
+// Usage : node playwright.js preparer <connus.json> <cible> [--filtre <nom|fichier.json>]
+//                                     [--inclure <regex>]... [--exclure <regex>]...
+//         (pre-filtre v11.10 : profils sautes dans la page avant tout CV, voir filtres.json)
 //         node playwright.js recherche "<nom de la recherche enregistree>"
 //
 // recherche : ecrit ft-recherche.js, qui lance la recherche enregistree de ce nom (Phase 2).
@@ -49,11 +51,34 @@ if (cmd === 'recherche') {
   console.log('fichier Playwright : ' + f.split(path.sep).join('/'));
   process.exit(0);
 }
-if (cmd !== 'preparer' || !connusF || !cibleS) die('usage : node playwright.js preparer <connus.json> <cible> | recherche "<nom>"');
+if (cmd !== 'preparer' || !connusF || !cibleS) die('usage : node playwright.js preparer <connus.json> <cible> [--filtre <nom|fichier.json>] [--inclure <regex>]... [--exclure <regex>]... | recherche "<nom>"');
 const cible = parseInt(cibleS, 10);
 if (!(cible > 0)) die('cible invalide : ' + cibleS);
 let connus;
 try { connus = JSON.parse(fs.readFileSync(connusF, 'utf8')); } catch (e) { die('connus.json illisible : ' + e.message); }
+
+// Pre-filtre (v11.10) : nom d'un filtre de filtres.json, ou fichier { inclure, exclure }, et/ou
+// motifs ajoutes un par un. Chaque motif est compile ici : une regex fausse arrete avant la page.
+const filtre = { inclure: [], exclure: [] };
+let nomFiltre = '';
+{
+  const extra = process.argv.slice(5);
+  for (let i = 0; i < extra.length; i++) {
+    const k = extra[i], v = extra[++i];
+    if (v === undefined) die('valeur manquante apres ' + k);
+    if (k === '--filtre') {
+      const ref = JSON.parse(fs.readFileSync(path.join(__dirname, 'filtres.json'), 'utf8'));
+      let f = ref.filtres[v];
+      if (!f) { try { f = JSON.parse(fs.readFileSync(v, 'utf8')); } catch { die('filtre inconnu : ' + v + ' (connus : ' + Object.keys(ref.filtres).join(', ') + ', ou un fichier JSON)'); } }
+      filtre.inclure.push(...(f.inclure || []));
+      filtre.exclure.push(...(f.exclure || []), ...(f.exclureNaturopathes ? ref.naturopathes : []));
+      nomFiltre = v;
+    } else if (k === '--inclure') filtre.inclure.push(v);
+    else if (k === '--exclure') filtre.exclure.push(v);
+    else die('option inconnue : ' + k);
+  }
+  for (const m of [...filtre.inclure, ...filtre.exclure]) { try { new RegExp(m); } catch (e) { die('regex invalide « ' + m + ' » : ' + e.message); } }
+}
 
 // Meme racine que secrets.env et ecartes.json.
 const racine = require('./secrets-env').DOSSIER;
@@ -172,7 +197,7 @@ const fichiers = {
     await titre.click();
     await panneau.waitFor({ timeout: 20000 });
   }
-  await page.evaluate(c => { window.__connusBruts = c; }, ${JSON.stringify(connus)});
+  await page.evaluate(([c, f]) => { window.__connusBruts = c; window.__filtre = f; }, [${JSON.stringify(connus)}, ${JSON.stringify(filtre)}]);
   const r = await page.evaluate(${JSON.stringify(script)});
   const res = await bilan(ctx, r);
   res.connus = await page.evaluate(() => ({ noms: window.__connus.size, ecartes: window.__ecartes.size }));
@@ -192,4 +217,7 @@ const fichiers = {
 };
 for (const [n, c] of Object.entries(fichiers)) fs.writeFileSync(path.join(sortie, n), c);
 console.log('telechargements du lot : ' + dl);
+console.log('pre-filtre : ' + (filtre.inclure.length || filtre.exclure.length
+  ? (nomFiltre || 'motifs') + ', ' + filtre.inclure.length + ' motif(s) a inclure, ' + filtre.exclure.length + ' a exclure'
+  : 'aucun'));
 console.log('fichiers Playwright : ' + Object.keys(fichiers).map(n => path.join(sortie, n).split(path.sep).join('/')).join(' '));
