@@ -723,3 +723,6 @@ par erreur, remise (bien-etre animal = cible). Filtres metier : motifs « aspira
 plus aucun aspirant) a garde 3 « aide-soignante vers secretariat medical » et 1 « preparatrice
 en reconversion thanatopraxie », que le lot precedent ecartait. Retirees (corbeille Notion et
 Drive, empreintes gardees) ; regle ecrite en Phase 4.
+
+2026-12-04 — v11.11.2 : « infirmiere vers assistante dentaire » et « infirmiere vers medecine
+esthetique » retirees aussi (Julien) ; ces deux projets ajoutes aux ecartes de la regle.
