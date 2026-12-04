@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code. Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.8.0'
+  version: '11.9.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -21,6 +21,8 @@ base Notion « Leads France Travail ». Pour École Naturo, ces profils servent 
 d'élèves. **Cibles prioritaires de l'École** (Julien, 04/12/2026) : infirmières, préparatrices en
 pharmacie et aides-soignantes en reconversion, qui forment l'essentiel de ses élèves ; le reste
 du soin et du bien-être reste dans la cible. Chaque fiche de l'École porte son `Metier`.
+**Jamais un naturopathe déjà formé** (Julien, 04/12/2026) : diplômé, certifié, praticien ou en
+exercice, il n'achètera pas une formation de naturopathie. Hors-cible d'office (Phase 4).
 
 - **Notion est la seule base.** Dédoublonnage, écriture, comptes et vérifications passent par
   `scripts/notion.js`, qui appelle l'API publique Notion (jeton `NOTION_TOKEN_FT`), hors quota du
@@ -372,6 +374,12 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
    - **Pertinence, obligatoire** : le métier visé, ses métiers adjacents, les projets de
      reconversion ou de formation vers ce métier. Écarter le reste (pour « infirmière
      libérale » : photographe, préparateur de commandes…). Un hors-cible ne s'écrit pas.
+   - **Naturopathe déjà formé : hors-cible d'office pour l'École** (v11.9, Julien 04/12/2026),
+     même s'il est infirmier, préparateur ou aide-soignant : titre ou présentation qui le dit
+     naturopathe diplômé, certifié, praticien, conseiller en naturopathie, installé ou en
+     exercice (« Praticienne en naturopathie », « Infirmière DE, naturopathe », « naturopathe
+     diplômée »). Gardé : celui qui veut **se former** à la naturopathie ou au bien-être sans
+     l'être encore. Doute → écarter. L'écarté laisse son empreinte comme tout hors-cible.
    - **Bien-être animal : dans la cible**, quelle que soit la requête (Julien :
      l'École propose une formation de naturopathie animale). Reconversion vers le soin, le
      bien-être ou la garde d'animaux : auxiliaire ou assistante vétérinaire, comportementaliste,

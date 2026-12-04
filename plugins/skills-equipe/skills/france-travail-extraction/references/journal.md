@@ -695,3 +695,9 @@ aide-soignante). Les 387 anciens leads nommes ont laisse leur empreinte (deux or
 dans ecartes.json : 134 -> 908 empreintes. Base creee par Composio (deja connecte a ECOLE
 NATURO), puis connectee a l'integration « Leads France Travail - API » ; vues creees par l'API
 Notion (version 2026-03-11, POST /v1/views).
+
+2026-12-04 — v11.9.0 : naturopathes deja formes hors-cible pour l'Ecole (Julien). Premier lot de
+la nouvelle base (« Formation naturopathie », 10 fiches) : 6 naturopathes diplomes ou en exercice,
+retires (corbeille Notion et Drive) et ajoutes aux empreintes ; 1 infirmiere, 1 aide-soignante.
+Requete « Formation naturopathie » = surtout des naturopathes : lots suivants par metier
+(« <metier> reconversion »).
