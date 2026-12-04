@@ -726,3 +726,12 @@ Drive, empreintes gardees) ; regle ecrite en Phase 4.
 
 2026-12-04 — v11.11.2 : « infirmiere vers assistante dentaire » et « infirmiere vers medecine
 esthetique » retirees aussi (Julien) ; ces deux projets ajoutes aux ecartes de la regle.
+
+2026-12-04 — v11.11.3 : deux defauts du lot 11.11.2. (1) « Document (6).pdf » range dans
+_cv-lot100/tour-1 mais note au tour 2 : assembler.js ne le trouvait pas, l agent l a copie a la
+main. cheminCv cherche maintenant dans les autres tours (un seul resultat, sinon rien).
+(2) notifier.ps1 -Alarme part avant ft-connexion.js : la fenetre n existait jamais encore
+(« fenetre Chromium introuvable » a chaque lot). Elle est attendue 4 min dans un PowerShell cache
+detache. Dans le PowerShell lance par Windows MCP, Get-CimInstance rend une ligne de commande
+vide pour Chromium : secours par le chemin ms-playwright. Teste : fenetre deja la, fenetre
+ouverte pendant l attente (trouvee en 6 s).

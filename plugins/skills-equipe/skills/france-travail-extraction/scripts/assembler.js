@@ -226,9 +226,19 @@ function construire() {
 // ---- CV sur Google Drive -------------------------------------------------------------------
 // Le cv.tsv ne garde que le nom du fichier : il est dans le dossier de son tour
 // (ocr-par-tour.sh), ou encore dans Downloads (emails-depuis-cv.sh seul, petit lot).
+// v11.11.3 : repli sur les dossiers des autres tours. Le 04/12/2026, un CV fini apres le
+// passage de ocr-par-tour.sh est parti dans un autre tour que celui note dans cv.tsv : « fichier
+// introuvable », CV non depose sur Drive. Dans un lot, l'ecouteur Playwright numerote les CV
+// sans jamais reprendre un nom, et nettoyer-cv.sh vide le dossier entre deux lots : un nom ne
+// designe qu'un fichier. Plusieurs candidats malgre tout : aucun n'est pris.
 function cheminCv(cv) {
   const dl = dossiersDL()[0] || '';
-  return [path.join(dl, '_cv-lot100', 'tour-' + cv.tour, 'Downloads', cv.fichier), path.join(dl, cv.fichier)].find(f => fs.existsSync(f));
+  const lot = path.join(dl, '_cv-lot100');
+  const direct = [path.join(lot, 'tour-' + cv.tour, 'Downloads', cv.fichier), path.join(dl, cv.fichier)].find(f => fs.existsSync(f));
+  if (direct || !fs.existsSync(lot)) return direct;
+  const autres = fs.readdirSync(lot).filter(d => /^tour-\d+$/.test(d))
+    .map(d => path.join(lot, d, 'Downloads', cv.fichier)).filter(f => fs.existsSync(f));
+  return autres.length === 1 ? autres[0] : undefined;
 }
 
 // « Jean-Pierre », « DUPONT » -> « Jean-Pierre Dupont ». ASCII : pas d'accent dans un nom de fichier.
