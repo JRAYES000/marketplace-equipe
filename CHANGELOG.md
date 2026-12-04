@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 04/12/2026 (1.75.1)
+
+- france-travail-extraction 11.11.1 : pour l'École, projet vers le soin ou le bien-être ; secrétariat médical, administratif, funéraire écartés (règle écrite en Phase 4).
+
 ## 04/12/2026 (1.75.0)
 
 - france-travail-extraction 11.11.0 : aspirants au métier ciblé (« aspirante aide-soignante », « future préparatrice », DEUST, IFSI, IFAS) hors-cible pour l'École, dans les filtres métier et en Phase 4.
