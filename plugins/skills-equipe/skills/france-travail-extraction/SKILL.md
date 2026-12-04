@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code. Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.10.0'
+  version: '11.11.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -227,7 +227,8 @@ node "<skill>/scripts/playwright.js" preparer "<tmp>/connus.json" <nombre de nou
 panneau ne contient aucun mot du métier visé, ou qui désigne un naturopathe déjà formé ou en
 formation. Filtres (`scripts/filtres.json`) : `infirmiere`, `preparatrice`, `aide-soignante` (une
 passe par métier), `ecole` (naturopathes seulement, pour une requête large). `--inclure` et
-`--exclure` ajoutent un motif (regex sur le texte normalisé). École : toujours un filtre ; profil
+`--exclure` ajoutent un motif (regex sur le texte normalisé). Les filtres métier sautent aussi
+les aspirants au métier (v11.11). École : toujours un filtre ; profil
 `mdc` : aucun. Un profil filtré ne compte pas dans la cible, ne laisse aucune empreinte, et
 apparaît dans `run.filtresHorsMetier` / `run.filtresExclus`. Le filtre n'enlève que l'évident :
 la Phase 4 reste le tri.
@@ -402,6 +403,12 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
      autre école, animale comprise (« en fin de cursus », « dernière année ») : il a déjà choisi
      son école (Julien, 04/12/2026). Gardé : celui qui veut **se former** sans avoir commencé.
      Doute → écarter. L'écarté laisse son empreinte comme tout hors-cible.
+   - **Aspirant au métier ciblé : hors-cible pour l'École** (v11.11, Julien 04/12/2026). Sur les
+     requêtes métier (« infirmière… », « préparatrice… », « aide-soignante… »), on garde celle qui
+     **exerce ou a exercé** le métier et le quitte. Pas celle qui **veut y entrer** : « Aspirante
+     aide-soignante », « Future préparatrice », en formation IFSI, IFAS ou DEUST, cherche une
+     alternance pour le devenir. Mesuré au lot du 04/12 : 14 fiches sur 24 étaient de ces
+     aspirants. Doute → écarter. (Le bien-être animal ci-dessous reste dans la cible.)
    - **Bien-être animal : dans la cible**, quelle que soit la requête (Julien :
      l'École propose une formation de naturopathie animale). Reconversion vers le soin, le
      bien-être ou la garde d'animaux : auxiliaire ou assistante vétérinaire, comportementaliste,

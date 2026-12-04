@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 04/12/2026 (1.75.0)
+
+- france-travail-extraction 11.11.0 : aspirants au métier ciblé (« aspirante aide-soignante », « future préparatrice », DEUST, IFSI, IFAS) hors-cible pour l'École, dans les filtres métier et en Phase 4.
+
 ## 04/12/2026 (1.74.0)
 
 - france-travail-extraction 11.10.0 : pré-filtre dans la page avant tout CV (`--filtre`, `filtres.json`) ; dossier d'état unique `~/.france-travail-extraction` (fin des deux copies AppData / Claude Desktop) ; lanceur `lancer-lot.ps1` (abonnement Claude forcé, Sonnet 5.5).

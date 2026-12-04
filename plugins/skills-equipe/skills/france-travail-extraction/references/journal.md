@@ -710,3 +710,11 @@ sans empreinte (un faux refus ne cache personne 180 jours). (2) Dossier d'etat u
 CLI non ; ecartes.json avait 939 empreintes d'un cote, 926 de l'autre. Copies fusionnees (939).
 (3) lancer-lot.ps1 : lot en CLI sur l'abonnement Claude (Max 20x verifie : authMethod claude.ai),
 Sonnet 5.5 par defaut. Les cles OpenRouter du settings.local.json ne servent pas aux lots.
+
+2026-12-04 — v11.11.0 : aspirants hors-cible (Julien). Premier lot par lanceur CLI (Sonnet 5.5,
+3 passes, 64 profils, 23 fiches) : les requetes « aide-soignante reconversion » et « preparatrice
+en pharmacie reconversion » ramenent surtout des personnes en reconversion VERS ces metiers
+(6 sur 8 et 7 sur 13). Julien vise celles qui les exercent et les quittent. 14 fiches retirees
+(corbeille Notion et Drive, empreintes gardees) ; une aspirante auxiliaire veterinaire, retiree
+par erreur, remise (bien-etre animal = cible). Filtres metier : motifs « aspirante », « future »,
+« devenir », « vers le metier de », DEUST/BP en exclusion.
