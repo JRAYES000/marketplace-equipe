@@ -50,6 +50,7 @@ const { DOSSIER } = require('./secrets-env');
 const { nettoyer, douteux } = require('./email-cv');
 const ECARTES = path.join(DOSSIER, 'ecartes.json');
 const DUREE_ECARTE_J = 180;
+const METIERS = ['Infirmiere', 'Preparatrice en pharmacie', 'Aide-soignante', 'Autre soin ou bien-etre'];
 // Meme normalisation que window.__cle dans extraction-profils.js : les deux doivent rester egales.
 const cle = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -341,7 +342,15 @@ if (cmd === 'revue') {
       else if (PLAFOND[k] && v.length > PLAFOND[k]) fautes.push(o.Nom + ' : ' + k + ' de ' + v.length + ' caracteres (' + PLAFOND[k] + ' au plus)');
     }
   }
-  if (fautes.length) die('textes de l Email 1 a completer dans choix.json, rien ecrit :\n  ' + fautes.join('\n  '));
+  // Metier d'origine (v11.8, Julien 04/12/2026) : obligatoire pour l'Ecole (sans profil), sur
+  // chaque fiche gardee ; trois cibles prioritaires, le reste en « Autre soin ou bien-etre ».
+  if (!process.env.FT_PROJET) {
+    for (const o of lot) {
+      if (!o.Metier) fautes.push(o.Nom + ' : Metier manquant');
+      else if (!METIERS.includes(o.Metier)) fautes.push(o.Nom + ' : Metier « ' + o.Metier + ' » hors liste (' + METIERS.join(', ') + ')');
+    }
+  } else lot.forEach(o => { delete o.Metier; });
+  if (fautes.length) die('a completer dans choix.json, rien ecrit :\n  ' + fautes.join('\n  '));
   fs.writeFileSync(opt.sortie, JSON.stringify(lot, null, 1));
   console.log('lot ecrit : ' + lot.length + ' fiche(s), dont ' + lot.filter(o => o.Email).length + ' avec email et ' +
     lot.filter(o => o.Telephone).length + ' avec telephone -> ' + opt.sortie);

@@ -686,3 +686,12 @@ fiches preparees a la main les avaient. 27 leads sur 34 ont recu un e-mail sans 
 contact@mesdroitschomage.fr). Campagne mise en pause, modele passe en objet fixe, relancee.
 Correctif : colonnes Notion Objet et Accroche (base mdc), redigees en Phase 4 dans choix.json,
 exigees par assembler.js lot et par warmbly.js importer (FT_WARMBLY_REQUIS dans profils/mdc.env).
+
+2026-12-04 — v11.8.0 : base de l'Ecole refaite (Julien). Ancienne base 1cfd41a2 (471 fiches, dont
+262 importees dans SalesHandy, 199 A importer, 10 Ecarte, aucun Dernier contact) supprimee ;
+nouvelle base 42ce7fe5 sous la page ECOLE NATURO, structure et vues de la base Mes Droits
+Chomage, colonne Metier ajoutee (trois cibles : infirmiere, preparatrice en pharmacie,
+aide-soignante). Les 387 anciens leads nommes ont laisse leur empreinte (deux ordres prenom/nom)
+dans ecartes.json : 134 -> 908 empreintes. Base creee par Composio (deja connecte a ECOLE
+NATURO), puis connectee a l'integration « Leads France Travail - API » ; vues creees par l'API
+Notion (version 2026-03-11, POST /v1/views).

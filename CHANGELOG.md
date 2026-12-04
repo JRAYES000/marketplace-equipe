@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 04/12/2026 (1.72.0)
+
+- france-travail-extraction 11.8.0 : base Notion de l'École refaite (nouvel identifiant `42ce7fe5…`, structure et vues de la base Mes Droits Chômage) ; colonne `Metier` obligatoire pour l'École (infirmière, préparatrice en pharmacie, aide-soignante, autre soin ou bien-être), vérifiée par `assembler.js lot` ; anciens leads gardés en empreintes locales.
+
 ## 02/12/2026 (1.71.2)
 
 - annonce-mission-linkedin 1.5.2 : routine Upwork limitée aux missions en télétravail (mots-clés puis classement par Claude) ; fiche Notion enrichie (tarif, durée, niveau, mode, compétences, à propos du client) ; coordonnées client hors d'atteinte (règles Upwork).
