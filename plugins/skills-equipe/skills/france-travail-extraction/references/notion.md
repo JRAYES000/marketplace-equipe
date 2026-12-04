@@ -10,9 +10,13 @@ d'usage ; sa seule limite est ~3 requêtes par seconde, que le script respecte.
 Travail » n'est plus alimentée ni lue : `nocodb.js` et le miroir de fin de run sont retirés. Ne
 pas y revenir sans demande explicite de Julien.
 
-Repères Notion : base `1cfd41a205fc44f797b39e4e8e1d6978`, source de données
-`collection://c9a8febd-29ae-468e-a320-bd2fd62a161f`, connexion interne « Leads France Travail -
-API » (espace CLAUDE PARTNERS), jeton `NOTION_TOKEN_FT` dans le coffre de secrets. Une nouvelle
+Repères Notion : base `42ce7fe5dbf88158b7b4c02bc4e866de` (page ECOLE NATURO), source de données
+`collection://42ce7fe5-dbf8-81bd-813e-000b1acb1dfc`, connexion interne « Leads France Travail -
+API » (espace CLAUDE PARTNERS). Refaite le 04/12/2026 sur le modèle de la base Mes Droits
+Chômage (mêmes vues, plus « Par métier ») ; l'ancienne base (`1cfd41a2…`, 471 fiches) est
+supprimée, et les 387 anciens leads nommés restent sautés par leurs empreintes (`ecartes.json`,
+section « Empreintes hors-cible »). Les 84 anciens anonymes ne sont plus reconnus.
+Jeton `NOTION_TOKEN_FT` dans le coffre de secrets. Une nouvelle
 base ou une base dupliquée doit être **connectée** à cette intégration (⋯ → Connexions → Ajouter
 une connexion), sinon l'API répond 404 `object_not_found`.
 
@@ -68,7 +72,9 @@ est propre à chaque poste.
 
 Colonnes (ASCII, ce sont des identifiants de schéma) : `Nom` (MAJUSCULES, à défaut l'intitulé),
 `Prenom`, `Email` (du CV uniquement), `Telephone` (`06 XX XX XX XX`, CV d'abord),
-`Fonction`, `Requete`, `Date extraction` (jour **et heure** du `lot`, v10.5 ; `--heure HH:MM` si
+`Fonction`, `Metier` (base de l'École seulement, v11.8 : `Infirmiere`, `Preparatrice en
+pharmacie`, `Aide-soignante`, `Autre soin ou bien-etre`, exigé par `assembler.js lot`),
+`Requete`, `Date extraction` (jour **et heure** du `lot`, v10.5 ; `--heure HH:MM` si
 le lot est rejoué un autre jour), `Profil mis a jour`, `Statut` (`A importer` par défaut),
 `Note` (jamais vide). La colonne `Accroche` des fiches anciennes (premier e-mail SalesHandy) ne
 s'écrit plus dans la base de l'École. Base `mdc` seulement (v11.7, 27/11/2026) : `Objet` et
@@ -78,7 +84,8 @@ Posés hors extraction, jamais écrits par `notion.js` (23/11/2026) : les valeur
 `Contacte`, `A repondu`, `Inscrit`, `Pas interesse` ; les colonnes `Dernier contact` (date),
 `Information RGPD donnee` (case), `Demande de suppression` (date) et la formule `A supprimer
 avant` ; les vues « À appeler », « À relancer », « RGPD - à supprimer ». Valeurs anciennes encore
-présentes : `Importe SalesHandy`, `Ecarte`. Règles de suivi : `references/suivi.md`.
+présentes dans l'ancienne base seulement : `Importe SalesHandy`, `Ecarte`. La base de l'École
+du 04/12/2026 n'a plus `Accroche` ni `Commune`. Règles de suivi : `references/suivi.md`.
 
 ## Empreintes hors-cible (sorti de SKILL.md le 2026-11-21)
 

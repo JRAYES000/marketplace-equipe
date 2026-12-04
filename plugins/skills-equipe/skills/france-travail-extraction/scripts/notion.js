@@ -27,7 +27,8 @@ const path = require('path');
 const { DOSSIER: DOSSIER_FILE } = require('./secrets-env');
 
 const TOKEN = process.env.NOTION_TOKEN_FT || '';
-const DB = process.env.NOTION_DB_FT || '1cfd41a205fc44f797b39e4e8e1d6978';
+// Base de l'Ecole refaite le 04/12/2026 (v11.8) : l'ancienne (1cfd41a2…) est supprimee.
+const DB = process.env.NOTION_DB_FT || '42ce7fe5dbf88158b7b4c02bc4e866de';
 const NOTION_VERSION = '2022-06-28';
 const DELAI_MS = 30000; // par requete : sans lui, une connexion muette bloque ~5 min par essai
 // « Importe SalesHandy » reste lisible sur les fiches anciennes, mais ne s'ecrit plus (v11.0).
@@ -36,11 +37,12 @@ const STATUTS = ['A importer', 'Ecarte'];
 // « Objet » et « Accroche » (v11.7, Julien 27/11/2026) : textes de l'Email 1 Warmbly, ecrits par
 // Claude en Phase 4 sous un profil qui les exige (FT_WARMBLY_REQUIS). Les bases sans ces colonnes
 // (Ecole) ne les recoivent jamais : une valeur vide n'est pas ecrite.
-const COLONNES = ['Nom', 'Prenom', 'Email', 'Telephone', 'Fonction', 'Requete',
+// « Metier » (v11.8, Julien 04/12/2026) : metier d'origine du candidat, base de l'Ecole seulement.
+const COLONNES = ['Nom', 'Prenom', 'Email', 'Telephone', 'Fonction', 'Metier', 'Requete',
   'Date extraction', 'Profil mis a jour', 'Statut', 'Note', 'Objet', 'Accroche'];
 const TYPES = { Nom: 'title', Prenom: 'rich_text', Email: 'email', Telephone: 'phone_number',
   Fonction: 'rich_text', Requete: 'rich_text', 'Date extraction': 'date',
-  'Profil mis a jour': 'date', Statut: 'select', Note: 'rich_text', Objet: 'rich_text', Accroche: 'rich_text' };
+  'Profil mis a jour': 'date', Statut: 'select', Metier: 'select', Note: 'rich_text', Objet: 'rich_text', Accroche: 'rich_text' };
 const FILE = path.join(DOSSIER_FILE, 'notion-attente.json');
 const ECARTES = path.join(DOSSIER_FILE, 'ecartes.json');
 

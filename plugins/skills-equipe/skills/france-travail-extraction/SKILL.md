@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code. Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.7.1'
+  version: '11.8.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -18,7 +18,9 @@ metadata:
 
 Extrait les profils candidats de `pro.francetravail.fr/recherche-profil` et les écrit dans la
 base Notion « Leads France Travail ». Pour École Naturo, ces profils servent au recrutement
-d'élèves.
+d'élèves. **Cibles prioritaires de l'École** (Julien, 04/12/2026) : infirmières, préparatrices en
+pharmacie et aides-soignantes en reconversion, qui forment l'essentiel de ses élèves ; le reste
+du soin et du bien-être reste dans la cible. Chaque fiche de l'École porte son `Metier`.
 
 - **Notion est la seule base.** Dédoublonnage, écriture, comptes et vérifications passent par
   `scripts/notion.js`, qui appelle l'API publique Notion (jeton `NOTION_TOKEN_FT`), hors quota du
@@ -378,6 +380,14 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
      reconversion »…).
    - **Sous le profil `mdc`** : chaque profil gardé avec email porte aussi `Objet` et `Accroche`
      (`{"Fonction": "…", "Objet": "…", "Accroche": "…"}`), règles dans « Profils » ci-dessus.
+   - **Metier, obligatoire pour l'École** (sans profil ; v11.8) : métier d'origine lu sur le
+     titre et la présentation du profil, une valeur parmi `Infirmiere`, `Preparatrice en
+     pharmacie`, `Aide-soignante`, `Autre soin ou bien-etre` (`{"Fonction": "…", "Metier":
+     "Infirmiere"}`). Infirmière libérale, IDE, puéricultrice → `Infirmiere` ; préparatrice ou
+     préparateur en pharmacie → `Preparatrice en pharmacie` ; AS, ASH en soins → `Aide-soignante`.
+     Ancien métier inconnu ou autre (esthéticienne, sophrologue, bien-être animal…) → `Autre soin
+     ou bien-etre`. `assembler.js lot` refuse le lot (rien écrit) si une fiche n'a pas de `Metier`
+     valide. Sous un profil, la valeur est ignorée.
    - **Fonction** : le titre en casse lisible, condensé à une trentaine de caractères
      (« Actuellement ASH - objectif Infirmière libérale » → « Aspirante infirmière libérale »).
    - **Profil anonyme** (intitulé à la place du nom) : `scripts/nom-du-cv.sh <fichier>` sur son
@@ -469,7 +479,8 @@ Raison : données de candidats (RGPD), et un CV resté là fait refuser le lot s
 ### Récapitulatif
 
 - le lien de la base Notion « Leads France Travail »
-  (`https://www.notion.so/1cfd41a205fc44f797b39e4e8e1d6978`) ;
+  (`https://www.notion.so/42ce7fe5dbf88158b7b4c02bc4e866de`), refaite le 04/12/2026 ;
+- les fiches écrites par `Metier` (infirmières, préparatrices, aides-soignantes, autres) ;
 - profils parcourus, sans CV (écartés d'office), retenus, écartés hors-cible, doublons ;
 - leads écrits, dont avec email et avec téléphone ;
 - le motif de chaque champ vide, regroupé par `Note` ;
