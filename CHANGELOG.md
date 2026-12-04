@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 04/12/2026 (1.73.2)
+
+- france-travail-extraction 11.9.2 : un candidat déjà en formation de naturopathie dans une autre école est hors-cible pour l'École (Julien).
+
 ## 04/12/2026 (1.73.1)
 
 - france-travail-extraction 11.9.1 : recherches par métier confirmées dans les annexes (créées au premier lot), « Naturopathie animale » ajoutée ; clic « Rechercher » par JavaScript (le bandeau intercepte le vrai clic).
