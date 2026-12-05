@@ -5,6 +5,9 @@ Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empil
 ## 05/12/2026 (1.77.0)
 
 - france-travail-extraction 11.13.0 : plus de clic à faire pour se connecter. Quand le navigateur a prérempli le mot de passe, `ft-connexion.js` clique lui-même « Se connecter » (rien n'est tapé) et rend `clic` : `fait`, `inutile`, `mot de passe non prerempli` ou `bouton absent`. Dans les deux derniers cas, il attend Julien comme avant. Testé sur le portail le 05/12 : connecté en 5 s, puis lot de 5 CV déroulé jusqu'au nettoyage.
+## 05/12/2026 (1.76.3)
+
+- france-travail-extraction : la recherche enregistrée « Formation sophrologie dispo immediate maj 3 mois » est ajoutée à la liste des annexes.
 
 ## 05/12/2026 (1.76.2)
 
