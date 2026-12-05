@@ -785,7 +785,7 @@ naturopathie » 3 fiches sur 30 (naturopathes deja formes) ; « Naturopathie ani
 (69 vus sur 72). Piege vu : un profil dont le « CV » est un diplome scanne ; l email et le
 telephone lus etaient ceux de l ecole de massage, pas du candidat (profil ecarte faute de
 contact). Un email de CV au domaine d une ecole ou d une entreprise se relit a l oeil.
-v11.14.0 (05/12/2026) : constat du lot de test « Formation naturopathie » : 5 CV telecharges, 5
+v11.15.0 (05/12/2026) : constat du lot de test « Formation naturopathie » : 5 CV telecharges, 5
 anonymes, 0 garde, et aucune empreinte laissee, donc 5 CV a retelecharger au lot suivant.
 (1) filtres.json, liste `naturopathes` : + conseiller(e) / therapeute / consultante en
 naturopathie, « en qualite de naturopathe », « naturopathe humain », « naturopath* en cours de

@@ -73,7 +73,8 @@ est propre à chaque poste.
 Colonnes (ASCII, ce sont des identifiants de schéma) : `Nom` (MAJUSCULES, à défaut l'intitulé),
 `Prenom`, `Email` (du CV uniquement), `Telephone` (`06 XX XX XX XX`, CV d'abord),
 `Fonction`, `Metier` (base de l'École seulement, v11.8 : `Infirmiere`, `Preparatrice en
-pharmacie`, `Aide-soignante`, `Autre soin ou bien-etre`, exigé par `assembler.js lot`),
+pharmacie`, `Aide-soignante`, `Estheticienne`, `Auxiliaire de vie`, `Vente bio ou parapharmacie` (v11.14),
+`Autre soin ou bien-etre`, exigé par `assembler.js lot`),
 `Requete`, `Date extraction` (jour **et heure** du `lot`, v10.5 ; `--heure HH:MM` si
 le lot est rejoué un autre jour), `Profil mis a jour`, `Statut` (`A importer` par défaut),
 `Note` (jamais vide). La colonne `Accroche` des fiches anciennes (premier e-mail SalesHandy) ne
@@ -93,5 +94,5 @@ Il range aussi les **hors-cible** : chaque nouveau profil nommé absent de `choi
 empreinte (SHA-256 tronqué du « prénom nom ») dans
 `~/.france-travail-extraction/ecartes.json`, 180 jours au plus. Jamais un nom en
 clair, rien dans Notion. Les lots suivants sautent ces profils sans CV ni OCR. Un profil gardé
-plus tard est retiré de la liste. Un profil anonyme y entre par l'empreinte de son texte de présentation (v11.14, entrée `p: 1`, 40 caractères au moins) : `situer` la joint aux `presentations`, et la page le saute (`run.sautesPres`). Texte trop court : rien n'est rangé. La liste est propre à
+plus tard est retiré de la liste. Un profil anonyme y entre par l'empreinte de son texte de présentation (v11.15, entrée `p: 1`, 40 caractères au moins) : `situer` la joint aux `presentations`, et la page le saute (`run.sautesPres`). Texte trop court : rien n'est rangé. La liste est propre à
 chaque poste.

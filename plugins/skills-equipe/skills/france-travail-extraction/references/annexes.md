@@ -147,6 +147,12 @@ Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistr
 - « Formation sophrologie dispo immediate maj 3 mois » (créée le 05/12/2026 ; mot-clé « formation
   sophrologie », mêmes deux filtres, 1 737 résultats ce jour-là).
 
+Requêtes prévues le 05/12/2026 (v11.14), à enregistrer au premier lot sur le même modèle
+(« … reconversion dispo immediate maj 3 mois », mêmes deux filtres) : « esthéticienne
+reconversion » (filtre `estheticienne`), « auxiliaire de vie reconversion » (filtre
+`auxiliaire-de-vie`), « vendeuse magasin bio reconversion » puis « conseillère parapharmacie
+reconversion » (filtre `vente-bio`).
+
 Profil `mdc` :
 
 - « Creation entreprise dispo immediate » (créée le 26/11/2026) : mot-clé « création d'entreprise »,
