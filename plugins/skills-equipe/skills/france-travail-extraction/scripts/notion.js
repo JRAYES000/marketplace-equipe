@@ -253,7 +253,10 @@ function resumeDe(rows) {
 // Seulement les lignes avec prenom : un profil anonyme n'est jamais saute pendant le parcours.
 const connusDe = rows => rows.filter(r => r.Prenom && r.Prenom.trim()).map(r => r.Prenom.trim() + ' ' + (r.Nom || '').trim());
 // Empreintes des hors-cible deja vus, ecrites par « assembler.js lot » (expiration 180 jours).
-const lireEcartes = () => { try { return JSON.parse(fs.readFileSync(ECARTES, 'utf8')).map(e => e.h); } catch { return []; } };
+// v11.14 : les entrees « p: 1 » sont des empreintes de presentation (anonymes ecartes).
+const lireEcartesBrut = () => { try { return JSON.parse(fs.readFileSync(ECARTES, 'utf8')); } catch { return []; } };
+const lireEcartes = () => lireEcartesBrut().filter(e => !e.p).map(e => e.h);
+const lirePresEcartees = () => lireEcartesBrut().filter(e => e.p).map(e => e.h);
 
 // ---- Commandes ---------------------------------------------------------------------------------
 const cmd = process.argv[2];
@@ -274,10 +277,11 @@ const sec = drapeau('--sec');
     const cle = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const empreinte = s => require('crypto').createHash('sha256').update(cle(s)).digest('hex').slice(0, 16);
     const presentations = [...new Set(rows.map(r => cle((r.Note || '').split(' — ')[0]).slice(0, 120))
-      .filter(k => k.length >= 40 && k !== cle('Pas de texte de presentation')).map(empreinte))];
+      .filter(k => k.length >= 40 && k !== cle('Pas de texte de presentation')).map(empreinte)),
+      ...lirePresEcartees()];
     fs.writeFileSync(f, JSON.stringify({ noms: connus, ecartes, presentations }));
     console.log('connus : ' + connus.length + ' nom(s), ' + ecartes.length + ' hors-cible deja vu(s), ' +
-      presentations.length + ' presentation(s) -> ' + f);
+      presentations.length + ' presentation(s) dont ' + lirePresEcartees().length + ' d anonymes ecartes -> ' + f);
   } else if (cmd === 'publier') {
     const propres = valider(lireLot(process.argv[3]));
     let code = 0;

@@ -785,3 +785,13 @@ naturopathie » 3 fiches sur 30 (naturopathes deja formes) ; « Naturopathie ani
 (69 vus sur 72). Piege vu : un profil dont le « CV » est un diplome scanne ; l email et le
 telephone lus etaient ceux de l ecole de massage, pas du candidat (profil ecarte faute de
 contact). Un email de CV au domaine d une ecole ou d une entreprise se relit a l oeil.
+v11.14.0 (05/12/2026) : constat du lot de test « Formation naturopathie » : 5 CV telecharges, 5
+anonymes, 0 garde, et aucune empreinte laissee, donc 5 CV a retelecharger au lot suivant.
+(1) filtres.json, liste `naturopathes` : + conseiller(e) / therapeute / consultante en
+naturopathie, « en qualite de naturopathe », « naturopathe humain », « naturopath* en cours de
+formation » (lookbehind devenir / etre). (2) assembler.js lot : anonyme ecarte -> empreinte des
+120 premiers caracteres de la cle de sa presentation (40 au moins), entree { h, d, p: 1 } ;
+anonyme garde -> retiree. notion.js situer : ces entrees partent dans `presentations`, plus dans
+`ecartes`. Teste : 3 profils du lot exclus, 6 contre-exemples gardes, 22 tests node, dossier d
+essai FT_DOSSIER (2 anonymes ranges, 1 texte court non range, retrait apres choix corrige,
+situer « dont 2 d anonymes ecartes »). PAS TESTE sur le site.

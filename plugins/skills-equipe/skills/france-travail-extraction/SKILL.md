@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.13.1'
+  version: '11.14.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -517,7 +517,7 @@ l'identique n'est pas recopié ; un homonyme reçoit « (2) ». Sortie à lire :
 Drive : N`. `ATTENTION : CV non deposes` (Drive non monté) → le dire et relancer `lot` une fois
 Drive revenu, **avant** `nettoyer-cv.sh`, qui met les originaux à la corbeille.
 
-Il range aussi les **hors-cible** : une empreinte par profil écarté, jamais un nom en clair, rien dans
+Il range aussi les **hors-cible** : une empreinte par profil écarté (celle du nom ; pour un anonyme, celle de son texte de présentation, v11.14), jamais un nom en clair, rien dans
 Notion ; les lots suivants les sautent. Détail : `references/notion.md`, section « Empreintes hors-cible ».
 
 `publier` fait tout en un appel : reprise de la file d'attente, **retrait des doublons** (listés

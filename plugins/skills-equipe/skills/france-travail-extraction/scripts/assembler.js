@@ -33,7 +33,7 @@
 // l'empreinte de chaque nouveau profil nomme absent de choix.json. « notion.js situer » la
 // transmet a la page, qui saute ces profils au lot suivant sans CV ni OCR. Seule l'empreinte
 // (SHA-256 tronque du « prenom nom » normalise) est gardee, 180 jours au plus ; jamais un nom,
-// et rien n'apparait dans Notion. Un profil anonyme n'est jamais range.
+// et rien n'apparait dans Notion. Un profil anonyme est range par son texte de presentation (v11.14).
 //
 // CV sur Google Drive (v9.4, demande de Julien du 04/10/2026) : « lot » copie le CV de chaque
 // profil garde dans le dossier Drive des CV, renomme « Prenom Nom AAAA-MM-JJ.pdf » (date
@@ -371,16 +371,25 @@ if (cmd === 'revue') {
   const nommes = r.filter(x => !x.p.anonyme);
   const aRetirer = new Set(nommes.filter(x => garde.has(String(x.p.pag))).map(x => empreinte(x.p.nom)));
   const aAjouter = nommes.filter(x => !garde.has(String(x.p.pag))).map(x => empreinte(x.p.nom));
+  // v11.14 : un anonyme ecarte laisse l'empreinte de son texte de presentation (p: 1), meme calcul
+  // que « notion.js situer » (120 premiers caracteres de la cle, 40 au moins). Sans elle, son CV
+  // etait retelecharge a chaque lot (5 sur 5 le 05/12/2026). Texte trop court : rien n'est range.
+  const clePres = x => cle(x.p.presentation).slice(0, 120);
+  const presOk = x => clePres(x).length >= 40 && clePres(x) !== cle('Pas de texte de presentation');
+  const anonymes = r.filter(x => x.p.anonyme && presOk(x));
+  anonymes.filter(x => garde.has(String(x.p.pag))).forEach(x => aRetirer.add(empreinte(clePres(x))));
+  const presAjoutees = anonymes.filter(x => !garde.has(String(x.p.pag))).map(x => empreinte(clePres(x)));
   let liste = [];
   try { liste = JSON.parse(fs.readFileSync(ECARTES, 'utf8')); } catch {}
   const limite = Date.now() - DUREE_ECARTE_J * 864e5;
   const aujourdhui = new Date().toISOString().slice(0, 10);
   const parH = new Map(liste.filter(e => Date.parse(e.d) >= limite && !aRetirer.has(e.h)).map(e => [e.h, e]));
   aAjouter.forEach(h => parH.set(h, { h, d: aujourdhui }));
+  presAjoutees.forEach(h => parH.set(h, { h, d: aujourdhui, p: 1 }));
   fs.mkdirSync(DOSSIER, { recursive: true });
   fs.writeFileSync(ECARTES, JSON.stringify([...parH.values()]));
-  console.log('hors-cible ranges : ' + aAjouter.length + ' (anonymes jamais ranges : ' + r.filter(x => x.p.anonyme && !garde.has(String(x.p.pag))).length +
-    ') ; liste : ' + parH.size + ' empreinte(s), ' + DUREE_ECARTE_J + ' jours au plus');
+  console.log('hors-cible ranges : ' + aAjouter.length + ' nomme(s), ' + presAjoutees.length + ' anonyme(s) par leur presentation (anonymes non ranges, texte trop court : ' +
+    (r.filter(x => x.p.anonyme && !garde.has(String(x.p.pag))).length - presAjoutees.length) + ') ; liste : ' + parH.size + ' empreinte(s), ' + DUREE_ECARTE_J + ' jours au plus');
 } else {
   die('commande inconnue. Voir l en-tete du script.');
 }
