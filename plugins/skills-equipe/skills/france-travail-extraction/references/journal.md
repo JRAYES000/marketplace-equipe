@@ -743,5 +743,10 @@ lancement ni dans les reglages. scripts/navigateur.js appelle les memes outils p
 local qui garde le serveur MCP en stdio d un appel a l autre. Teste dans Desktop hors France
 Travail (example.com) : navigation, snapshot, run_code par fichier, contexte garde sur trois
 appels Bash separes, telechargement, refus d un fichier hors du dossier de session, arreter.
-PAS ENCORE TESTE sur un lot reel : au premier lot Desktop, verifier ft-connexion.js (4 min dans
-un seul appel Bash, delai 300000) et l ecouteur de telechargements.
+Appel de 250 s tenu a travers le relais (faux serveur MCP).
+LOT REEL dans Desktop le 05/12/2026 (« infirmiere reconversion », cible 3, filtre infirmiere) :
+ft-connexion.js connecte en 5 s, recherche enregistree lancee (318 resultats, deux filtres
+affiches), un tour de 18 s (45 profils parcourus, 3 nouveaux, 3 CV enregistres, 0 erreur), OCR
+3 emails sur 3, revue, lot, publier (1 fiche retenue, deja en base : doublon retire, 0 ecrite),
+nettoyer-cv.sh 16 elements, arreter sans Chromium restant. Non mesure : une connexion ou
+Julien tape son mot de passe (la session etait encore ouverte), et un lot de plusieurs tours.
