@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 05/12/2026 (1.78.0)
+
+- france-travail-extraction 11.14.0 : trois nouvelles cibles pour l'École (Julien, 05/12/2026). Filtres `estheticienne`, `auxiliaire-de-vie` et `vente-bio` dans `filtres.json`, aspirants à ces métiers sautés comme pour les autres ; `Metier` accepte `Estheticienne`, `Auxiliaire de vie` et `Vente bio ou parapharmacie` (`assembler.js`). Requêtes prévues notées dans `references/annexes.md`. Tests : 12/12 et extraction-profils sans échec.
+
 ## 05/12/2026 (1.77.1)
 
 - france-travail-extraction 11.13.1 : plus aucune notification Windows ni sonnerie à l'ouverture du navigateur, la connexion étant automatique ; `notifier.ps1` est supprimé. Les sophrologues, formés ou en formation, restent dans la cible de l'École.
