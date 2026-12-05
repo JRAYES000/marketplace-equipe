@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 05/12/2026 (1.77.0)
+
+- france-travail-extraction 11.13.0 : plus de clic à faire pour se connecter. Quand le navigateur a prérempli le mot de passe, `ft-connexion.js` clique lui-même « Se connecter » (rien n'est tapé) et rend `clic` : `fait`, `inutile`, `mot de passe non prerempli` ou `bouton absent`. Dans les deux derniers cas, il attend Julien comme avant. Testé sur le portail le 05/12 : connecté en 5 s, puis lot de 5 CV déroulé jusqu'au nettoyage.
+
 ## 05/12/2026 (1.76.2)
 
 - france-travail-extraction 11.12.1 : quand le site laisse la fenêtre d'un profil vide après « Suivant », le parcours la ferme, rouvre le profil suivant et relance le tour une fois, au lieu de s'arrêter sur « panneau absent » avec une page bloquée. La recherche enregistrée ferme aussi toute fenêtre ouverte avant de se lancer.

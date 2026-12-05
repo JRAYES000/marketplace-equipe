@@ -231,7 +231,7 @@ const fichiers = {
   await page.goto('https://pro.francetravail.fr/recherche-profil/recherchessauvegardees');
   // entreprise.francetravail.fr renvoie vers pro (308, mesure le 12/10/2026) ; /auth/ = callback OAuth, pas encore connecte.
   const connecte = () => /^https:\\/\\/(pro|entreprise)\\.francetravail\\.fr\\/recherche-profil(?!\\/auth\\/)/.test(page.url());
-  let attente = 0;
+  let attente = 0, clic = 'inutile';
   if (!connecte()) {
     // Fenetre rendue visible pour que Julien tape son mot de passe ; jamais de focus force.
     try {
@@ -240,14 +240,23 @@ const fichiers = {
       await cdp.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'normal' } });
     } catch {}
     const t0 = Date.now();
+    // Mot de passe prerempli par le navigateur : un seul clic sur « Se connecter » (Julien,
+    // 05/12/2026). Rien n'est tape ; champ vide, code ou autre ecran : Julien reprend la main.
+    try {
+      const bouton = page.getByRole('button', { name: /^\\s*se connecter\\s*$/i }).first();
+      await bouton.waitFor({ state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(1500);
+      const rempli = await page.locator('input[type="password"]:-webkit-autofill').count();
+      if (rempli) { await bouton.click(); clic = 'fait'; } else clic = 'mot de passe non prerempli';
+    } catch { if (!connecte()) clic = 'bouton absent'; }
     while (!connecte() && Date.now() - t0 < 240000) await page.waitForTimeout(1000);
     attente = Math.round((Date.now() - t0) / 1000);
-    if (!connecte()) return { connecte: false, attente_s: attente, page: await page.title() };
+    if (!connecte()) return { connecte: false, clic, attente_s: attente, page: await page.title() };
     await page.goto('https://pro.francetravail.fr/recherche-profil/recherchessauvegardees');
   }
   await page.waitForLoadState('networkidle').catch(() => {});
   const recherches = await page.locator('a').filter({ hasText: /maj \\d+ mois|dispo immediate/i }).allInnerTexts().catch(() => []);
-  return { connecte: true, attente_s: attente, telechargements: ctx.__ftDir, recherches };
+  return { connecte: true, clic, attente_s: attente, telechargements: ctx.__ftDir, recherches };
 }
 `,
   'ft-extraction.js': `async (page) => {${GARDE}${BILAN}${ROUVRIR}
