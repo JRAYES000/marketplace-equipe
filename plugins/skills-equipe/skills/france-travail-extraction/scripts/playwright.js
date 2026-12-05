@@ -38,7 +38,16 @@ if (cmd === 'recherche') {
   const dossier = path.join(process.cwd(), '.playwright-mcp');
   fs.mkdirSync(dossier, { recursive: true });
   const f = path.join(dossier, 'ft-recherche.js');
+  // v11.12.1 : une fenetre de profil restee ouverte (ou vide) bloque le clic sur la recherche.
   fs.writeFileSync(f, `async (page) => {
+  await page.keyboard.press('Escape').catch(() => {});
+  await page.evaluate(() => {
+    for (const m of document.querySelectorAll('.modal.in, .modal.show')) {
+      const b = m.querySelector('[data-dismiss="modal"], [data-bs-dismiss="modal"]');
+      if (b) b.click();
+    }
+  }).catch(() => {});
+  await page.locator('.modal.in, .modal.show').first().waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
   const nom = new RegExp(${JSON.stringify(motif)}, 'i');
   const ligne = page.locator('tr, li').filter({ hasText: nom }).filter({ has: page.getByText(/Lancer la recherche/i) }).last();
   if (!(await ligne.count())) return 'ERREUR : recherche enregistree introuvable : ' + nom;
@@ -141,6 +150,59 @@ const BILAN = `
     const journal = await exporter().catch(e => 'EXPORT EN ECHEC : ' + e.message);
     return { run, cv_enregistres: ctx.__ftN, erreurs: ctx.__ftErreurs, journal };
   };`;
+// v11.12.1 : fenetre de profil restee vide apres « Suivant » (lot du 05/12/2026, passe preparatrice :
+// « panneau absent » au 2e profil, puis page bloquee par la modale vide). On ferme la modale et on
+// rouvre d'un vrai clic le profil qui suit le dernier journalise (pag n = n-ieme titre de la liste,
+// etendue par « Afficher les 10 profils suivants »). Rien n'est fait hors de la page de resultats
+// (session expiree) ni si un profil est deja affiche. Une seule reouverture par tour.
+const FERMER_MODALE = `
+  const fermerModale = async () => {
+    await page.keyboard.press('Escape').catch(() => {});
+    await page.evaluate(() => {
+      for (const m of document.querySelectorAll('.modal.in, .modal.show')) {
+        const b = m.querySelector('[data-dismiss="modal"], [data-bs-dismiss="modal"]');
+        if (b) b.click();
+      }
+    }).catch(() => {});
+    await page.locator('.modal.in, .modal.show').first().waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+  };`;
+const ROUVRIR = FERMER_MODALE + `
+  /*rouvrir*/
+  const panneauAbsent = r => /"arret":"panneau absent/.test(typeof r === 'string' ? r : JSON.stringify(r));
+  const rouvrir = async () => {
+    try {
+      if (!/\\/recherche-profil\\/rechercheprofil/.test(page.url())) return null;
+      const panneau = page.locator('div.modal-body', { hasText: /Profil mis à jour le/ }).first();
+      if (await panneau.isVisible().catch(() => false)) return null;
+      await fermerModale();
+      const dernier = await page.evaluate(() => Math.max(0, ...(window.__log || []).map(r => r.pag || 0)));
+      const titres = page.locator('button.lienclic-profil.text-entreprise');
+      for (let k = 0; k < 60 && (await titres.count()) <= dernier; k++) {
+        const plus = page.getByRole('button', { name: /profils suivants/i }).first();
+        if (!(await plus.isVisible().catch(() => false))) break;
+        await plus.click();
+        await page.waitForTimeout(800);
+      }
+      if ((await titres.count()) <= dernier) return 'fin de liste apres le profil ' + dernier;
+      await titres.nth(dernier).click();
+      await panneau.waitFor({ timeout: 20000 });
+      return 'profil ' + (dernier + 1) + ' rouvert';
+    } catch (e) { return 'reouverture en echec : ' + e.message.split('\\n')[0]; }
+  };
+  /*fin rouvrir*/
+  // Relance un tour une fois si le precedent s'est arrete sur une fenetre vide.
+  const tourAvecReprise = async (cible, premier) => {
+    const manque = () => page.evaluate(c => c - window.__log.filter(r => !r.deja).length, cible);
+    const rouvert = [];
+    let r = await premier();
+    if (panneauAbsent(r)) {
+      const x = await rouvrir();
+      if (x) rouvert.push(x);
+      const reste = await manque();
+      if (x && /rouvert$/.test(x) && reste > 0) r = await page.evaluate(n => window.__run(n), reste);
+    }
+    return { r, rouvert };
+  };`;
 const GARDE = `
   const ctx = page.context();
   if (!ctx.__ftHook) return 'ERREUR : ecouteur de telechargements absent (navigateur relance ?) : relancer ft-connexion.js';`;
@@ -188,26 +250,34 @@ const fichiers = {
   return { connecte: true, attente_s: attente, telechargements: ctx.__ftDir, recherches };
 }
 `,
-  'ft-extraction.js': `async (page) => {${GARDE}${BILAN}
+  'ft-extraction.js': `async (page) => {${GARDE}${BILAN}${ROUVRIR}
   // Premier profil ouvert d'un vrai clic : un .click() JavaScript ne l'ouvre pas.
   const panneau = page.locator('div.modal-body', { hasText: /Profil mis à jour le/ }).first();
   if (!(await panneau.isVisible().catch(() => false))) {
+    await fermerModale();
     const titre = page.locator('button.lienclic-profil.text-entreprise').first();
     if (!(await titre.count())) return 'ERREUR : aucune liste de resultats a l ecran : lancer la recherche (Phase 2)';
     await titre.click();
     await panneau.waitFor({ timeout: 20000 });
   }
   await page.evaluate(([c, f]) => { window.__connusBruts = c; window.__filtre = f; }, [${JSON.stringify(connus)}, ${JSON.stringify(filtre)}]);
-  const r = await page.evaluate(${JSON.stringify(script)});
+  const { r, rouvert } = await tourAvecReprise(${cible}, () => page.evaluate(${JSON.stringify(script)}));
   const res = await bilan(ctx, r);
+  if (rouvert.length) res.rouvert = rouvert;
   res.connus = await page.evaluate(() => ({ noms: window.__connus.size, ecartes: window.__ecartes.size }));
   return res;
 }
 `,
-  'ft-suite.js': `async (page) => {${GARDE}${BILAN}
+  'ft-suite.js': `async (page) => {${GARDE}${BILAN}${ROUVRIR}
   const reste = ${cible} - await page.evaluate(() => window.__log.filter(r => !r.deja).length);
   if (reste <= 0) return { run: 'cible de ${cible} atteinte', cv_enregistres: ctx.__ftN };
-  return bilan(ctx, await page.evaluate(n => window.__run(n), reste));
+  // Fenetre vide laissee par le tour precedent : on rouvre avant de repartir.
+  const avant = await rouvrir();
+  const { r, rouvert } = await tourAvecReprise(${cible}, () => page.evaluate(n => window.__run(n), reste));
+  const res = await bilan(ctx, r);
+  if (avant) rouvert.unshift(avant);
+  if (rouvert.length) res.rouvert = rouvert;
+  return res;
 }
 `,
   'ft-fin.js': `async (page) => {${GARDE}${BILAN}

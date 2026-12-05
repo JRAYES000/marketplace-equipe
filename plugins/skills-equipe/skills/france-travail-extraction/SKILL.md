@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.12.0'
+  version: '11.12.1'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -356,7 +356,11 @@ dans `references/annexes.md`).
 3. **Tours suivants : `filename` = `<pw>/ft-suite.js`**, tant que `run.arret` vaut `budget` et
    que `run.nouveauxTotal` n'a pas atteint la cible. Il calcule lui-même les profils qui
    manquent ; `cible … atteinte` → fin du parcours. Chaque tour s'arrête après 28 s.
-4. `run.arret` = `panneau absent…` ou `suivant introuvable` → lire l'état de la page : fin de
+4. **Fenêtre de profil vide** (v11.12.1) : le site laisse parfois la fenêtre vide après
+   « Suivant ». `ft-extraction.js` et `ft-suite.js` la ferment, rouvrent le profil suivant d'un vrai
+   clic et relancent le tour une fois ; le retour porte alors `rouvert` (« profil N rouvert »).
+   `reouverture en echec` ou `fin de liste` : ne pas insister, point suivant.
+   `run.arret` = `panneau absent…` ou `suivant introuvable` → lire l'état de la page : fin de
    liste, ou **session expirée** (URL sur `authentification-pro`). Session expirée : le journal
    des tours déjà faits est sur le disque (export à chaque tour). Le dire, et poursuivre en
    Phase 4 avec ce lot partiel ; ne pas relancer le parcours sur une page neuve, qui

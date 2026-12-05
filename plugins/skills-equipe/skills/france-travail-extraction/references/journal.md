@@ -750,3 +750,24 @@ affiches), un tour de 18 s (45 profils parcourus, 3 nouveaux, 3 CV enregistres, 
 3 emails sur 3, revue, lot, publier (1 fiche retenue, deja en base : doublon retire, 0 ecrite),
 nettoyer-cv.sh 16 elements, arreter sans Chromium restant. Non mesure : une connexion ou
 Julien tape son mot de passe (la session etait encore ouverte), et un lot de plusieurs tours.
+
+2026-12-05 — LOT DE TROIS REQUETES dans Claude Desktop (navigateur.js, cible 17 par requete) :
+infirmiere 131 parcourus, 17 nouveaux, 2 fiches ; aide-soignante 160, 17, 4 fiches ; preparatrice
+140 (liste epuisee), 8, 0 fiche. Base 84 -> 90. Le vivier des trois requetes est presque epuise.
+ANOMALIE passe preparatrice : apres le 1er profil (filtre hors-metier), clic « Suivant », la
+modale est restee vide (dialog actif, document vide). attendre() rend null, different de
+courant : la boucle continue et sort « panneau absent a l iteration 1 ». ft-suite.js ne peut
+rien (iteration 0), et la modale vide bloque tout clic : ft-recherche.js relance sur la meme
+page rend « recherche enregistree introuvable », ft-extraction.js un Timeout sur le premier titre.
+Sorti par ft-connexion.js (page neuve) puis ft-recherche.js : parcours normal, profil 2 compris
+(panne passagere du site, pas du profil).
+v11.12.1 : playwright.js. (1) ft-extraction.js et ft-suite.js : si le tour finit sur « panneau
+absent » sur la page de resultats, fermer la modale (Echap + bouton data-dismiss), rouvrir d un
+vrai clic le titre de rang = dernier pag journalise (liste etendue par « Afficher les 10 profils
+suivants »), relancer le tour UNE fois ; retour `rouvert`. ft-suite.js rouvre aussi avant le
+tour si la fenetre est deja vide. (2) ft-recherche.js ferme toute modale avant de cliquer.
+Teste sur page factice seulement (serveur local : panne en cours de tour, panne heritee avec
+profil hors de la liste visible, recherche avec modale ouverte). PAS TESTE sur le site : la
+panne ne se provoque pas ; hypothese a verifier au premier cas reel : pag n = n-ieme titre de
+la liste, et Echap ou data-dismiss ferment bien la modale du site.
+
