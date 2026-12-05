@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 05/12/2026 (1.76.3)
+
+- france-travail-extraction : la recherche enregistrée « Formation sophrologie dispo immediate maj 3 mois » est ajoutée à la liste des annexes.
+
 ## 05/12/2026 (1.76.2)
 
 - france-travail-extraction 11.12.1 : quand le site laisse la fenêtre d'un profil vide après « Suivant », le parcours la ferme, rouvre le profil suivant et relance le tour une fois, au lieu de s'arrêter sur « panneau absent » avec une page bloquée. La recherche enregistrée ferme aussi toute fenêtre ouverte avant de se lancer.
