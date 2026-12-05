@@ -253,7 +253,7 @@ function resumeDe(rows) {
 // Seulement les lignes avec prenom : un profil anonyme n'est jamais saute pendant le parcours.
 const connusDe = rows => rows.filter(r => r.Prenom && r.Prenom.trim()).map(r => r.Prenom.trim() + ' ' + (r.Nom || '').trim());
 // Empreintes des hors-cible deja vus, ecrites par « assembler.js lot » (expiration 180 jours).
-// v11.14 : les entrees « p: 1 » sont des empreintes de presentation (anonymes ecartes).
+// v11.15 : les entrees « p: 1 » sont des empreintes de presentation (anonymes ecartes).
 const lireEcartesBrut = () => { try { return JSON.parse(fs.readFileSync(ECARTES, 'utf8')); } catch { return []; } };
 const lireEcartes = () => lireEcartesBrut().filter(e => !e.p).map(e => e.h);
 const lirePresEcartees = () => lireEcartesBrut().filter(e => e.p).map(e => e.h);

@@ -33,7 +33,7 @@
 // l'empreinte de chaque nouveau profil nomme absent de choix.json. « notion.js situer » la
 // transmet a la page, qui saute ces profils au lot suivant sans CV ni OCR. Seule l'empreinte
 // (SHA-256 tronque du « prenom nom » normalise) est gardee, 180 jours au plus ; jamais un nom,
-// et rien n'apparait dans Notion. Un profil anonyme est range par son texte de presentation (v11.14).
+// et rien n'apparait dans Notion. Un profil anonyme est range par son texte de presentation (v11.15).
 //
 // CV sur Google Drive (v9.4, demande de Julien du 04/10/2026) : « lot » copie le CV de chaque
 // profil garde dans le dossier Drive des CV, renomme « Prenom Nom AAAA-MM-JJ.pdf » (date
@@ -50,7 +50,8 @@ const { DOSSIER } = require('./secrets-env');
 const { nettoyer, douteux } = require('./email-cv');
 const ECARTES = path.join(DOSSIER, 'ecartes.json');
 const DUREE_ECARTE_J = 180;
-const METIERS = ['Infirmiere', 'Preparatrice en pharmacie', 'Aide-soignante', 'Autre soin ou bien-etre'];
+const METIERS = ['Infirmiere', 'Preparatrice en pharmacie', 'Aide-soignante', 'Estheticienne', 'Auxiliaire de vie',
+  'Vente bio ou parapharmacie', 'Autre soin ou bien-etre'];
 // Meme normalisation que window.__cle dans extraction-profils.js : les deux doivent rester egales.
 const cle = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -371,7 +372,7 @@ if (cmd === 'revue') {
   const nommes = r.filter(x => !x.p.anonyme);
   const aRetirer = new Set(nommes.filter(x => garde.has(String(x.p.pag))).map(x => empreinte(x.p.nom)));
   const aAjouter = nommes.filter(x => !garde.has(String(x.p.pag))).map(x => empreinte(x.p.nom));
-  // v11.14 : un anonyme ecarte laisse l'empreinte de son texte de presentation (p: 1), meme calcul
+  // v11.15 : un anonyme ecarte laisse l'empreinte de son texte de presentation (p: 1), meme calcul
   // que « notion.js situer » (120 premiers caracteres de la cle, 40 au moins). Sans elle, son CV
   // etait retelecharge a chaque lot (5 sur 5 le 05/12/2026). Texte trop court : rien n'est range.
   const clePres = x => cle(x.p.presentation).slice(0, 120);
