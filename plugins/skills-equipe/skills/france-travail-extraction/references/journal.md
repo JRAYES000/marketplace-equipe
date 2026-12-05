@@ -804,3 +804,11 @@ ont la meme cle), « fini / termine / acheve / valide (ma) formation de naturopa
 « naturopathe disponibilit » (titre finissant par naturopathe). Sonde sur le site, 6 profils :
 panneau = date, nom ou intitule, titre facultatif, puis « Disponibilite… » sans ligne entre.
 Teste : 5 cas a exclure, 7 a garder, 22 tests node. Pas encore vu en lot reel.
+v11.15.1 confirmee au lot reel du 05/12 (19 h 56, « Formation naturopathie », 5 CV, 162 profils) :
+filtresExclus 24 (18 au lot precedent ; nouveaux rangs 56, 105, 120, 126, 143, 149), sautesPres 7
+dont les 5 anonymes du lot precedent. 0 fiche gardee : trois lots, 15 CV, 0 fiche sur cette
+requete, epuisee pour l Ecole.
+v11.15.2 (05/12/2026) : filtres.json, + « (realise|effectue|poursuis|suis|fais) (actuellement)
+une formation de/en naturopath » et « profil mis a jour le <date> naturopathe » (intitule
+anonyme commencant par Naturopathe ; date du site = jj/mm/aaaa, 10 caracteres une fois
+normalisee). Teste : 4 cas a exclure, 6 a garder, 22 tests node. Pas encore vu en lot reel.
