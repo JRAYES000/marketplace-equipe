@@ -5,7 +5,11 @@
     "(?<!devenir )(?<!etre )praticienne? (en |de )?naturopathie",
     "cabinet (de |en )?naturopathie",
     "en formation (de |en )?naturopathie",
-    "formation (de |en )?naturopath\\w* en cours"
+    "formation (de |en )?naturopath\\w* en cours",
+    "naturopath\\w* en cours de formation",
+    "(?<!devenir )(?<!etre )(conseill(er|ere)|therapeute|consultante?) (en |de )?naturopathie",
+    "en qualite de naturopathe",
+    "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe humain"
   ],
   "filtres": {
     "ecole": {

@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 05/12/2026 (1.78.0)
+
+- france-travail-extraction 11.14.0 : les naturopathes anonymes ne sont plus retéléchargés à chaque lot. (1) Le pré-filtre reconnaît aussi « conseillère / thérapeute / consultante en naturopathie », « en qualité de naturopathe », « naturopathe humain » et « naturopathie en cours de formation », sauf après « devenir » ou « être ». (2) Un profil anonyme écarté laisse l'empreinte de son texte de présentation dans `ecartes.json` ; le lot suivant le saute avant le CV. Un anonyme gardé plus tard en sort. Testé sur les 5 profils du lot du 05/12, 6 contre-exemples et un dossier d'essai ; pas encore sur le site.
+
 ## 05/12/2026 (1.77.1)
 
 - france-travail-extraction 11.13.1 : plus aucune notification Windows ni sonnerie à l'ouverture du navigateur, la connexion étant automatique ; `notifier.ps1` est supprimé. Les sophrologues, formés ou en formation, restent dans la cible de l'École.

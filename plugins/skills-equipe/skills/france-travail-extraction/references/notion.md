@@ -93,5 +93,5 @@ Il range aussi les **hors-cible** : chaque nouveau profil nommé absent de `choi
 empreinte (SHA-256 tronqué du « prénom nom ») dans
 `~/.france-travail-extraction/ecartes.json`, 180 jours au plus. Jamais un nom en
 clair, rien dans Notion. Les lots suivants sautent ces profils sans CV ni OCR. Un profil gardé
-plus tard est retiré de la liste. Les profils anonymes n'y entrent jamais. La liste est propre à
+plus tard est retiré de la liste. Un profil anonyme y entre par l'empreinte de son texte de présentation (v11.14, entrée `p: 1`, 40 caractères au moins) : `situer` la joint aux `presentations`, et la page le saute (`run.sautesPres`). Texte trop court : rien n'est rangé. La liste est propre à
 chaque poste.
