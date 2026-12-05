@@ -50,7 +50,8 @@ const { DOSSIER } = require('./secrets-env');
 const { nettoyer, douteux } = require('./email-cv');
 const ECARTES = path.join(DOSSIER, 'ecartes.json');
 const DUREE_ECARTE_J = 180;
-const METIERS = ['Infirmiere', 'Preparatrice en pharmacie', 'Aide-soignante', 'Autre soin ou bien-etre'];
+const METIERS = ['Infirmiere', 'Preparatrice en pharmacie', 'Aide-soignante', 'Estheticienne', 'Auxiliaire de vie',
+  'Vente bio ou parapharmacie', 'Autre soin ou bien-etre'];
 // Meme normalisation que window.__cle dans extraction-profils.js : les deux doivent rester egales.
 const cle = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();

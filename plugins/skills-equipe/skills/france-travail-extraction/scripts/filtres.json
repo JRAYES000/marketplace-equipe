@@ -1,5 +1,5 @@
 {
-  "_lisezmoi": "Pre-filtres de playwright.js preparer --filtre <nom> (v11.10). Regex JavaScript testees sur le texte normalise de tout le panneau du profil (minuscules, sans accents, ponctuation remplacee par une espace). inclure : au moins un motif doit se trouver, sinon profil saute (hors-metier). exclure : un seul motif suffit a sauter le profil. Les prefiltres de l'Ecole excluent tous les naturopathes deja formes ou en formation (regle 11.9) ; les motifs ecartent les tournures « devenir naturopathe ». Un profil saute ne laisse aucune empreinte. La Phase 4 reste le vrai tri : le filtre n'enleve que l'evident. v11.11 : exclure de chaque filtre metier = les aspirants a ce metier (« aspirante », « future », « devenir », « reconversion vers le metier de ») : l'Ecole vise celles qui l'exercent ou l'ont exerce.",
+  "_lisezmoi": "Pre-filtres de playwright.js preparer --filtre <nom> (v11.10). Regex JavaScript testees sur le texte normalise de tout le panneau du profil (minuscules, sans accents, ponctuation remplacee par une espace). inclure : au moins un motif doit se trouver, sinon profil saute (hors-metier). exclure : un seul motif suffit a sauter le profil. Les prefiltres de l'Ecole excluent tous les naturopathes deja formes ou en formation (regle 11.9) ; les motifs ecartent les tournures « devenir naturopathe ». Un profil saute ne laisse aucune empreinte. La Phase 4 reste le vrai tri : le filtre n'enleve que l'evident. v11.11 : exclure de chaque filtre metier = les aspirants a ce metier (« aspirante », « future », « devenir », « reconversion vers le metier de ») : l'Ecole vise celles qui l'exercent ou l'ont exerce. v11.14 (Julien 05/12/2026) : trois filtres de plus, estheticienne (et socio-estheticienne), auxiliaire-de-vie (AES, AMP, ADVF, aide a domicile) et vente-bio (magasin bio, herboristerie, parapharmacie, dietetique).",
   "naturopathes": [
     "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe (certifiee?|diplomee?|praticienne?|independante?|liberale?|installee?|en exercice|en activite)",
     "(?<!devenir )(?<!etre )praticienne? (en |de )?naturopathie",
@@ -44,6 +44,64 @@
         "(aspirante?|futur|future) aide soignant",
         "devenir aide soignant",
         "vers (le metier|la profession) d(e|) ?aide soignant"
+      ],
+      "exclureNaturopathes": true
+    },
+    "estheticienne": {
+      "inclure": [
+        "estheticien",
+        "socio esthetic",
+        "soins? esthetiques?",
+        "institut de beaute",
+        "prothesiste ongul"
+      ],
+      "exclure": [
+        "(aspirante?|futur|future) (socio )?estheticien",
+        "devenir (socio )?estheticien",
+        "vers (le metier|la profession) d(e|) ?(socio )?estheticien",
+        "(preparer|effectuer|faire|integrer) (le |un |une )?(cap|bp|bts) (esthetique|estheticien)"
+      ],
+      "exclureNaturopathes": true
+    },
+    "auxiliaire-de-vie": {
+      "inclure": [
+        "auxiliaire de vie",
+        "assistante? de vie",
+        "\\baes\\b",
+        "\\bavs\\b",
+        "\\bamp\\b",
+        "accompagnante? educati\\w* et social",
+        "aide medico psycholog",
+        "aide a domicile"
+      ],
+      "exclure": [
+        "(aspirante?|futur|future) (auxiliaire de vie|assistante? de vie|aes|amp)",
+        "devenir (auxiliaire de vie|assistante? de vie|aes|accompagnante? educati)",
+        "vers (le metier|la profession) d(e|) ?(auxiliaire de vie|assistante? de vie|aes|accompagnante? educati)",
+        "(preparer|effectuer|faire|integrer) (le |un |une )?(deaes|titre professionnel advf|advf)"
+      ],
+      "exclureNaturopathes": true
+    },
+    "vente-bio": {
+      "inclure": [
+        "magasin bio",
+        "boutique bio",
+        "epicerie bio",
+        "biocoop",
+        "naturalia",
+        "la vie claire",
+        "bio c bon",
+        "satoriz",
+        "eau vive",
+        "herboris",
+        "parapharmac",
+        "dietetique",
+        "complements alimentaires",
+        "produits (bio|naturels)"
+      ],
+      "exclure": [
+        "(aspirante?|futur|future) herboriste",
+        "devenir herboriste"
       ],
       "exclureNaturopathes": true
     }

@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.13.1'
+  version: '11.14.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -19,7 +19,8 @@ metadata:
 Extrait les profils candidats de `pro.francetravail.fr/recherche-profil` et les écrit dans la
 base Notion « Leads France Travail ». Pour École Naturo, ces profils servent au recrutement
 d'élèves. **Cibles prioritaires de l'École** (Julien, 04/12/2026) : infirmières, préparatrices en
-pharmacie et aides-soignantes en reconversion, qui forment l'essentiel de ses élèves ; le reste
+pharmacie et aides-soignantes en reconversion, qui forment l'essentiel de ses élèves ; depuis le
+05/12/2026, aussi esthéticiennes, auxiliaires de vie et vendeuses en magasin bio ou parapharmacie ; le reste
 du soin et du bien-être reste dans la cible. Chaque fiche de l'École porte son `Metier`.
 **Jamais un naturopathe déjà formé** (Julien, 04/12/2026) : diplômé, certifié, praticien ou en
 exercice, il n'achètera pas une formation de naturopathie. Hors-cible d'office (Phase 4).
@@ -256,8 +257,8 @@ node "<skill>/scripts/playwright.js" preparer "<tmp>/connus.json" <nombre de nou
 
 **Pré-filtre (v11.10)** : `--filtre` saute dans la page, **avant tout CV**, les profils dont le
 panneau ne contient aucun mot du métier visé, ou qui désigne un naturopathe déjà formé ou en
-formation. Filtres (`scripts/filtres.json`) : `infirmiere`, `preparatrice`, `aide-soignante` (une
-passe par métier), `ecole` (naturopathes seulement, pour une requête large). `--inclure` et
+formation. Filtres (`scripts/filtres.json`) : `infirmiere`, `preparatrice`, `aide-soignante`,
+`estheticienne`, `auxiliaire-de-vie`, `vente-bio` (v11.14 ; une passe par métier), `ecole` (naturopathes seulement, pour une requête large). `--inclure` et
 `--exclure` ajoutent un motif (regex sur le texte normalisé). Les filtres métier sautent aussi
 les aspirants au métier (v11.11). École : toujours un filtre ; profil
 `mdc` : aucun. Un profil filtré ne compte pas dans la cible, ne laisse aucune empreinte, et
@@ -475,10 +476,14 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
      (`{"Fonction": "…", "Objet": "…", "Accroche": "…"}`), règles dans « Profils » ci-dessus.
    - **Metier, obligatoire pour l'École** (sans profil ; v11.8) : métier d'origine lu sur le
      titre et la présentation du profil, une valeur parmi `Infirmiere`, `Preparatrice en
-     pharmacie`, `Aide-soignante`, `Autre soin ou bien-etre` (`{"Fonction": "…", "Metier":
+     pharmacie`, `Aide-soignante`, `Estheticienne`, `Auxiliaire de vie`, `Vente bio ou
+     parapharmacie` (ces trois-là depuis v11.14), `Autre soin ou bien-etre` (`{"Fonction": "…", "Metier":
      "Infirmiere"}`). Infirmière libérale, IDE, puéricultrice → `Infirmiere` ; préparatrice ou
-     préparateur en pharmacie → `Preparatrice en pharmacie` ; AS, ASH en soins → `Aide-soignante`.
-     Ancien métier inconnu ou autre (esthéticienne, sophrologue, bien-être animal…) → `Autre soin
+     préparateur en pharmacie → `Preparatrice en pharmacie` ; AS, ASH en soins → `Aide-soignante` ;
+     esthéticienne, socio-esthéticienne → `Estheticienne` ; auxiliaire de vie, AES, AMP, ADVF,
+     aide à domicile → `Auxiliaire de vie` ; vendeuse ou conseillère en magasin bio, herboristerie,
+     parapharmacie ou diététique → `Vente bio ou parapharmacie` (une préparatrice reste
+     `Preparatrice en pharmacie`). Ancien métier inconnu ou autre (sophrologue, bien-être animal…) → `Autre soin
      ou bien-etre`. `assembler.js lot` refuse le lot (rien écrit) si une fiche n'a pas de `Metier`
      valide. Sous un profil, la valeur est ignorée.
    - **Fonction** : le titre en casse lisible, condensé à une trentaine de caractères
