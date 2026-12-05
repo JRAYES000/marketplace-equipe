@@ -121,7 +121,7 @@ Tu ne connais pas l'appétit au risque de la personne qui te lance, d'où la rè
 
 ## 8. Cohabitation avec les autres skills
 
-- **fonce et phrase-magique** : incompatibles sur un seul point, les questions de cadrage. Sous `fonce`, l'étape de cadrage de phrase-magique (4 à 8 questions, puis attendre) est suspendue ; le contrat d'arrêt et le bloc « Supposé » la remplacent. Le reste de phrase-magique tient : socle, étiquetage des chiffres, devoir d'alerte (en une ligne, puis on exécute quand même), contradicteur, périmètre tenu, critères binaires repris à la clôture.
+- **fonce et phrase-magique** : incompatibles sur un seul point, les questions de cadrage. Sous `fonce`, l'étape de cadrage de phrase-magique (4 à 12 questions, puis attendre) est suspendue ; le contrat d'arrêt et le bloc « Supposé » la remplacent. Le reste de phrase-magique tient : socle, étiquetage des chiffres, devoir d'alerte (en une ligne, puis on exécute quand même), contradicteur, périmètre tenu, critères binaires repris à la clôture.
 - **ponytail** — compatible : ponytail gouverne la taille du diff, fonce le nombre d'allers-retours.
 - **`/goal`** *(Claude Code uniquement)* — voir §1. Avec le mode auto, chaque tour tourne sans validation d'outil. Sans `/goal`, un travail qui dépasse un tour s'arrête à la fin du tour : le fichier de bord permet de le reprendre d'un mot.
 - **`/loop`** — non. Fonce n'est pas périodique, il s'arrête quand la condition tient.
