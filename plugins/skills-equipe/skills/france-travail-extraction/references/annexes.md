@@ -146,12 +146,11 @@ Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistr
   reconversion », « aide-soignante reconversion », mêmes deux filtres) ;
 - « Formation sophrologie dispo immediate maj 3 mois » (créée le 05/12/2026 ; mot-clé « formation
   sophrologie », mêmes deux filtres, 1 737 résultats ce jour-là).
-
-Requêtes prévues le 05/12/2026 (v11.14), à enregistrer au premier lot sur le même modèle
-(« … reconversion dispo immediate maj 3 mois », mêmes deux filtres) : « esthéticienne
-reconversion » (filtre `estheticienne`), « auxiliaire de vie reconversion » (filtre
-`auxiliaire-de-vie`), « vendeuse magasin bio reconversion » puis « conseillère parapharmacie
-reconversion » (filtre `vente-bio`).
+- « Estheticienne reconversion dispo immediate maj 3 mois », « Auxiliaire de vie reconversion dispo
+  immediate maj 3 mois », « Vendeuse magasin bio reconversion dispo immediate maj 3 mois » (créées le
+  05/12/2026, abonnement décoché ; mots-clés « esthéticienne reconversion » (331 résultats),
+  « auxiliaire de vie reconversion » (1 100), « vendeuse magasin bio reconversion » (41), mêmes deux
+  filtres). Reste à créer : « conseillère parapharmacie reconversion » (filtre `vente-bio`).
 
 Profil `mdc` :
 
