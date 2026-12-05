@@ -143,7 +143,9 @@ Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistr
 - « Infirmiere reconversion dispo immediate maj 3 mois », « Preparatrice pharmacie reconversion
   dispo immediate maj 3 mois », « Aide-soignante reconversion dispo immediate maj 3 mois »
   (créées le 04/12/2026 ; mots-clés « infirmière reconversion », « préparatrice en pharmacie
-  reconversion », « aide-soignante reconversion », mêmes deux filtres).
+  reconversion », « aide-soignante reconversion », mêmes deux filtres) ;
+- « Formation sophrologie dispo immediate maj 3 mois » (créée le 05/12/2026 ; mot-clé « formation
+  sophrologie », mêmes deux filtres, 1 737 résultats ce jour-là).
 
 Profil `mdc` :
 
