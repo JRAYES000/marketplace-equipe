@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 05/12/2026 (1.79.2)
+
+- france-travail-extraction 11.15.1 : le pré-filtre des naturopathes reconnaît quatre tournures de plus, vues au lot réel du 05/12 : « naturopathe en cabinet / en libéral », « diplômé(e) / certifié(e) en naturopathie », « fini / terminé ma formation de naturopathe », et un titre qui finit par « naturopathe » (sauf après « future », « reconversion », « formation », « projet », « devenir »). Structure du panneau vérifiée sur le site : le titre précède directement la ligne « Disponibilité ».
+
 ## 05/12/2026 (1.79.0)
 
 - france-travail-extraction 11.15.0 : les naturopathes anonymes ne sont plus retéléchargés à chaque lot. (1) Le pré-filtre reconnaît aussi « conseillère / thérapeute / consultante en naturopathie », « en qualité de naturopathe », « naturopathe humain » et « naturopathie en cours de formation », sauf après « devenir » ou « être ». (2) Un profil anonyme écarté laisse l'empreinte de son texte de présentation dans `ecartes.json` ; le lot suivant le saute avant le CV. Un anonyme gardé plus tard en sort. Testé sur les 5 profils du lot du 05/12, 6 contre-exemples et un dossier d'essai ; pas encore sur le site.

@@ -9,7 +9,11 @@
     "naturopath\\w* en cours de formation",
     "(?<!devenir )(?<!etre )(conseill(er|ere)|therapeute|consultante?) (en |de )?naturopathie",
     "en qualite de naturopathe",
-    "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe humain"
+    "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe humain",
+    "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe en (cabinet|liberal)",
+    "(?<!un )(?<!le )(?<!du )(?<!ce )(?<!de )(diplomee?|certifiee?) (en|de) naturopath",
+    "(fini\\w*|termine\\w*|acheve\\w*|valide\\w*) (ma |une |la )?(formation|certification) (de |en )?naturopath",
+    "(?<!devenir )(?<!etre )(?<!future )(?<!futur )(?<!aspirante )(?<!aspirant )(?<!reconversion )(?<!formation )(?<!projet )naturopathe disponibilit"
   ],
   "filtres": {
     "ecole": {

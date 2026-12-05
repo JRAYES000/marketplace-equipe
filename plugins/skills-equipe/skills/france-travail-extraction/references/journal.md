@@ -795,3 +795,12 @@ anonyme garde -> retiree. notion.js situer : ces entrees partent dans `presentat
 `ecartes`. Teste : 3 profils du lot exclus, 6 contre-exemples gardes, 22 tests node, dossier d
 essai FT_DOSSIER (2 anonymes ranges, 1 texte court non range, retrait apres choix corrige,
 situer « dont 2 d anonymes ecartes »). PAS TESTE sur le site.
+v11.15.0 confirmee au lot reel du 05/12 (19 h 41, « Formation naturopathie », 5 CV) : 18 profils
+sautes par le filtre dont les 3 du lot du matin, sautesPres 1, 5 anonymes ecartes ranges par
+leur presentation (liste : 3 -> 8). 3 naturopathes encore telecharges.
+v11.15.1 (05/12/2026) : filtres.json, + « naturopathe en (cabinet|liberal) », « diplomee? /
+certifiee? (en|de) naturopath » (pas apres un / le / du / ce / de : « diplome » et « diplôme »
+ont la meme cle), « fini / termine / acheve / valide (ma) formation de naturopath », et
+« naturopathe disponibilit » (titre finissant par naturopathe). Sonde sur le site, 6 profils :
+panneau = date, nom ou intitule, titre facultatif, puis « Disponibilite… » sans ligne entre.
+Teste : 5 cas a exclure, 7 a garder, 22 tests node. Pas encore vu en lot reel.
