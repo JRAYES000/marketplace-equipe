@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.13.0'
+  version: '11.13.1'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -310,11 +310,14 @@ quelques secondes, mesuré : 5 s) ou `inutile` (session encore ouverte) → rien
 `mot de passe non prerempli` ou `bouton absent` → le script l'attend 4 min comme avant : faire
 alors l'étape 1. Le script ne tape jamais rien.
 
-1. **Prévenir Julien** (seulement si `clic` ne vaut ni `fait` ni `inutile`), en une ligne : « Connecte-toi à France Travail dans la fenêtre Chrome de
-   Playwright (« Connexion entreprise… ») : identifiant et mot de passe, pas de code. » En routine
-   (Julien absent du fil), par `scripts/notifier.ps1 -Alarme`, **après** `preparer` : sonnerie en
-   boucle jusqu'au clic, bouton Chromium qui clignote dans la barre des tâches. Dès `connecte: true`,
-   `notifier.ps1 -Effacer` coupe la sonnerie. Un simple rappel se manque.
+**Plus aucune notification Windows ni sonnerie (v11.13.1, Julien 05/12/2026)** : la connexion est
+automatique, l'alarme gênait. `scripts/notifier.ps1` est supprimé ; ne pas le recréer, ne pas
+envoyer de toast ni de son à sa place.
+
+1. **Prévenir Julien** (seulement si `clic` ne vaut ni `fait` ni `inutile`), en une ligne dans le
+   fil : « Connecte-toi à France Travail dans la fenêtre Chrome de Playwright (« Connexion
+   entreprise… ») : identifiant et mot de passe, pas de code. » En routine (Julien absent du fil) :
+   si `connecte: false` revient deux fois, arrêter le lot proprement et le dire dans le compte rendu.
 2. **`playwright:browser_run_code_unsafe`, `filename` = `<pw>/ft-connexion.js`.** Il branche l'écouteur de
    téléchargements, ouvre les recherches sauvegardées, rend la fenêtre visible si la connexion
    est demandée (sans forcer le focus), et attend jusqu'à 4 min. Retour attendu :
@@ -445,6 +448,10 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
      autre école, animale comprise (« en fin de cursus », « dernière année ») : il a déjà choisi
      son école (Julien, 04/12/2026). Gardé : celui qui veut **se former** sans avoir commencé.
      Doute → écarter. L'écarté laisse son empreinte comme tout hors-cible.
+   - **Sophrologue : gardé** (Julien, 05/12/2026). L'exclusion ci-dessus ne vise que la
+     naturopathie : un sophrologue formé, installé ou en formation dans une autre école reste dans
+     la cible (`Metier` : `Autre soin ou bien-etre`), tant que son projet n'est pas écarté par les
+     règles suivantes.
    - **Aspirant au métier ciblé : hors-cible pour l'École** (v11.11, Julien 04/12/2026). Sur les
      requêtes métier (« infirmière… », « préparatrice… », « aide-soignante… »), on garde celle qui
      **exerce ou a exercé** le métier et le quitte. Pas celle qui **veut y entrer** : « Aspirante

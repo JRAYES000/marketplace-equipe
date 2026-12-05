@@ -776,3 +776,12 @@ input[type=password]:-webkit-autofill existe (bouton par role, nom exact, 15 s d
 recherches listees ; puis lot « Formation naturopathie » de 5 CV (4 tours, 91 profils vus, 5 CV
 rattaches par ordre, 0 garde : naturopathes deja formes, tous anonymes donc sans empreinte).
 Pas teste : mot de passe non prerempli, ecran de code.
+v11.13.1 (05/12/2026) : (1) notifier.ps1 supprime, plus aucun toast ni sonnerie (Julien : la
+connexion est automatique, l alarme genait) ; connexion manuelle demandee dans le fil seulement,
+en routine arret propre apres deux `connecte: false`. (2) Regle « Sophrologue : garde » en
+Phase 4 (Julien). (3) Recherche « Formation sophrologie dispo immediate maj 3 mois » creee.
+Lots du jour : 4 requetes x 30 nouveaux (55 fiches), puis 2 requetes x 30. Constats : « Formation
+naturopathie » 3 fiches sur 30 (naturopathes deja formes) ; « Naturopathie animale » epuisee
+(69 vus sur 72). Piege vu : un profil dont le « CV » est un diplome scanne ; l email et le
+telephone lus etaient ceux de l ecole de massage, pas du candidat (profil ecarte faute de
+contact). Un email de CV au domaine d une ecole ou d une entreprise se relit a l oeil.
