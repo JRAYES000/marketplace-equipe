@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 05/12/2026 (1.80.0)
+
+- france-travail-extraction 11.16.0 : sur les requêtes métier, l'École ne garde que les profils qui disent quitter leur métier (Julien, 05/12/2026). Une infirmière qui cherche un poste d'infirmière, ou dont le profil ne parle d'aucun départ, est hors-cible. Le mot « reconversion » de la requête ne suffit pas.
+
 ## 05/12/2026 (1.79.3)
 
 - france-travail-extraction 11.15.2 : deux tournures de plus dans le pré-filtre des naturopathes, vues au second lot réel du 05/12 : « je réalise / suis / effectue (actuellement) une formation en naturopathie », et un intitulé de profil anonyme qui commence par « Naturopathe » (« Naturopathe/Chef de cuisine »). « Suivre » ou « faire une formation » (projet) et « Naturopathie… » en tête restent gardés.

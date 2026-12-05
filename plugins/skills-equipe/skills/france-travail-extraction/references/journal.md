@@ -812,3 +812,10 @@ v11.15.2 (05/12/2026) : filtres.json, + « (realise|effectue|poursuis|suis|fais)
 une formation de/en naturopath » et « profil mis a jour le <date> naturopathe » (intitule
 anonyme commencant par Naturopathe ; date du site = jj/mm/aaaa, 10 caracteres une fois
 normalisee). Teste : 4 cas a exclure, 6 a garder, 22 tests node. Pas encore vu en lot reel.
+Lot reel du 05/12 (20 h 22, « infirmiere reconversion », 10 CV, skill 11.15.2) : 139 profils, 17
+filtres, 4 sautes par presentation, 5 gardes, 4 fiches ecrites (1 doublon). 4 des 5 gardes ne
+quittaient pas le metier (poste d infirmiere recherche, titre seul, specialite prevention) :
+Julien tranche « garde seulement celles qui quittent le metier ». Les 4 fiches sont archivees
+dans Notion, leurs CV retires de Drive, leurs empreintes rangees.
+v11.16.0 (05/12/2026) : SKILL.md Phase 4, regle « Reste dans son metier : hors-cible ». Aucun
+script change : le tri reste a la lecture du titre et de la presentation.

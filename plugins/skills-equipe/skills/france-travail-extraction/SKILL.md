@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.15.2'
+  version: '11.16.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -459,9 +459,19 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
      aide-soignante », « Future préparatrice », en formation IFSI, IFAS ou DEUST, cherche une
      alternance pour le devenir. Mesuré au lot du 04/12 : 14 fiches sur 24 étaient de ces
      aspirants. Doute → écarter. (Le bien-être animal ci-dessous reste dans la cible.)
+   - **Reste dans son métier : hors-cible pour l'École** (v11.16, Julien 05/12/2026). Sur les
+     requêtes métier, on ne garde que celle dont le **profil dit qu'elle quitte le métier** :
+     « en reconversion », « nouvelle orientation », « je souhaite changer de voie », ou un projet
+     nommé hors du métier. Écartées : celle qui cherche un poste dans ce même métier (« à la
+     recherche d'un emploi d'infirmière », « retrouver un poste d'infirmière », une spécialité
+     du métier comme la prévention ou la coordination des soins), et celle dont ni le titre ni la
+     présentation ne parlent d'un départ (« INFIRMIERE » seul). Le mot « reconversion » de la
+     requête ne suffit pas : il doit être dans le profil. Doute → écarter. Mesuré au lot du
+     05/12 : 4 fiches sur 5 gardées à tort, retirées ensuite.
    - **Projet de l'École : vers le soin ou le bien-être, ou pas encore arrêté** (v11.11.1, Julien
      04/12/2026). Gardé : reconversion vers le bien-être, l'accompagnement, la relation d'aide,
-     les médecines douces, la nutrition, l'enfance, le bien-être animal, ou sans projet précis.
+     les médecines douces, la nutrition, l'enfance, le bien-être animal, ou sans projet précis
+     (sur une requête métier, le départ du métier doit quand même être dit : règle ci-dessus).
      **Écarté, même ancienne soignante** : projet vers le secrétariat médical ou tout poste
      administratif, la thanatopraxie ou le funéraire, l'assistance dentaire, la médecine
      esthétique, le commerce, la logistique, l'informatique.
