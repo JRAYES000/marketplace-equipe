@@ -61,7 +61,7 @@ $($passes -join "`n")
 - Taille : $Taille NOUVEAUX profils avec CV par requete (cible de ``preparer`` = $Taille).
 - Filtres de la recherche : « Disponibilite immediate » + « Profil mis a jour depuis moins de 3 mois », sans lieu.
 - Cible : celle de la skill (Phase 4), stricte. Doute -> ecarte.
-- Connexion : Julien est devant son poste. Apres ``preparer`` de la passe 1, ``scripts/notifier.ps1 -Alarme`` (« Lot France Travail pret : connecte-toi dans la fenetre Chromium de Playwright »), puis ``ft-connexion.js`` ; ``-Effacer`` des ``connecte: true``. Ne tape jamais d'identifiant ni de mot de passe.
+- Connexion : apres ``preparer`` de la passe 1, lance ``ft-connexion.js`` : il clique lui-meme « Se connecter » si le mot de passe est prerempli (retour ``clic: fait``). Seulement si le retour dit ``connecte: false`` : ``scripts/notifier.ps1 -Alarme`` (« Lot France Travail pret : connecte-toi dans la fenetre Chromium de Playwright »), relance ``ft-connexion.js``, puis ``-Effacer`` des ``connecte: true``. Ne tape jamais d'identifiant ni de mot de passe.
 - Aucun envoi, aucun outil d'envoi.
 - Fin : ``browser_close`` (ou ``navigateur.js arreter`` si le lot passe par ce script) ; si une recherche enregistree differe de references/annexes.md, mets-le a jour dans le clone de la skill, commit et push sur main. Puis compte rendu, une section par requete : profils parcourus, filtres (hors-metier, naturopathes), sans CV, retenus, ecartes, fiches ecrites avec et sans email, CV deposes, ligne ``relu=N attendu=N``. Puis le total.
 $Consignes

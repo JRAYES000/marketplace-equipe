@@ -770,4 +770,9 @@ Teste sur page factice seulement (serveur local : panne en cours de tour, panne 
 profil hors de la liste visible, recherche avec modale ouverte). PAS TESTE sur le site : la
 panne ne se provoque pas ; hypothese a verifier au premier cas reel : pag n = n-ieme titre de
 la liste, et Echap ou data-dismiss ferment bien la modale du site.
-
+v11.13.0 (05/12/2026) : playwright.js, ft-connexion.js clique « Se connecter » si
+input[type=password]:-webkit-autofill existe (bouton par role, nom exact, 15 s d attente puis
+1,5 s) ; retour `clic`. Rien n est tape. Teste sur le portail : clic fait, connecte en 5 s, 8
+recherches listees ; puis lot « Formation naturopathie » de 5 CV (4 tours, 91 profils vus, 5 CV
+rattaches par ordre, 0 garde : naturopathes deja formes, tous anonymes donc sans empreinte).
+Pas teste : mot de passe non prerempli, ecran de code.
