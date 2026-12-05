@@ -7,9 +7,9 @@ description: >
   « /france-travail-extraction », « extrais des candidats France Travail », « lance un lot France
   Travail ». Activation manuelle : sur demande explicite uniquement, même si France Travail ou un
   CV est mentionné.
-compatibility: "Claude Code. Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
+compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.11.3'
+  version: '11.12.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -138,7 +138,7 @@ appeler les scripts par leur chemin complet. Fichiers de travail (`cv.tsv`, `cho
 | Étape | Outil |
 |---|---|
 | Fichiers Playwright du lot (connexion, parcours, export) | `scripts/playwright.js preparer` (fin de Phase 1) ; `playwright.js recherche` (Phase 2) |
-| Connexion, recherche, parcours, téléchargement des CV | **Playwright MCP** : `playwright:browser_run_code_unsafe` avec `filename` = `<pw>/ft-*.js` ; `playwright:browser_snapshot`, `playwright:browser_click`, `playwright:browser_type` pour l'interface |
+| Connexion, recherche, parcours, téléchargement des CV | **Playwright MCP** : `playwright:browser_run_code_unsafe` avec `filename` = `<pw>/ft-*.js` ; `playwright:browser_snapshot`, `playwright:browser_click`, `playwright:browser_type` pour l'interface. **Dans Claude Desktop** : les mêmes outils par `scripts/navigateur.js` (ci-dessous) |
 | Parcours des profils (dans la page) | `scripts/extraction-profils.js`, injecté par `ft-extraction.js` |
 | Email, téléphone et texte des CV | `scripts/ocr-par-tour.sh` (tour 0 avant le premier CV, puis après chaque tour) ; `scripts/emails-depuis-cv.sh` pour un petit lot ; tous deux lisent l'email par `scripts/email-cv.js` |
 | Appariement CV → profil, construction du lot, dépôt des CV sur Drive | `scripts/assembler.js revue` puis `lot` |
@@ -160,11 +160,36 @@ porte secrets, hors-cible, file d'attente et téléchargements. Plus `%LOCALAPPD
 Desktop le redirige vers son cache, la CLI non, et `ecartes.json` existait en deux copies qui
 divergeaient. L'ancien dossier est repris une fois, de lui-même.
 
-**Lancer un lot hors de Claude Desktop (v11.10)** : Desktop masque les outils Playwright. Un lot se
-lance dans un terminal par `scripts/lancer-lot.ps1 -Requete "…" -Filtre <filtre> [-Taille 10]`,
-plusieurs requêtes séparées par des virgules. Il force l'abonnement Claude (variables de clé API
-et de fournisseur retirées, `claude auth status` contrôlé), met le plugin à jour et lance
-Claude Sonnet 5.5 (`-Modele` pour un autre). `-Voir` affiche le prompt sans lancer.
+**Le navigateur dans Claude Desktop (v11.12)** : Desktop connecte le serveur Playwright mais n'en
+montre qu'un outil sur 25 à la session (mesuré les 04 et 05/12/2026). Si
+`playwright:browser_run_code_unsafe` n'est pas dans la session, chaque outil Playwright de cette
+skill s'appelle par Bash, **depuis le dossier de la session**, même nom et mêmes arguments :
+
+```bash
+node "<skill>/scripts/navigateur.js" browser_run_code_unsafe '{"filename":".playwright-mcp/ft-connexion.js"}'
+node "<skill>/scripts/navigateur.js" browser_snapshot
+node "<skill>/scripts/navigateur.js" browser_click '{"element":"Rechercher","target":"e42"}'
+```
+
+Le script lance le même serveur MCP (même paquet, même profil `~/.chromium-claude`) derrière un
+relais local qui vit d'un appel à l'autre : page, session et écouteur de téléchargements sont
+gardés comme avec les outils MCP. Trois règles :
+
+- **Une seule route par lot** : outils MCP ou `navigateur.js`, jamais les deux (le second
+  trouverait le profil pris, « Browser is already in use »).
+- **Délai de l'outil Bash** : 300 000 ms pour `ft-connexion.js` (il attend Julien 4 min), 120 000
+  pour les autres appels.
+- **Fin de lot** : `node "<skill>/scripts/navigateur.js" arreter` (ferme le navigateur et le
+  relais) à la place de `browser_close`, même après un échec. `navigateur.js etat` dit s'il tourne.
+
+Arguments avec apostrophe ou longs : les écrire dans un fichier, puis `@fichier.json`.
+
+**Lancer un lot.** Dans Claude Desktop : `/skills-equipe:france-travail-extraction` suivi des
+requêtes, de la taille et des filtres ; rien d'autre à ouvrir. Dans un terminal :
+`scripts/lancer-lot.ps1 -Requete "…" -Filtre <filtre> [-Taille 10]`, plusieurs requêtes séparées
+par des virgules ; il force l'abonnement Claude, met le plugin à jour et lance Claude Sonnet 5.5
+(`-Modele` pour un autre). `-Voir` affiche le prompt sans lancer : collé dans Desktop, il lance le
+même lot.
 
 ---
 
@@ -212,6 +237,10 @@ plus tard, un lot suivant le prendra.
 Puis confirmer en une ligne : requête, taille (comptée en profils **avec CV**), filtres,
 destination Notion, et que Julien devra taper son mot de passe France Travail dans la fenêtre
 Playwright en Phase 2.
+
+**Réponses déjà données** (message de Julien, prompt de `lancer-lot.ps1`) : ne rien redemander.
+**Plusieurs requêtes** : une passe par requête après une seule connexion, chacune avec son
+pré-filtre et les phases 1 à 6 ; le navigateur ne se ferme qu'après la dernière.
 
 **Barrière :** requête, taille et filtres connus.
 

@@ -735,3 +735,13 @@ main. cheminCv cherche maintenant dans les autres tours (un seul resultat, sinon
 detache. Dans le PowerShell lance par Windows MCP, Get-CimInstance rend une ligne de commande
 vide pour Chromium : secours par le chemin ms-playwright. Teste : fenetre deja la, fenetre
 ouverte pendant l attente (trouvee en 6 s).
+
+2026-12-05 — v11.12.0 : lot lancable dans Claude Desktop (demande de Julien). Constat : serveur
+playwright connecte, tool_count 25, mais un seul outil visible de la session
+(browser_emulate_media) ; ToolSearch ne trouve pas les 24 autres ; rien dans les arguments de
+lancement ni dans les reglages. scripts/navigateur.js appelle les memes outils par Bash : relais
+local qui garde le serveur MCP en stdio d un appel a l autre. Teste dans Desktop hors France
+Travail (example.com) : navigation, snapshot, run_code par fichier, contexte garde sur trois
+appels Bash separes, telechargement, refus d un fichier hors du dossier de session, arreter.
+PAS ENCORE TESTE sur un lot reel : au premier lot Desktop, verifier ft-connexion.js (4 min dans
+un seul appel Bash, delai 300000) et l ecouteur de telechargements.

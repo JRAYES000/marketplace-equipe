@@ -32,6 +32,16 @@ son navigateur : `node node_modules/playwright/cli.js install chromium` dans
 (code 2FA) à sa première connexion. `playwright.js preparer` purge l'historique des téléchargements du profil à chaque
 lot (variable `FT_PROFIL_PLAYWRIGHT` pour un autre profil).
 
+**Dans Claude Desktop : `scripts/navigateur.js`** (v11.12, 05/12/2026). Desktop connecte le
+serveur (25 outils côté serveur) mais n'en montre qu'un à la session, `browser_emulate_media` ;
+aucun réglage local ne l'explique (ni `--disallowedTools`, ni règle `deny`). `navigateur.js`
+lance le même `cli.js` en stdio derrière un relais HTTP local (127.0.0.1, jeton aléatoire, état
+dans `.playwright-mcp/relais.json`, journal `relais.log`), et lui déclare le dossier de la
+session comme racine : `filename` reste limité à ce dossier. Testé dans Desktop : 25 outils,
+état de la page et du contexte gardé sur trois appels Bash, téléchargement reçu, arrêt sans
+Chromium restant. Le relais s'arrête seul après 6 h sans appel. `ERREUR : le relais Playwright
+ne demarre pas` → lire `relais.log` ; chemin du paquet par `FT_PLAYWRIGHT_MCP`.
+
 **Repli Claude in Chrome** (v9.6) si le serveur MCP Playwright manque : session ouverte dans
 le Chrome de Julien, `arriere-plan.js` injecté avant tout, onglet visible en Phase 2,
 téléchargements multiples autorisés, CV dans Downloads (les scripts s'y replient d'eux-mêmes

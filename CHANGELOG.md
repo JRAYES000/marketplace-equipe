@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 05/12/2026 (1.76.0)
+
+- france-travail-extraction 11.12.0 : un lot se lance aussi dans Claude Desktop. Desktop connecte le serveur Playwright mais n'en montre qu'un outil sur 25 à la session ; `scripts/navigateur.js` appelle les mêmes outils par Bash, derrière un relais local qui garde page, session et téléchargements d'un appel à l'autre. Une seule route par lot, `navigateur.js arreter` en fin de lot. Plusieurs requêtes dans un même message : une passe par requête après une seule connexion.
+
 ## 05/12/2026 (1.75.4)
 
 - phrase-magique 1.13.0 : jusqu'à 12 questions de cadrage au lieu de 8 (décision de Julien du 05/12/2026), seulement quand chaque question porte un axe distinct dont la réponse change le livrable. Trois appels `AskUserQuestion` enchaînés au plus, jamais de quatrième ; quatre axes ajoutés (échéance, moyens et accès, validation, risque à ne pas prendre).

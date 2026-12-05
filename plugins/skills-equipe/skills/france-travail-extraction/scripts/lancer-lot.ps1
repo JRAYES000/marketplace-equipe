@@ -1,5 +1,6 @@
 ﻿# Lance un lot France Travail dans la CLI Claude Code (v11.10, 2026-12-04).
-# Claude Desktop masque les outils Playwright : le lot tourne en CLI, lance d'un terminal.
+# Depuis la v11.12, un lot se lance aussi dans Claude Desktop (navigateur par scripts/navigateur.js) :
+# -Voir affiche le prompt, a coller dans Desktop apres /skills-equipe:france-travail-extraction.
 #
 #   powershell -File lancer-lot.ps1 -Requete "infirmière reconversion" -Filtre infirmiere
 #   powershell -File lancer-lot.ps1 -Requete "infirmière reconversion","aide-soignante reconversion" `
@@ -62,7 +63,7 @@ $($passes -join "`n")
 - Cible : celle de la skill (Phase 4), stricte. Doute -> ecarte.
 - Connexion : Julien est devant son poste. Apres ``preparer`` de la passe 1, ``scripts/notifier.ps1 -Alarme`` (« Lot France Travail pret : connecte-toi dans la fenetre Chromium de Playwright »), puis ``ft-connexion.js`` ; ``-Effacer`` des ``connecte: true``. Ne tape jamais d'identifiant ni de mot de passe.
 - Aucun envoi, aucun outil d'envoi.
-- Fin : ``browser_close`` ; si une recherche enregistree differe de references/annexes.md, mets-le a jour dans le clone de la skill, commit et push sur main. Puis compte rendu, une section par requete : profils parcourus, filtres (hors-metier, naturopathes), sans CV, retenus, ecartes, fiches ecrites avec et sans email, CV deposes, ligne ``relu=N attendu=N``. Puis le total.
+- Fin : ``browser_close`` (ou ``navigateur.js arreter`` si le lot passe par ce script) ; si une recherche enregistree differe de references/annexes.md, mets-le a jour dans le clone de la skill, commit et push sur main. Puis compte rendu, une section par requete : profils parcourus, filtres (hors-metier, naturopathes), sans CV, retenus, ecartes, fiches ecrites avec et sans email, CV deposes, ligne ``relu=N attendu=N``. Puis le total.
 $Consignes
 "@
 
