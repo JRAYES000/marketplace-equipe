@@ -831,3 +831,30 @@ notion.js : colonne Relance. Base Notion de l Ecole : colonnes Objet, Accroche, 
 n8n 43 : lit les trois textes, compte les contacts des trois segments par metier, pose couple.
 Teste : 15 cas sur le bloc d assembler.js, 21 controles sur le code des noeuds n8n. Pas encore
 vu sur un lot reel.
+
+2026-12-06 — LOT DE CINQ REQUETES dans Claude Desktop (navigateur.js, skill 11.17.0, Fable 5.2),
+demande de Julien : ~200 nouveaux leads sans doublon. Base 192 -> 389 (197 fiches, 172 avec
+email, 152 avec textes de sequence, 20 HorsCampagne, 185 CV sur Drive, doublons=0 partout).
+« auxiliaire de vie reconversion » (filtre auxiliaire-de-vie) : 103 profils vus, 60 CV, 8 fiches ;
+presque tous veulent DEVENIR auxiliaire de vie. Puis quatre requetes neuves, filtre ecole :
+« formation reflexologie » 60 CV, 54 fiches ; « massage bien-etre » 70 CV, 67 fiches ;
+« aromatherapie » 50 CV, 43 fiches ; « phytotherapie » 35 CV, 25 fiches. Julien valide ensuite
+la regle « Praticien du bien-etre : garde » (v11.18).
+• CHOIX DU LOT, PAS UNE REGLE : sur « aromatherapie » et « phytotherapie », preparatrices et
+  pharmaciens qui restent en officine mais affichent phyto, aroma ou micronutrition ont ete
+  gardes (la regle « reste dans son metier » vise les requetes metier). A trancher par Julien.
+• PREMIER LOT REEL DE LA v11.17 : assembler.js lot a accepte les 152 jeux Objet / Accroche /
+  Relance. Il refuse « finance » (mot de financement) : ecrire « prevision boursiere ».
+• NOUVELLE REQUETE PAR SCRIPT : un fichier run_code qui retire les tags (li.tag span.delete),
+  tape le mot-cle dans #token-input-champsMultitagQuoi, clique « Ajouter : », puis
+  #lancerRechercheCv par evaluate, enregistre la recherche (#search-name, #checkbox-pop-1
+  decochee, #submitButtonPopinEnregistrer) a tenu 21 fois sur 21. PIEGE : dans un fichier passe
+  a browser_run_code_unsafe, les antislashs sont perdus (« \d », « \n » dans une regex ->
+  SyntaxError « missing / ») : aucune regex a antislash, String.fromCharCode(10) et split().
+• RELECTURE EN RETARD : publier a rendu relu=24 attendu=25 (code 2) sur le dernier lot ; situer,
+  une minute plus tard, comptait bien 25. Un code 2 a une fiche pres se recompte avant d alerter.
+• revue coupe la presentation a 90 caracteres : trop court pour trier. Le journal
+  ft-journal.json porte le texte entier (champ presentation, cle = pag).
+v11.18.0 (06/12/2026) : SKILL.md, regle « Praticien du bien-etre : garde » en Phase 4, cibles
+et rendements par requete en tete et en Phase 0 ; annexes.md, quatre recherches enregistrees et
+les volumes sondes. Aucun script change.

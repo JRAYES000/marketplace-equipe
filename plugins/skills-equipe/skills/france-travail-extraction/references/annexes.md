@@ -150,7 +150,19 @@ Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistr
   immediate maj 3 mois », « Vendeuse magasin bio reconversion dispo immediate maj 3 mois » (créées le
   05/12/2026, abonnement décoché ; mots-clés « esthéticienne reconversion » (331 résultats),
   « auxiliaire de vie reconversion » (1 100), « vendeuse magasin bio reconversion » (41), mêmes deux
-  filtres). Reste à créer : « conseillère parapharmacie reconversion » (filtre `vente-bio`).
+  filtres). Reste à créer : « conseillère parapharmacie reconversion » (filtre `vente-bio`, 59
+  résultats le 06/12/2026).
+- « Formation reflexologie dispo immediate maj 3 mois », « Massage bien-etre dispo immediate maj 3
+  mois », « Aromatherapie dispo immediate maj 3 mois », « Phytotherapie dispo immediate maj 3 mois »
+  (créées le 06/12/2026, abonnement décoché ; mots-clés « formation réflexologie » (1 036
+  résultats), « massage bien-être » (5 013), « aromathérapie » (1 336), « phytothérapie » (2 048),
+  mêmes deux filtres, pré-filtre `ecole`). Entamées le 06/12 : 60, 70, 50 et 35 CV.
+- Sondées le 06/12/2026 avec les deux filtres, pas encore enregistrées ni parcourues :
+  « formation hypnose » (1 065), « professeur de yoga » (999), « énergéticienne » (680),
+  « auxiliaire de puériculture reconversion » (345), « médecines douces » (286), « auxiliaire
+  vétérinaire reconversion » (270), « diététicienne reconversion » (95), « praticienne bien-être »
+  (3 478), « formation nutrition » (9 936), « sage-femme reconversion » (7). « relation d'aide »
+  (119 064) est trop large.
 
 Profil `mdc` :
 
