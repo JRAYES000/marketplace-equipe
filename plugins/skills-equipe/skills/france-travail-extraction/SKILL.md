@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.16.0'
+  version: '11.17.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -34,9 +34,14 @@ exercice, il n'achètera pas une formation de naturopathie. Hors-cible d'office 
   AAAA-MM-JJ.pdf » (date d'extraction, sans accent). C'est `assembler.js lot` qui les dépose.
 - Pas de CSV, pas de tableur, rien d'autre sur le disque en dehors des fichiers de travail du
   lot, mis à la corbeille à la fin (la file d'attente Notion, locale, se vide à la reprise).
-- **Aucun outil d'envoi pour l'École.** Sans profil, la skill s'arrête à Notion et à Drive.
-  Seul un profil déclaré (section « Profils ») charge les fiches dans Warmbly, en fin de lot.
-  Dans tous les cas, elle ne crée ni ne lance aucune campagne et n'écrit jamais à un candidat.
+- **Pour l'École, écrire la fiche déclenche l'envoi** (v11.17, Julien 06/12/2026). La skill
+  s'arrête toujours à Notion et à Drive, mais le workflow n8n 43 prend la suite chaque heure :
+  il vérifie l'e-mail (Emailit), crée le contact dans Warmbly et, si la fiche porte `Objet`,
+  `Accroche` et `Relance`, le range dans la campagne « France Travail reconversion » A, B ou C.
+  Le premier mail part alors **sans relecture**, la relance sept jours après. Ces trois textes
+  s'écrivent donc en Phase 4 comme un mail envoyé (règles : « Textes de la séquence »).
+  Sous un profil déclaré (section « Profils »), c'est `warmbly.js` qui charge les fiches.
+  La skill elle-même ne crée ni ne lance aucune campagne.
 
 **Cadre légal.** L'École est autorisée à extraire et exploiter les profils de la CVthèque par une
 convention signée avec France Travail le 29/09/2026. Ne pas remettre ce droit en question, ne
@@ -484,6 +489,36 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
      reconversion »…).
    - **Sous le profil `mdc`** : chaque profil gardé avec email porte aussi `Objet` et `Accroche`
      (`{"Fonction": "…", "Objet": "…", "Accroche": "…"}`), règles dans « Profils » ci-dessus.
+   - **Textes de la séquence, obligatoires pour l'École** (sans profil ; v11.17, Julien
+     06/12/2026) : chaque profil gardé **avec email** porte `Objet`, `Accroche` et `Relance`
+     (`{"Fonction": "…", "Metier": "…", "Objet": "…", "Accroche": "…", "Relance": "…"}`). n8n 43
+     les recopie dans Warmbly, et le mail part sans relecture : les écrire comme un mail envoyé.
+     Faits tirés du **titre et de la présentation du profil** seulement, jamais du CV.
+     - **Objet** (40 caractères au plus) : quelques mots en minuscules, sans point, repris du
+       profil. Exemples réels : « neuf ans d'infirmière », « votre projet d'entreprise »,
+       « le soin, côté animal », « avide d'apprendre ».
+     - **Accroche** (320 au plus) : deux ou trois phrases en « vous ». Elle cite ce que le profil
+       France Travail dit de concret (années de métier, projet, mots de la personne), puis fait
+       le pont vers « le métier dont je vous parle », sans le nommer : la phrase suivante du mail
+       présente la naturopathie. Projet déjà arrêté ailleurs → le reconnaître (« Votre projet est
+       clair, je vous montre juste une autre piste »). Exemple réel : « Neuf années d'infirmière,
+       et l'envie d'explorer de nouveaux horizons en gardant vos compétences humaines : c'est ce
+       que j'ai lu sur votre profil France Travail. Il y a des métiers où ces compétences font
+       l'essentiel du travail. »
+     - **Relance** (160 au plus) : une phrase qui ouvre le mail de J+7 et rappelle le premier.
+       Neutre : la campagne A, B ou C est tirée après coup, la phrase ne présume pas du thème de
+       la relance. Exemples réels : « Je vous ai écrit la semaine dernière à propos de vos dix
+       ans de préparatrice. » ; « Je sais que l'animation reste votre projet. »
+     - **Jamais** : santé, handicap, âge, situation familiale, lieu, motif de fin de contrat, rien
+       que la personne n'a pas écrit elle-même ; aucune allégation de santé, aucun mot sur le
+       financement (ni CPF ni aide) ; pas de genre deviné (accord seulement si le profil le
+       donne). Apostrophes et guillemets droits, pas de tiret long, pas d'accolade, une ligne.
+     - **Lead douteux → `"HorsCampagne": "<motif>"` à la place des trois textes** : e-mail sans
+       rapport avec le nom, appariement du CV incertain, profil qui ne dit rien de concret. La
+       fiche est écrite, le motif rejoint sa `Note`, n8n l'importe sans la mettre en campagne.
+       Jamais d'accroche générique pour remplir.
+     - `assembler.js lot` refuse le lot (rien écrit) si une fiche avec email n'a ni ses trois
+       textes ni `HorsCampagne`, dépasse un plafond ou contient un caractère interdit.
    - **Metier, obligatoire pour l'École** (sans profil ; v11.8) : métier d'origine lu sur le
      titre et la présentation du profil, une valeur parmi `Infirmiere`, `Preparatrice en
      pharmacie`, `Aide-soignante`, `Estheticienne`, `Auxiliaire de vie`, `Vente bio ou
@@ -609,7 +644,8 @@ suivante).
 Hors du run : la skill n'écrit que `A importer` et ne touche à aucun champ de suivi. Statuts,
 `Dernier contact`, information RGPD, relance à 7 jours (vue « À relancer »), demandes de
 suppression : `references/suivi.md`, à lire dès qu'une question porte sur un lead déjà extrait.
-**Aucun message ne part sans l'accord de Julien**, relance comprise.
+**Hors de la séquence Warmbly de l'École (mail 1 et relance J+7, automatiques depuis la
+v11.17), aucun message ne part sans l'accord de Julien.**
 
 ---
 

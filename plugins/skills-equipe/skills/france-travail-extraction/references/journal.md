@@ -819,3 +819,15 @@ Julien tranche « garde seulement celles qui quittent le metier ». Les 4 fiches
 dans Notion, leurs CV retires de Drive, leurs empreintes rangees.
 v11.16.0 (05/12/2026) : SKILL.md Phase 4, regle « Reste dans son metier : hors-cible ». Aucun
 script change : le tri reste a la lecture du titre et de la presentation.
+v11.17.0 (06/12/2026) : Julien veut que les nouveaux leads de l Ecole entrent seuls dans les
+campagnes Warmbly « France Travail reconversion A, B, C », sans relecture. Constat du jour : le
+workflow n8n 43 importait les contacts, mais objet, accroche, relance et couple avaient ete poses
+a la main le 05/12 ; un lead importe ensuite restait hors campagne. Choix de Julien : textes
+ecrits par Claude a l extraction, entree directe, lead douteux hors campagne, repartition a tour
+de role par metier. assembler.js lot : sans profil, Objet (40), Accroche (320), Relance (160)
+exiges sur chaque fiche avec email, ou « HorsCampagne » (motif, reporte dans Note) ; refus des
+accolades, tirets longs, apostrophes et guillemets courbes, sauts de ligne, mots de financement.
+notion.js : colonne Relance. Base Notion de l Ecole : colonnes Objet, Accroche, Relance ajoutees.
+n8n 43 : lit les trois textes, compte les contacts des trois segments par metier, pose couple.
+Teste : 15 cas sur le bloc d assembler.js, 21 controles sur le code des noeuds n8n. Pas encore
+vu sur un lot reel.

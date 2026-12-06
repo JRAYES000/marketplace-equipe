@@ -80,13 +80,17 @@ le lot est rejoué un autre jour), `Profil mis a jour`, `Statut` (`A importer` p
 `Note` (jamais vide). La colonne `Accroche` des fiches anciennes (premier e-mail SalesHandy) ne
 s'écrit plus dans la base de l'École. Base `mdc` seulement (v11.7, 27/11/2026) : `Objet` et
 `Accroche`, textes de l'Email 1 Warmbly, écrits depuis `choix.json` et exigés par l'import.
+Base de l'École (v11.17, 06/12/2026) : `Objet`, `Accroche` et `Relance`, textes de la séquence
+Warmbly « France Travail reconversion », écrits depuis `choix.json` et exigés par `assembler.js
+lot` sur chaque fiche avec email, sauf `HorsCampagne` (motif reporté dans `Note`, aucune colonne).
+Le workflow n8n 43 les lit : avec les trois, le contact entre en campagne et le mail part.
 
 Posés hors extraction, jamais écrits par `notion.js` (23/11/2026) : les valeurs de `Statut`
 `Contacte`, `A repondu`, `Inscrit`, `Pas interesse` ; les colonnes `Dernier contact` (date),
 `Information RGPD donnee` (case), `Demande de suppression` (date) et la formule `A supprimer
 avant` ; les vues « À appeler », « À relancer », « RGPD - à supprimer ». Valeurs anciennes encore
 présentes dans l'ancienne base seulement : `Importe SalesHandy`, `Ecarte`. La base de l'École
-du 04/12/2026 n'a plus `Accroche` ni `Commune`. Règles de suivi : `references/suivi.md`.
+du 04/12/2026 n'a plus `Commune` ; `Objet`, `Accroche` et `Relance` y sont revenues le 06/12/2026. Règles de suivi : `references/suivi.md`.
 
 ## Empreintes hors-cible (sorti de SKILL.md le 2026-11-21)
 
