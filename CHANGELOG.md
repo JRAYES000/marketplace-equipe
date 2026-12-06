@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 06/12/2026 (1.85.0)
+
+- france-travail-extraction 11.19.2 : deux recherches enregistrées de plus pour l'École (« énergéticienne », « médecines douces »), avec leur rendement mesuré ; « médecines douces » est notée à abandonner. Aucun changement de comportement.
+
 ## 06/12/2026 (1.84.0)
 
 - france-travail-extraction 11.19.1 : deux recherches enregistrées de plus pour l'École (« formation hypnose », « professeur de yoga »), avec leur rendement mesuré, et deux pièges notés au journal (adresses d'activité des praticiens, CV à colonnes sans nom détecté). Aucun changement de comportement.

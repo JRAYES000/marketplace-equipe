@@ -163,8 +163,14 @@ Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistr
   06/12 : 60 CV chacune, 34 et 54 fiches écrites. « professeur de yoga » est la requête au
   meilleur rendement mesuré (54 fiches pour 60 CV) ; « formation hypnose » ramène un tiers de
   formateurs et de conseillers en insertion hors cible.
+- « Energeticienne dispo immediate maj 3 mois », « Medecines douces dispo immediate maj 3 mois »
+  (créées le 06/12/2026, abonnement décoché ; mots-clés « énergéticienne » (680 résultats),
+  « médecines douces » (286), mêmes deux filtres, pré-filtre `ecole`). Entamées le 06/12 : 60 CV
+  chacune, 33 et 15 fiches écrites. « énergéticienne » ramène pour moitié des ingénieurs et
+  techniciens en énergie (éco-énergéticien, thermicien, CVC) : hors cible, à écarter au tri.
+  « médecines douces » est à abandonner : le mot sort surtout des loisirs de CV administratifs
+  ou commerciaux (15 fiches pour 60 CV, le plus bas rendement mesuré hors requêtes métier).
 - Sondées le 06/12/2026 avec les deux filtres, pas encore enregistrées ni parcourues :
-  « énergéticienne » (680),
   « auxiliaire de puériculture reconversion » (345), « médecines douces » (286), « auxiliaire
   vétérinaire reconversion » (270), « diététicienne reconversion » (95), « praticienne bien-être »
   (3 478), « formation nutrition » (9 936), « sage-femme reconversion » (7). « relation d'aide »
