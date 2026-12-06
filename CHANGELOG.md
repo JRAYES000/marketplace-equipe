@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 06/12/2026 (1.82.0)
+
+- france-travail-extraction 11.18.0 : pour l'École, les praticiens du bien-être déjà installés (réflexologie, massage, conseil en aromathérapie ou en phytothérapie, herboristerie) restent dans la cible, comme les sophrologues (Julien, 06/12/2026) ; le naturopathe déjà formé reste écarté. Quatre recherches enregistrées de plus (« formation réflexologie », « massage bien-être », « aromathérapie », « phytothérapie ») et les volumes des requêtes sondées. Lot du jour : 197 fiches, base 192 → 389.
+
 ## 06/12/2026 (1.81.0)
 
 - france-travail-extraction 11.17.0 : pour l'École, Claude écrit à l'extraction l'objet, l'accroche et la phrase de relance de chaque candidat qui a un e-mail (Julien, 06/12/2026). Le workflow n8n 43 les recopie dans Warmbly et range le contact dans la campagne « France Travail reconversion » A, B ou C : le premier mail part sans relecture, la relance sept jours après. Un lead douteux (e-mail sans rapport avec le nom, CV mal apparié, profil vide) est marqué hors campagne. Le lot est refusé si un de ces textes manque.

@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.17.0'
+  version: '11.18.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -20,8 +20,9 @@ Extrait les profils candidats de `pro.francetravail.fr/recherche-profil` et les 
 base Notion « Leads France Travail ». Pour École Naturo, ces profils servent au recrutement
 d'élèves. **Cibles prioritaires de l'École** (Julien, 04/12/2026) : infirmières, préparatrices en
 pharmacie et aides-soignantes en reconversion, qui forment l'essentiel de ses élèves ; depuis le
-05/12/2026, aussi esthéticiennes, auxiliaires de vie et vendeuses en magasin bio ou parapharmacie ; le reste
-du soin et du bien-être reste dans la cible. Chaque fiche de l'École porte son `Metier`.
+05/12/2026, aussi esthéticiennes, auxiliaires de vie et vendeuses en magasin bio ou parapharmacie ; depuis
+le 06/12/2026, aussi les praticiens du bien-être déjà installés (réflexologie, massage, conseil en
+plantes) ; le reste du soin et du bien-être reste dans la cible. Chaque fiche de l'École porte son `Metier`.
 **Jamais un naturopathe déjà formé** (Julien, 04/12/2026) : diplômé, certifié, praticien ou en
 exercice, il n'achètera pas une formation de naturopathie. Hors-cible d'office (Phase 4).
 
@@ -232,7 +233,10 @@ Trois questions, en un seul appel :
 1. **Requête / mots-clés** — pas de défaut. La requête pèse plus sur le rendement que toute
    optimisation technique : la choisir sur l'intention (reconversion, formation) autant que sur
    le métier. Mesuré : « formation naturopathie » donne presque 100 % de profils dans la cible,
-   « infirmière libérale » beaucoup de hors-cible.
+   « infirmière libérale » beaucoup de hors-cible. Depuis le 06/12/2026, les requêtes de pratique
+   (« formation réflexologie », « massage bien-être », « aromathérapie », « phytothérapie », filtre
+   `ecole`) rendent 7 à 9 fiches pour 10 CV ; « <métier> reconversion » ramène surtout des gens
+   qui veulent entrer dans le métier (« auxiliaire de vie reconversion » : 8 fiches pour 60 CV).
 2. **Nombre de NOUVEAUX candidats** — ex. `20`, `50`. Les profils déjà en base sont sautés sans
    compter.
 3. **Filtres** — garder « Disponibilité immédiate » + « Profil mis à jour < 3 mois » ? Lieu ?
@@ -458,6 +462,16 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
      naturopathie : un sophrologue formé, installé ou en formation dans une autre école reste dans
      la cible (`Metier` : `Autre soin ou bien-etre`), tant que son projet n'est pas écarté par les
      règles suivantes.
+   - **Praticien du bien-être : gardé** (v11.18, Julien 06/12/2026). Même logique que le
+     sophrologue : réflexologue, praticien en massage, spa praticien, énergéticien, praticien de
+     shiatsu, conseiller en aromathérapie ou en phytothérapie, herboriste, formé, installé ou en
+     formation, reste dans la cible (`Metier` : `Autre soin ou bien-etre`, ou son métier
+     d'origine s'il est dit : infirmière, esthéticienne, préparatrice…). La naturopathie complète
+     son offre. L'exclusion du naturopathe déjà formé ou en formation tient toujours, même s'il
+     est aussi masseur ou réflexologue (« naturopathe certifiée », « naturopathe de formation »,
+     « conseils en naturopathie » : écarté). Mesuré au lot du 06/12 : 189 fiches sur 215 CV avec
+     les requêtes « formation réflexologie », « massage bien-être », « aromathérapie » et
+     « phytothérapie », filtre `ecole`.
    - **Aspirant au métier ciblé : hors-cible pour l'École** (v11.11, Julien 04/12/2026). Sur les
      requêtes métier (« infirmière… », « préparatrice… », « aide-soignante… »), on garde celle qui
      **exerce ou a exercé** le métier et le quitte. Pas celle qui **veut y entrer** : « Aspirante
