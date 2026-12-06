@@ -874,3 +874,10 @@ HorsCampagne « email sans rapport avec le nom »). Base 389 -> 477, doublons=0.
 • nom-du-cv.sh reste muet ou rend un intertitre (« COORDONNEES », « A PROPOS ») sur les CV a
   colonnes : lire alors la colonne texte de cv.tsv (grep du nom de fichier), le nom y figure.
 v11.19.1 (06/12/2026) : annexes.md, deux recherches enregistrees ; journal. Aucun script change.
+LOT DU 06/12/2026, FIN (energeticienne et medecines douces) : « energeticienne » 60 CV -> 33
+fiches (23 avec email, 16 avec textes, 7 HorsCampagne) ; « medecines douces » 60 CV -> 15 fiches
+(12 avec email et textes). Base 477 -> 525, doublons=0.
+• relu=N-1 juste apres « publier » (code 2) s est reproduit deux fois : retard d index Notion.
+  Attendre 15 s, recompter par « situer » ; si le total est bon, lancer nettoyer-cv.sh a la main.
+• nettoyer-cv.sh supprime secrets.env : relancer charger-secrets.sh avant toute passe suivante.
+v11.19.2 (06/12/2026) : annexes.md, deux recherches enregistrees ; journal. Aucun script change.
