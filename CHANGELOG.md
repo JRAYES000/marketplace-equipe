@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 06/12/2026 (1.84.0)
+
+- france-travail-extraction 11.19.1 : deux recherches enregistrées de plus pour l'École (« formation hypnose », « professeur de yoga »), avec leur rendement mesuré, et deux pièges notés au journal (adresses d'activité des praticiens, CV à colonnes sans nom détecté). Aucun changement de comportement.
+
 ## 06/12/2026 (1.83.0)
 
 - france-travail-extraction 11.19.0 : sur une requête de pratique (« aromathérapie », « phytothérapie »), une préparatrice ou une pharmacienne qui reste en officine mais affiche la phytothérapie, l'aromathérapie ou la micronutrition reste dans la cible (Julien, 06/12/2026). La règle « reste dans son métier » ne vaut plus que pour les requêtes métier.

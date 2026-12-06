@@ -865,3 +865,12 @@ pendant qu un passage tourne : deux passages creeraient chaque contact deux fois
 l entree des 152 contacts dans les campagnes A, B, C cote Warmbly.
 v11.19.0 (06/12/2026) : SKILL.md Phase 4, regle « Officine et sante naturelle : garde » (Julien),
 renvoi depuis « Reste dans son metier ». Aucun script change.
+LOT DU 06/12/2026, SUITE (hypnose et yoga) : « formation hypnose » 60 CV -> 34 fiches (26 avec
+email et textes) ; « professeur de yoga » 60 CV -> 54 fiches (44 avec email, 34 avec textes, 10
+HorsCampagne « email sans rapport avec le nom »). Base 389 -> 477, doublons=0.
+• Beaucoup de praticiens ont une adresse d activite (baiayogacours@, leyogavoiedelharmonie@) : la
+  revue la signale « douteux », la fiche part en HorsCampagne. Exception relue a la main : l adresse
+  qui porte le prenom, le nom ou les initiales (contact@daviddessolis.com, contact@yoga-emma.fr).
+• nom-du-cv.sh reste muet ou rend un intertitre (« COORDONNEES », « A PROPOS ») sur les CV a
+  colonnes : lire alors la colonne texte de cv.tsv (grep du nom de fichier), le nom y figure.
+v11.19.1 (06/12/2026) : annexes.md, deux recherches enregistrees ; journal. Aucun script change.

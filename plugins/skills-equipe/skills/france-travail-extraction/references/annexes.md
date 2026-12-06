@@ -157,8 +157,14 @@ Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistr
   (créées le 06/12/2026, abonnement décoché ; mots-clés « formation réflexologie » (1 036
   résultats), « massage bien-être » (5 013), « aromathérapie » (1 336), « phytothérapie » (2 048),
   mêmes deux filtres, pré-filtre `ecole`). Entamées le 06/12 : 60, 70, 50 et 35 CV.
+- « Formation hypnose dispo immediate maj 3 mois », « Professeur de yoga dispo immediate maj 3
+  mois » (créées le 06/12/2026, abonnement décoché ; mots-clés « formation hypnose » (1 064
+  résultats), « professeur de yoga » (998), mêmes deux filtres, pré-filtre `ecole`). Entamées le
+  06/12 : 60 CV chacune, 34 et 54 fiches écrites. « professeur de yoga » est la requête au
+  meilleur rendement mesuré (54 fiches pour 60 CV) ; « formation hypnose » ramène un tiers de
+  formateurs et de conseillers en insertion hors cible.
 - Sondées le 06/12/2026 avec les deux filtres, pas encore enregistrées ni parcourues :
-  « formation hypnose » (1 065), « professeur de yoga » (999), « énergéticienne » (680),
+  « énergéticienne » (680),
   « auxiliaire de puériculture reconversion » (345), « médecines douces » (286), « auxiliaire
   vétérinaire reconversion » (270), « diététicienne reconversion » (95), « praticienne bien-être »
   (3 478), « formation nutrition » (9 936), « sage-femme reconversion » (7). « relation d'aide »
