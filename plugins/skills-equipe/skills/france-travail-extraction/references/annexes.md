@@ -160,7 +160,10 @@ Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistr
 - « Formation hypnose dispo immediate maj 3 mois », « Professeur de yoga dispo immediate maj 3
   mois » (créées le 06/12/2026, abonnement décoché ; mots-clés « formation hypnose » (1 064
   résultats), « professeur de yoga » (998), mêmes deux filtres, pré-filtre `ecole`). Entamées le
-  06/12 : 60 CV chacune, 34 et 54 fiches écrites. « professeur de yoga » est la requête au
+  06/12 : 60 CV chacune, 34 et 54 fiches écrites. Deuxième tranche de 60 CV le même jour : 19
+  fiches pour « formation hypnose » (le rendement baisse, les praticiens sortent en tête de
+  liste), 54 pour « professeur de yoga » (rendement stable). Pour reprendre une recherche déjà
+  enregistrée, relancer le mot-clé sans la réenregistrer : les profils connus sont sautés. « professeur de yoga » est la requête au
   meilleur rendement mesuré (54 fiches pour 60 CV) ; « formation hypnose » ramène un tiers de
   formateurs et de conseillers en insertion hors cible.
 - « Energeticienne dispo immediate maj 3 mois », « Medecines douces dispo immediate maj 3 mois »
