@@ -889,3 +889,10 @@ LOT DU 06/12/2026, SOIR (auxiliaire de puericulture et dieteticienne) : 120 CV -
   nutrition ») : ecartee. Avant d ecrire un profil qui se dit en formation de naturopathie ou de
   nutrition, chercher son nom dans drafts/ et dans les eleves connus.
 v11.19.3 (06/12/2026) : annexes.md, deux recherches enregistrees ; journal. Aucun script change.
+LOT DU 06/12/2026, NUIT (yoga et hypnose, deuxieme tranche) : « professeur de yoga » 60 CV -> 54
+fiches (44 avec email, 35 avec textes, 9 HorsCampagne) ; « formation hypnose » 60 CV -> 19 fiches
+(18 avec email, 16 avec textes, 2 HorsCampagne). Base 533 -> 606, doublons=0.
+• Une meme personne peut avoir deux profils (un nomme sans CV rattache, un anonyme avec CV) :
+  n ecrire que celui dont le CV est rattache, avec le nom lu sur le CV.
+• relu=N-1 au premier « publier » d un lot s est encore produit (107/108) ; meme remede.
+v11.19.4 (06/12/2026) : annexes.md, rendement de la deuxieme tranche ; journal. Aucun script change.

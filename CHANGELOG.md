@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 06/12/2026 (1.87.0)
+
+- france-travail-extraction 11.19.4 : rendement mesuré de la deuxième tranche des recherches « professeur de yoga » (stable) et « formation hypnose » (en baisse), et un piège noté au journal (une personne, deux profils). Aucun changement de script.
+
 ## 06/12/2026 (1.86.0)
 
 - france-travail-extraction 11.19.3 : deux recherches de plus notées à abandonner pour l'École (« auxiliaire de puériculture reconversion », « diététicienne reconversion ») ; un diététicien diplômé qui cherche un poste de diététicien est écarté (Julien, 06/12/2026). Aucun changement de script.
