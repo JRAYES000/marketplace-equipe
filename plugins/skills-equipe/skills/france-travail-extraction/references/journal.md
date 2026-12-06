@@ -840,9 +840,9 @@ presque tous veulent DEVENIR auxiliaire de vie. Puis quatre requetes neuves, fil
 « formation reflexologie » 60 CV, 54 fiches ; « massage bien-etre » 70 CV, 67 fiches ;
 « aromatherapie » 50 CV, 43 fiches ; « phytotherapie » 35 CV, 25 fiches. Julien valide ensuite
 la regle « Praticien du bien-etre : garde » (v11.18).
-• CHOIX DU LOT, PAS UNE REGLE : sur « aromatherapie » et « phytotherapie », preparatrices et
-  pharmaciens qui restent en officine mais affichent phyto, aroma ou micronutrition ont ete
-  gardes (la regle « reste dans son metier » vise les requetes metier). A trancher par Julien.
+• CHOIX DU LOT, DEVENU REGLE (v11.19) : sur « aromatherapie » et « phytotherapie », preparatrices
+  et pharmaciens qui restent en officine mais affichent phyto, aroma ou micronutrition ont ete
+  gardes (la regle « reste dans son metier » vise les requetes metier). Julien : « garde-les ».
 • PREMIER LOT REEL DE LA v11.17 : assembler.js lot a accepte les 152 jeux Objet / Accroche /
   Relance. Il refuse « finance » (mot de financement) : ecrire « prevision boursiere ».
 • NOUVELLE REQUETE PAR SCRIPT : un fichier run_code qui retire les tags (li.tag span.delete),
@@ -858,3 +858,10 @@ la regle « Praticien du bien-etre : garde » (v11.18).
 v11.18.0 (06/12/2026) : SKILL.md, regle « Praticien du bien-etre : garde » en Phase 4, cibles
 et rendements par requete en tete et en Phase 0 ; annexes.md, quatre recherches enregistrees et
 les volumes sondes. Aucun script change.
+v11.17 CONFIRMEE SUR LOT REEL (06/12/2026) : le passage n8n 43 de 12 h 17 (12 min pour 172
+adresses, Emailit par lots de 2) a passe les 172 fiches avec email en « Importe Warmbly », dont
+152 avec textes ; les 25 sans email restent « A importer ». Ne pas relancer n8n 43 a la main
+pendant qu un passage tourne : deux passages creeraient chaque contact deux fois. Non verifie :
+l entree des 152 contacts dans les campagnes A, B, C cote Warmbly.
+v11.19.0 (06/12/2026) : SKILL.md Phase 4, regle « Officine et sante naturelle : garde » (Julien),
+renvoi depuis « Reste dans son metier ». Aucun script change.

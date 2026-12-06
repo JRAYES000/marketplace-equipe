@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 06/12/2026 (1.83.0)
+
+- france-travail-extraction 11.19.0 : sur une requête de pratique (« aromathérapie », « phytothérapie »), une préparatrice ou une pharmacienne qui reste en officine mais affiche la phytothérapie, l'aromathérapie ou la micronutrition reste dans la cible (Julien, 06/12/2026). La règle « reste dans son métier » ne vaut plus que pour les requêtes métier.
+
 ## 06/12/2026 (1.82.0)
 
 - france-travail-extraction 11.18.0 : pour l'École, les praticiens du bien-être déjà installés (réflexologie, massage, conseil en aromathérapie ou en phytothérapie, herboristerie) restent dans la cible, comme les sophrologues (Julien, 06/12/2026) ; le naturopathe déjà formé reste écarté. Quatre recherches enregistrées de plus (« formation réflexologie », « massage bien-être », « aromathérapie », « phytothérapie ») et les volumes des requêtes sondées. Lot du jour : 197 fiches, base 192 → 389.

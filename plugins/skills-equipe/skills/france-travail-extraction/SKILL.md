@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.18.0'
+  version: '11.19.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -472,13 +472,23 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
      « conseils en naturopathie » : écarté). Mesuré au lot du 06/12 : 189 fiches sur 215 CV avec
      les requêtes « formation réflexologie », « massage bien-être », « aromathérapie » et
      « phytothérapie », filtre `ecole`.
+   - **Officine et santé naturelle : gardé** (v11.19, Julien 06/12/2026). Sur une requête de
+     pratique (« aromathérapie », « phytothérapie »…), une préparatrice, une pharmacienne ou une
+     aide-préparatrice qui reste en officine mais dont le profil affiche la phytothérapie,
+     l'aromathérapie, la micronutrition, l'homéopathie ou l'herboristerie reste dans la cible
+     (`Metier` : `Preparatrice en pharmacie` pour une préparatrice, `Autre soin ou bien-etre`
+     pour une pharmacienne). La règle « Reste dans son métier » ci-dessous ne vaut que pour les
+     requêtes métier (« préparatrice en pharmacie reconversion »), où rien ne dit cet intérêt.
+     Écarté : le profil d'officine qui ne cite aucune de ces pratiques, et les métiers
+     commerciaux du secteur (délégué médical, directeur commercial, assistante de laboratoire).
    - **Aspirant au métier ciblé : hors-cible pour l'École** (v11.11, Julien 04/12/2026). Sur les
      requêtes métier (« infirmière… », « préparatrice… », « aide-soignante… »), on garde celle qui
      **exerce ou a exercé** le métier et le quitte. Pas celle qui **veut y entrer** : « Aspirante
      aide-soignante », « Future préparatrice », en formation IFSI, IFAS ou DEUST, cherche une
      alternance pour le devenir. Mesuré au lot du 04/12 : 14 fiches sur 24 étaient de ces
      aspirants. Doute → écarter. (Le bien-être animal ci-dessous reste dans la cible.)
-   - **Reste dans son métier : hors-cible pour l'École** (v11.16, Julien 05/12/2026). Sur les
+   - **Reste dans son métier : hors-cible pour l'École** (v11.16, Julien 05/12/2026 ; exception
+     « Officine et santé naturelle » ci-dessus). Sur les
      requêtes métier, on ne garde que celle dont le **profil dit qu'elle quitte le métier** :
      « en reconversion », « nouvelle orientation », « je souhaite changer de voie », ou un projet
      nommé hors du métier. Écartées : celle qui cherche un poste dans ce même métier (« à la
