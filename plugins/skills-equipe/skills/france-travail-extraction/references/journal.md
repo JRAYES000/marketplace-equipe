@@ -881,3 +881,11 @@ fiches (23 avec email, 16 avec textes, 7 HorsCampagne) ; « medecines douces » 
   Attendre 15 s, recompter par « situer » ; si le total est bon, lancer nettoyer-cv.sh a la main.
 • nettoyer-cv.sh supprime secrets.env : relancer charger-secrets.sh avant toute passe suivante.
 v11.19.2 (06/12/2026) : annexes.md, deux recherches enregistrees ; journal. Aucun script change.
+LOT DU 06/12/2026, SOIR (auxiliaire de puericulture et dieteticienne) : 120 CV -> 8 fiches (2 et
+6, toutes avec email et textes). Base 525 -> 533, doublons=0. Requetes a abandonner.
+• DECISION DE JULIEN (06/12/2026) : un dieteticien diplome qui cherche un poste de dieteticien
+  est ecarte, comme tout « reste dans son metier » sur une requete metier.
+• Une eleve actuelle de l Ecole est sortie dans les resultats (en reconversion « conseillere en
+  nutrition ») : ecartee. Avant d ecrire un profil qui se dit en formation de naturopathie ou de
+  nutrition, chercher son nom dans drafts/ et dans les eleves connus.
+v11.19.3 (06/12/2026) : annexes.md, deux recherches enregistrees ; journal. Aucun script change.
