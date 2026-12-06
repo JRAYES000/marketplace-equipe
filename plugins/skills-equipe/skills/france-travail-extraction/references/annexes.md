@@ -170,6 +170,14 @@ Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistr
   techniciens en énergie (éco-énergéticien, thermicien, CVC) : hors cible, à écarter au tri.
   « médecines douces » est à abandonner : le mot sort surtout des loisirs de CV administratifs
   ou commerciaux (15 fiches pour 60 CV, le plus bas rendement mesuré hors requêtes métier).
+- « Auxiliaire de puericulture reconversion dispo immediate maj 3 mois », « Dieteticienne
+  reconversion dispo immediate maj 3 mois » (créées le 06/12/2026, abonnement décoché ; 346 et 95
+  résultats, mêmes deux filtres, pré-filtre `ecole`). Entamées le 06/12 : 60 CV chacune, 2 et 6
+  fiches écrites. Les deux sont à abandonner : la première ne ramène que des personnes qui
+  veulent devenir auxiliaires de puériculture ; la seconde, des diététiciens diplômés qui
+  cherchent un poste de diététicien (écartés, Julien 06/12/2026 : la règle « reste dans son
+  métier » vaut aussi pour eux) et des élèves de BTS diététique. Gardés sur la seconde : coachs
+  en nutrition et projets de formation en nutrition hors BTS.
 - Sondées le 06/12/2026 avec les deux filtres, pas encore enregistrées ni parcourues :
   « auxiliaire de puériculture reconversion » (345), « médecines douces » (286), « auxiliaire
   vétérinaire reconversion » (270), « diététicienne reconversion » (95), « praticienne bien-être »
