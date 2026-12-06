@@ -39,10 +39,10 @@ const STATUTS = ['A importer', 'Ecarte'];
 // (Ecole) ne les recoivent jamais : une valeur vide n'est pas ecrite.
 // « Metier » (v11.8, Julien 04/12/2026) : metier d'origine du candidat, base de l'Ecole seulement.
 const COLONNES = ['Nom', 'Prenom', 'Email', 'Telephone', 'Fonction', 'Metier', 'Requete',
-  'Date extraction', 'Profil mis a jour', 'Statut', 'Note', 'Objet', 'Accroche'];
+  'Date extraction', 'Profil mis a jour', 'Statut', 'Note', 'Objet', 'Accroche', 'Relance'];
 const TYPES = { Nom: 'title', Prenom: 'rich_text', Email: 'email', Telephone: 'phone_number',
   Fonction: 'rich_text', Requete: 'rich_text', 'Date extraction': 'date',
-  'Profil mis a jour': 'date', Statut: 'select', Metier: 'select', Note: 'rich_text', Objet: 'rich_text', Accroche: 'rich_text' };
+  'Profil mis a jour': 'date', Statut: 'select', Metier: 'select', Note: 'rich_text', Objet: 'rich_text', Accroche: 'rich_text', Relance: 'rich_text' };
 const FILE = path.join(DOSSIER_FILE, 'notion-attente.json');
 const ECARTES = path.join(DOSSIER_FILE, 'ecartes.json');
 

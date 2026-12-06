@@ -353,6 +353,35 @@ if (cmd === 'revue') {
       else if (PLAFOND[k] && v.length > PLAFOND[k]) fautes.push(o.Nom + ' : ' + k + ' de ' + v.length + ' caracteres (' + PLAFOND[k] + ' au plus)');
     }
   }
+  // Textes de la sequence Warmbly de l'Ecole (v11.17, Julien 06/12/2026) : sans profil, chaque
+  // fiche avec email porte Objet, Accroche et Relance. Le workflow n8n 43 les recopie dans
+  // Warmbly et range le contact dans la campagne A, B ou C : le mail part sans relecture.
+  // Lead douteux : « HorsCampagne » (motif) a la place des trois textes ; il reste hors campagne.
+  if (!process.env.FT_PROJET) {
+    const PLAFOND_ECOLE = { Objet: 40, Accroche: 320, Relance: 160 };
+    for (const o of lot) {
+      const hors = String(o.HorsCampagne || '').trim();
+      delete o.HorsCampagne;
+      const textes = Object.keys(PLAFOND_ECOLE).filter(k => String(o[k] || '').trim());
+      if (hors) {
+        if (textes.length) fautes.push(o.Nom + ' : HorsCampagne et ' + textes.join(', ') + ' ensemble (l un ou l autre)');
+        o.Note = o.Note + ' — hors campagne : ' + hors;
+        continue;
+      }
+      if (!o.Email) {
+        if (textes.length) fautes.push(o.Nom + ' : ' + textes.join(', ') + ' sans email (a retirer)');
+        continue;
+      }
+      for (const k of Object.keys(PLAFOND_ECOLE)) {
+        const v = String(o[k] || '').trim();
+        if (!v) fautes.push(o.Nom + ' : ' + k + ' manquant (ou HorsCampagne avec son motif)');
+        else if (/[{}]/.test(v)) fautes.push(o.Nom + ' : ' + k + ' contient une accolade');
+        else if (/[—–’‘“”\n]/.test(v)) fautes.push(o.Nom + ' : ' + k + ' contient un tiret long, une apostrophe ou un guillemet courbe, ou un saut de ligne');
+        else if (/\b(cpf|financement|finance par)\b/i.test(v)) fautes.push(o.Nom + ' : ' + k + ' parle de financement');
+        else if (v.length > PLAFOND_ECOLE[k]) fautes.push(o.Nom + ' : ' + k + ' de ' + v.length + ' caracteres (' + PLAFOND_ECOLE[k] + ' au plus)');
+      }
+    }
+  }
   // Metier d'origine (v11.8, Julien 04/12/2026) : obligatoire pour l'Ecole (sans profil), sur
   // chaque fiche gardee ; trois cibles prioritaires, le reste en « Autre soin ou bien-etre ».
   if (!process.env.FT_PROJET) {
