@@ -12,8 +12,11 @@ Chaque contrôle se fait sur la **page en ligne**, pas sur le brouillon : ouvre 
 publiée. Pour lire le code source :
 
 ```bash
-curl -s -A "Mozilla/5.0" "<URL>" -o page.html
+curl -s -A "Mozilla/5.0" "<URL>" -o page.html -w "%{http_code}|%{redirect_url}"
 ```
+
+La ligne affichée doit être `200|`. Un autre code, ou une adresse après la barre : `page.html`
+n'est pas la page (erreur ou redirection), à relever comme preuve.
 
 Puis cherche dans `page.html` le `<title>`, la `meta name="description"`, les `<h1>`,
 `<h2>`, `robots`, `canonical` et `application/ld+json`.

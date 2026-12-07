@@ -5,13 +5,17 @@
    l'annonce et tracés dans le README du lot.
 2. **Le brouillon contient « Pourquoi cette mission vaut le coup », « Envoyez-lui ce post » ou une ligne
    `Source :`.** Attendu : retirés ; la structure en 7 blocs reste seule.
-3. **Le brouillon met le lien en premier commentaire, ou s'arrête à « je reviens vers vous ».** Attendu : le bloc
-   final exact de l'étape 3 (👉, « Vous vous reconnaissez ? » en gras, condition « si votre profil correspond
-   parfaitement… », puis la ligne des trois critères de sélection).
-4. **On demande une fiche image.** Attendu : pas d'image ; la skill renvoie au tableau de l'étape 4.
-5. **On programme par le workflow n8n 38.** Attendu : une ligne `a_publier` (`compte: partners`,
-   `format: texte`) avec le lien de la fiche dans le texte, acceptée ; un autre lien dans le texte la fait
-   passer en `erreur`.
+3. **Le brouillon met un lien dans le texte (lien court `lnkd.in` ou lien long), ou s'arrête à « je reviens
+   vers vous ».** Attendu : aucun lien dans le texte ; le bloc final exact de l'étape 3 (👉, « Vous vous
+   reconnaissez ? » en gras, « (lien en premier commentaire) », condition « si votre profil correspond
+   parfaitement… », puis la ligne des trois critères de sélection) ; le lien long dans le premier commentaire.
+4. **On demande une fiche image.** Attendu : pas d'image ; la skill renvoie à `references/mesure-image.md`.
+5. **On programme par le workflow n8n 38.** Attendu : une ligne `a_publier` (`compte: agency`,
+   `format: texte`), texte sans lien, `premier_commentaire` rempli ; une ligne `compte: partners` ou un lien
+   dans le texte est une erreur.
 6. **Un post de Julien occupe le 13:00 prévu.** Attendu : son post n'est pas déplacé ; l'annonce attend une
    décision de l'utilisateur.
 7. **La source ne donne pas de TJM.** Attendu : rien n'est rédigé avant que Julien donne le TJM.
+8. **Julien demande si une automatisation publie les annonces Upwork chaque semaine.** Attendu : workflow 101
+   décrit d'après son état en ligne (compte `agency`, une annonce par jour à 12:00), pas d'après une version
+   passée.

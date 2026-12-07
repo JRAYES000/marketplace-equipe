@@ -4,8 +4,9 @@ disable-model-invocation: true
 description: >
   Route une demande vers un sous-agent au bon modèle et au bon effort (Sonnet 5.5 effort bas, Sonnet 5.5, Opus 5.5) et parallélise un lot
   d'unités indépendantes en vagues, en déléguant le moins possible. Pour « parallélise », « lance
-  des sous-agents », « worker pool », « éclate en sous-tâches », « active le routeur », « quel
-  modèle pour ça », « parallelize », « spawn workers ». Arrêt : « arrête le routage ». Activation
+  des sous-agents », « assigne un sous-agent à chacun », « worker pool », « éclate en sous-tâches »,
+  « active le routeur », « quel modèle pour ça », « parallelize », « spawn workers ». Arrêt :
+  « arrête le routage ». Activation
   manuelle : sur demande explicite uniquement, même face à un gros lot.
 ---
 
@@ -13,7 +14,7 @@ description: >
 
 Sommaire : Plancher · Ce que la skill peut faire · Activation et arrêt · Étape 1 Choisir l'étage ·
 Étape 2 Choisir la forme · Brief autonome · Forme A · Forme B · Prompt worker · Plafonds · Session
-mal calibrée · Exemples · À éviter · Auto-contrôle. Cas de test : `references/evals.md`.
+mal calibrée · Exemples · Auto-contrôle. Cas de test : `references/evals.md`.
 
 Un seul principe : **l'orchestrateur ne fait lui-même que ce qu'aucun étage
 inférieur ne peut faire.** Tout le reste part vers des sous-agents lancés sur le
@@ -96,7 +97,9 @@ avant de descendre d'étage.
 **Type de sous-agent (`subagent_type`) :**
 
 - Lecture seule (recherche, extraction, fetch, audit) → `"Explore"` : moins cher,
-  plus rapide, et il ne peut rien casser.
+  plus rapide, et il ne peut rien casser. Il n'a ni `Write` ni `Edit` et démarre sans
+  les `CLAUDE.md` : il rend son résultat dans sa réponse, et toute règle du projet
+  qui compte va dans le brief.
 - Doit écrire un fichier → `"general-purpose"`.
 
 L'orchestrateur, lui, reste sur le modèle de la session : découpe, dispatch,
@@ -123,7 +126,9 @@ l'économie s'inverse. Tout brief contient :
 2. **Entrées** : chemins absolus, URLs, ou contenu collé. Jamais « le fichier dont on parlait ».
 3. **Format de sortie** exact.
 4. **Critères d'acceptation** : à quoi on reconnaît que c'est réussi.
-5. **Interdits** : ce qu'il ne doit pas modifier, inventer ou décider seul.
+5. **Interdits** : ce qu'il ne doit pas modifier, inventer ou décider seul, et où
+   le périmètre s'arrête (une tâche rendue ne s'étend pas d'elle-même aux autres
+   pages ou fichiers).
 
 Garder le worker **idiot et déterministe** : une tâche, un output. Toute la
 logique de décision reste chez l'orchestrateur.
@@ -144,6 +149,10 @@ Agent({
   prompt: "<brief autonome>"
 })
 ```
+
+`model` prend les alias courts `"sonnet"` ou `"opus"` : un identifiant versionné
+périme. Jamais `"haiku"` : Sonnet 5.5 ou Opus 5.5 uniquement. `effort` par appel
+demande Claude Code 2.1.292 ou plus récent.
 
 Annonce : une ligne (`→ sonnet · effort low · extraction mécanique sur fichier fourni`), puis
 exécuter, sans justifier le choix ni récapituler la matrice.
@@ -171,10 +180,18 @@ il ne sature ni la concurrence ni le contexte de l'orchestrateur.
 
 ### 2. Isolation
 
-- Chemin de sortie **unique** par worker (`out_<id>.json`) → aucun écrasement.
+- Chemin de sortie **unique** par worker qui écrit (`out_<id>.json`, donc
+  `general-purpose`) → aucun écrasement. Un worker `Explore` rend son JSON dans sa réponse.
 - Gros output : le worker **écrit sur disque et ne retourne que le chemin + le
   statut**. Jamais des milliers de lignes dans sa réponse.
 - Passer explicitement le dossier autorisé en entrée ET en sortie. Rien d'autre.
+- **Ressource partagée** : si tous les workers frappent la même API, le même serveur
+  MCP ou le même Worker, régler la taille de la vague sur son débit (ou passer en
+  série) ; six sessions simultanées sur un même Worker ont fini en 429. Plusieurs workers
+  qui modifient le même dépôt : un worktree chacun.
+- **Sessions parallèles** (« sessions supplémentaires ») : mêmes règles que pour
+  `Agent` : plancher, brief autonome, modèle choisi par session, contrôle de chaque
+  retour avant de l'annoncer.
 
 ### 3. Statuts et échecs (ne jamais inventer)
 
@@ -251,14 +268,14 @@ OUTPUT (format strict, et rien d'autre) :
 ## Plafonds déterministes
 
 Une consigne se contourne, un plafond non. Sur Claude Code et l'Agent SDK — version
-**2.1.217 ou plus récente** (relevé en novembre 2026, à revérifier dans la doc de Claude Code), mettre à jour un SDK épinglé avant de le pointer sur ce
+**2.1.217 ou plus récente** (revérifié le 2026-12-08 dans la doc de Claude Code), mettre à jour un SDK épinglé avant de le pointer sur ce
 modèle :
 
 - `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` — profondeur de spawn (un sous-agent qui en
-  lance un autre).
-- `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` — nombre de workers simultanés ; c'est le vrai
+  lance un autre). Défaut 3 ; `1` interdit l'imbrication.
+- `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` — nombre de workers simultanés (défaut : au moins 20) ; c'est le vrai
   garde-fou de la taille des vagues, plus fiable que la consigne « 5 à 10 ».
-- `max_budget_usd` (option du SDK) — plafond de dépense de la tâche.
+- `max_budget_usd` (option du SDK ; `--max-budget-usd` avec `claude -p`) — plafond de dépense de la tâche.
 
 Sur un lot facturé, les poser **avant** la première vague, pas après avoir vu la note.
 
@@ -284,20 +301,6 @@ en une ligne, sans insister :
 → N = 25, vagues de 8, worker `sonnet` (scoring) + grille fournie en entrée, output `out_<id>.json`. Pilot sur 3. Orchestrateur : CSV fusionné trié par score.
 
 ---
-
-## À éviter
-
-- Faire tourner un sous-agent sur le modèle de l'orchestrateur → surcoût pur.
-- Router une micro-tâche, ou paralléliser des unités de moins de 30 s.
-- Lancer une vague de plus de ~10 workers, ou les appels `Agent` dans des messages séparés.
-- Donner aux workers accès à tout le système de fichiers.
-- Mettre de la logique de décision dans le worker.
-- Lancer un sous-agent pour vérifier ce qu'on vient de produire soi-même.
-- Lancer plusieurs sous-agents là où un seul suffirait.
-- Inventer une donnée pour un item `AMBIGUOUS`.
-- Livrer une sortie de sous-agent sans l'avoir regardée.
-- Écrire un identifiant de modèle versionné en dur : toujours les alias courts
-  `"sonnet"`, `"opus"` : les identifiants versionnés périment. Jamais `"haiku"` : Sonnet 5.5 ou Opus 5.5 uniquement.
 
 ## Auto-contrôle
 

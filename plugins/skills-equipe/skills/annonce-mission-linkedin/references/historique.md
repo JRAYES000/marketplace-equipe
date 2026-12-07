@@ -30,3 +30,18 @@
   publication directe sans validation, mardi, jeudi et samedi, exécution n8n, clients hors France en repli,
   relevé à 48 h et bilan mensuel. Essais à blanc du 02/12 : 125 à 134 annonces lues, 26 à 43 candidates, 2 ou 3
   retenues ; textes trop longs et budget de 200 $ corrigés avant activation.
+- 29/11/2026 : compte `julien-partners` (profil `julien-rayes-claude-partners`, `compte: partners`), décision de
+  Julien qui remplaçait `julien-agency` (choisi le 28/11 quand ce profil était passé à Mes Droits Chômage).
+  Les deux annonces virales y avaient été publiées.
+- 04/12/2026 : profil Claude Partners restreint définitivement par LinkedIn. Annonces et automatismes passés
+  sur `agency` (profil `julien-rayes`) par une autre session : workflow 101 à une annonce par jour à 12:00,
+  dimanche compris ; lignes partners en file reprises sur agency ; le lien court `lnkd.in/dekT3NU3` remplacé
+  par le lien long de la page d'inscription dans le texte (choix de Julien ce jour-là).
+- 06/12/2026 : la ligne 74 passe en `erreur` : le workflow 38 refuse tout lien dans le texte autre que le lien
+  court. Lien court vérifié mort dans Chrome (accueil de LinkedIn). Julien : « Oui, en commentaire » ; les 8
+  lignes en file passent au texte « (lien en premier commentaire) » et au lien long en premier commentaire.
+- 07/12/2026 : fiches Notion remises dans le 101, écriture Notion remise dans le 102, base Notion restaurée de
+  la corbeille ; copies `w101-en-ligne.json` et `w102-en-ligne.json`.
+- 08/12/2026 (optimisation) : skill remise en phase avec ces faits ; détail de la routine sorti vers
+  `routine-upwork.md`, tableau de mesure de l'étape 4 vers `mesure-image.md`. Repli retiré : programmation
+  dans l'outil natif de LinkedIn via Claude in Chrome sur le profil Partners (profil restreint).

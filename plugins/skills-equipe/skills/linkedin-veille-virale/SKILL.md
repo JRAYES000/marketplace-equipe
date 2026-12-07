@@ -3,14 +3,25 @@ name: linkedin-veille-virale
 disable-model-invocation: true
 description: >
   Surveille les comptes LinkedIn suivis, repère les posts au meilleur score d'engagement et rédige
-  un post inspiré, ancré sur un fait réel de Julien, pour julien-agency ou julien-partners. Pour
-  « fais la veille du jour », « cherche un post à recycler pour julien-agency », « veille
-  LinkedIn ». Activation manuelle : sur demande explicite uniquement.
+  un post inspiré, ancré sur un fait réel de Julien, pour julien-agency. Pour « fais la veille du
+  jour », « cherche un post à recycler pour julien-agency », « veille LinkedIn ». Pas pour
+  expliquer pourquoi un post précis a marché. Activation manuelle : sur demande explicite
+  uniquement.
 ---
 
 # linkedin-veille-virale
 
-> **Compte `julien-partners`** : profil `linkedin.com/in/julien-rayes-claude-partners`, rétabli pour Claude Partners le 29/11/2026 après l'essai Mes Droits Chômage des 27 et 28/11 (compte `julien-mdc`, retiré).
+> **État au 08/12/2026, à lire avant de lancer** (source : `CLAUDE.md` du dépôt `JRAYES000/cadence`).
+>
+> - **Un seul compte : `julien-agency`.** `julien-partners` est retiré depuis le 04/12/2026 (profil
+>   restreint par LinkedIn) et le workflow 38 refuse `partners` : ne rien rédiger ni programmer pour lui.
+> - **La veille tourne déjà seule chaque matin** (agent `agents/veille_virale` de Cadence, 06:15
+>   Paris) : il dépose ses posts en `en_validation` dans `publications_linkedin`, avec une `source`
+>   qui commence par `agent-veille-virale`. Avant une veille à la main, lire ces lignes : même post
+>   source déjà traité = on ne le refait pas, et elles comptent dans le quota de 3 par semaine
+>   (le registre local ne les voit pas).
+> - **Jeton Apify de la skill révoqué** selon Cadence : sans nouveau jeton, l'étape 1 échoue et
+>   `dry-run.js` ne tourne que sur la fixture.
 
 Sommaire : Règles · Déroulé · Point de situation · Comptes à surveiller · Variables
 d'environnement · Garde-fous · Publication · Bilan et suivi à 7 jours · Pièges · Annexes.
@@ -114,8 +125,11 @@ pièges : `../../references/publication-linkedin-n8n.md`. Le contrôle se fait j
 5. Une fois le post en ligne (constaté, jamais supposé), mettre à jour son entrée Notion
    (`Etat` : « Publié », lien réel).
 
+**Terminé quand** : la ligne existe dans `publications_linkedin` (relue après écriture), le post
+est au registre, et Julien a reçu la sortie brute des contrôles des étapes 2 et 3.
+
 **Voie directe** (`publierPost`, via Composio) : `authorUrn` confirmé pour julien-agency
-(`urn:li:person:aFqu-W7ClW`) ; julien-partners non confirmé. Protocole d'accès :
+(`urn:li:person:aFqu-W7ClW`). Protocole d'accès :
 [../../references/actions-composio.md](../../references/actions-composio.md).
 
 ## Bilan et suivi à 7 jours
@@ -135,6 +149,13 @@ pièges : `../../references/publication-linkedin-n8n.md`. Le contrôle se fait j
 - Le registre ne se remplit que si la session appelle `enregistrerPostPublie` après la
   programmation ; il ne protège que les lancements suivants.
 - Les abonnés bougent et aucun script ne les met à jour : un `_capture_date` ancien fausse les scores.
+- `ENOENT … an-array-of-french-words` (contrôle de forme, `verif-post.mjs`, `erreurFormatPost` du
+  dry-run) : dépendance absente après une installation neuve du plugin. `npm ci` dans
+  `../linkedin-mise-en-forme`, puis relancer.
+- `data/` (registre, résultats réels) est propre à chaque machine et non versionné : absent, le
+  quota affiche 0/3 quoi qu'il ait été publié ailleurs.
+- `node etat.js` annonce « prêts » les posts de septembre 2026 restés dans `a-publier/` : lot du
+  15/09/2026 déjà traité (`a-publier/README.md`), à ne pas reprogrammer.
 - Réponse Apify, Notion ou Composio malformée, registre corrompu : messages explicites, pas
   d'exception brute.
 

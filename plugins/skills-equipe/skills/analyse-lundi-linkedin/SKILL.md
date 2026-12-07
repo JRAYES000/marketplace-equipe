@@ -72,6 +72,9 @@ Indicateurs retenus, et eux seuls : impressions, réactions, commentaires, taux 
    relevé (lignes `publie` de `publications_linkedin` sans ligne dans `stats_linkedin`), puis les points qui demandent une décision de Julien. Ne rien ajouter que le rapport ne contienne.
 6. Mettre à jour `NOTES.md` (date, verdict, alertes), commiter en nommant les fichiers un par un.
 
+Terminé quand : `releve-buffer-<date>.csv` et `analyses/<date>-analyse.md` et `.json` existent pour le lundi
+analysé, le code de sortie de `verifier-creneaux.mjs` est noté, « À retenir » est recopié et `NOTES.md` est commité. Seule fin anticipée : la table vide de l'étape 2.
+
 ## Point d'objectif ponctuel
 
 `node scripts/objectif-julien.mjs` calcule la médiane des impressions d'un compte sur une période contre un
@@ -121,4 +124,7 @@ en UTC et en heure de Paris. Changer une règle = changer la méthode écrite en
 - Deux posts peuvent partir à la même minute : relever `id_buffer` pour chaque
   ligne, sinon le relevé suivant ne sait pas lequel mettre à jour.
 - Le week-end ne fait jamais partie du test ; ses posts sont listés à part, sans règle tirée.
+- `calendrier.json` s'arrête au 01/11/2026 (`meta.fin`) : tant qu'il n'est pas prolongé, `verifier-creneaux.mjs`
+  affiche « 0 à venir », classe chaque post à venir de la file « hors plan » et sort en code 1. Le dire à Julien en une ligne
+  (calendrier terminé), en plus du résultat du script, sans présenter ces posts comme déplacés.
 - Buffer (résilié) et Zernio (abandonné) ne servent plus de source, même en secours.

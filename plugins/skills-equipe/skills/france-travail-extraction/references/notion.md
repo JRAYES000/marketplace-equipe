@@ -49,7 +49,9 @@ Les commandes de détail (`resume`, `connus`, `dedup`, `ecrire`, `reprendre`, `v
    v9.0). Un profil déjà en base est un doublon quel que soit son `Statut`. Une même personne
    présente deux fois dans le lot ne s'écrit qu'une fois (`deux fois dans le lot`) ;
 3. crée les fiches une par une (~3 par seconde, réessais sur 429, 5xx et délai de 30 s) ;
-4. **relit** par date et requête : `relu=N attendu=N notes_vides=0`.
+4. **relit** par date et requête : `relu=N attendu=N notes_vides=0`. Si `relu` est en dessous
+   d'`attendu`, il relit jusqu'à quatre fois à 5 s d'intervalle (`relecture en retard`) : l'index de
+   Notion a parfois une fiche de retard juste après l'écriture (quatre passes du 06/12/2026).
 
 Mesuré : 9 s pour 3 fiches.
 
@@ -100,3 +102,15 @@ empreinte (SHA-256 tronqué du « prénom nom ») dans
 clair, rien dans Notion. Les lots suivants sautent ces profils sans CV ni OCR. Un profil gardé
 plus tard est retiré de la liste. Un profil anonyme y entre par l'empreinte de son texte de présentation (v11.15, entrée `p: 1`, 40 caractères au moins) : `situer` la joint aux `presentations`, et la page le saute (`run.sautesPres`). Texte trop court : rien n'est rangé. La liste est propre à
 chaque poste.
+
+## Ce que contient connus.json (sorti de SKILL.md le 2026-12-08)
+
+- `connus.json` reçoit `{"noms": ["Prenom NOM", …], "ecartes": [empreintes]}`. Les noms viennent
+  de Notion et de la file d'attente, seulement pour les lignes avec prénom : un profil anonyme
+  n'est jamais sauté (deux personnes peuvent avoir le même intitulé). Les empreintes sont celles
+  des hors-cible déjà vus (Phase 5). Mesuré : 17 profils sur 20 déjà en base,
+  chacun coûtait un CV et un OCR pour rien.
+
+`connus.json` porte aussi `presentations` (v11.6) : l'empreinte du texte de présentation de chaque
+fiche. La page s'en sert pour sauter un profil **anonyme** déjà en base, qu'aucun nom ne désigne
+(`run.sautesPres`). Avant, il était retéléchargé à chaque lot.

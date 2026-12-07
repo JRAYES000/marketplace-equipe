@@ -21,8 +21,9 @@ Lance-le sur le texte final et recopie sa sortie brute comme preuve :
 node "<dossier de linkedin-mise-en-forme>/scripts/verif-post.mjs" verif "C:/chemin/vers/post.final.txt"
 ```
 
-Si le script réclame une dépendance, lance une fois `npm ci` dans le dossier de
-`linkedin-mise-en-forme` (`npm install` réécrirait `package-lock.json`). Ajoute
+Si le script s'arrête sur un fichier introuvable dans `node_modules` (`ENOENT`), lance une fois
+`npm ci` dans le dossier de `linkedin-mise-en-forme` (`npm install` réécrirait
+`package-lock.json`). Ajoute
 `--compte julien-agency` ou `--compte julien-partners` pour comparer aux posts précédents.
 
 Le chemin du fichier s'écrit en `C:/...` : node ne comprend pas `/c/Users/...`. Le
@@ -45,10 +46,11 @@ carrousel et les commentaires ont leurs propres contrôles, décrits dans leur s
 7. **Lu comme un humain.** Pas de tournure générique d'IA. Lire le texte à voix haute :
    ce qui ne se dirait pas se réécrit.
 8. **Visuel.** Lisible sur téléphone, cohérent avec le texte, sans faute.
-9. **Programmation vérifiée dans l'outil.** Le post apparaît dans la file de publication
-   (n8n du VPS, table `publications_sociales` ; Buffer est résilié) avec le bon compte, le bon texte, le bon visuel et la bonne heure. Convertir
-   l'heure : la file est programmée à l'heure de Paris, Madagascar est en avance d'une heure en
-   heure d'été française, de deux en heure d'hiver.
+9. **Programmation vérifiée dans l'outil.** Le post apparaît dans la file de publication du n8n
+   du VPS (table `publications_linkedin` pour LinkedIn, `publications_sociales` pour les autres
+   réseaux ; Buffer est résilié) avec le bon compte, le bon texte, le bon visuel et la bonne
+   heure (`publier_le`). Convertir l'heure : la file est programmée à l'heure de Paris, Madagascar
+   est en avance d'une heure en heure d'été française, de deux en heure d'hiver.
 10. **Après publication** : le lien du post publié est donné au demandeur.
 
 ## Questions de challenge typiques

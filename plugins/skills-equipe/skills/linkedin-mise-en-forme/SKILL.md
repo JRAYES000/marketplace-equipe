@@ -10,7 +10,7 @@ description: >
 
 # LinkedIn — mise en forme
 
-> **Compte `julien-partners`** : profil `linkedin.com/in/julien-rayes-claude-partners`, rétabli pour Claude Partners le 29/11/2026 après l'essai Mes Droits Chômage des 27 et 28/11 (compte `julien-mdc`, retiré).
+> **Compte `julien-partners`** : profil `linkedin.com/in/julien-rayes-claude-partners` (le compte `julien-mdc` est retiré). Au 04/12/2026, LinkedIn l'avait désactivé et ses posts programmés étaient annulés : vérifier qu'il publie de nouveau avant d'y programmer un post.
 
 Sommaire : 0. Règles de Julien du 14/10 · Ordre de travail · 1. Accroche · 2. Gras · 3. Blocs ·
 4. Emojis · 5. Lecture à 13 ans · 6. Arbitrage anti-IA · 7. Tournures interdites et variété ·
@@ -53,7 +53,8 @@ node "<dossier de la skill>/scripts/controle-avant-publication.mjs" --brouillon 
 ```
 
 `file.json` : réponse de `get_data_table_rows` (MCP `n8n`, table `GCjlt3vNRlqbBfUB`, filtre
-`statut = a_publier`, limite 100), enregistrée telle quelle.
+`statut = a_publier`, limite 100), enregistrée telle quelle (objet `{ "rows": [...] }` ou tableau de
+lignes). `--maintenant` : l'en-tête `Date` de `https://n8n.claudeagency.fr` (`curl -sI`), en ISO UTC.
 
 Il lit la file des posts programmés dans la table n8n `publications_linkedin` (`--n8n`, texte complet
 de chaque post ; l'ancienne option `--file` lit encore un `file-attente-buffer.txt`), retrouve le
@@ -189,15 +190,32 @@ en gras, ou varier le schéma.
 
 **Posts précédents** (`scripts/precedent.mjs`) : compte déduit du nom (`a<N>.final.txt` =
 julien-agency, `p<N>.final.txt` = julien-partners, `AAAA-MM-JJ-agency-….final.txt`), sinon
-`--compte`. Le script prend les 5 derniers `.final.txt` du compte dans le dossier des livrables
-(strictement avant le brouillon s'il y est). Sans post trouvé : un avertissement, la variété n'est
-pas mesurée, le script n'échoue pas.
+`--compte`. Le script prend les 5 derniers `a<N>`/`p<N>.final.txt` du compte dans les dossiers datés
+des livrables (strictement avant le brouillon s'il y est). Sans post trouvé : un avertissement, la
+variété n'est pas mesurée, le script n'échoue pas.
+
+Limite : les posts de `linkedin/posts-nouveaux/` ne sont pas lus pour la variété. Lire la ligne
+`Posts compares` de la sortie : si elle cite des posts plus vieux que les derniers publiés du
+compte, relancer avec `--precedent <dernier post réel>` et comparer à l'œil accroche, fin et gras
+avec les quatre précédents.
 
 ## Contrôle par script
 
 ```bash
 node "<dossier de la skill>/scripts/verif-post.mjs" verif "$LIVRABLES_LINKEDIN_DIR/2026-10-01/a8.final.txt"
 ```
+
+Avant le premier lancement, deux vérifications :
+
+- **Dépendance** : si `node_modules/an-array-of-french-words` manque dans le dossier de la skill
+  (cas du plugin synchronisé par Claude Desktop), les scripts sortent en `ENOENT … index.json`.
+  Copier le dossier du plugin entier dans le scratchpad (les scripts importent son dossier `lib/`),
+  lancer `npm install` dans `skills/linkedin-mise-en-forme` de la copie, puis appeler les scripts
+  de la copie.
+- **Livrables** : `LIVRABLES_LINKEDIN_DIR` est en général vide. Les brouillons, `sujets.csv` et
+  `noms-propres-autorises.txt` sont dans `linkedin/` du dépôt `livrables-Claude-Agency`, que les
+  scripts cherchent seuls : `LIVRABLES_DIR`, sinon sous `~/OneDrive/Documents/GitHub`,
+  `~/OneDrive/PERSO/GitHub`, `~/Documents/GitHub`, `~/GitHub`.
 
 Options : `--precedent <fichier>` (prioritaire), `--compte <compte>`, `--dossier <dossier>` (sinon
 `LIVRABLES_LINKEDIN_DIR`, sinon le dossier `linkedin` du dépôt des livrables trouvé par `../../lib/livrables.mjs`),
@@ -240,6 +258,8 @@ Critères mesurés (seul le niveau de lecture se relit) :
   à traiter seulement si un post réel l'utilise.
 - Une accroche dans une autre langue passe : le contrôle est mécanique, sans restriction de langue.
 - `linkedin-veille-virale` appelle ces critères par son pont `lib/valider-mise-en-forme.js`.
+- Dans un lot, finir plusieurs posts par « Le lien est en commentaire. » déclenche `regle fin` :
+  écrire une dernière phrase différente pour chaque post du lot.
 
 ## Ce que cette skill ne fait pas
 

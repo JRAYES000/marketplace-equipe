@@ -10,36 +10,44 @@ description: >
 
 # linkedin-carrousel
 
-> **Compte `julien-partners`** : profil `linkedin.com/in/julien-rayes-claude-partners`, rétabli pour Claude Partners le 29/11/2026 après l'essai Mes Droits Chômage des 27 et 28/11 (compte `julien-mdc`, retiré).
-
 Sommaire : Installation · Déroulé · Comptes · Modèles de page et charte · Règles de contenu ·
 Garde-fous automatiques · Publication · Pièges · Annexes.
 
-Phrase de lancement : « fais-moi un carrousel ». Variantes : « génère le carrousel du jour »,
-« carrousel LinkedIn sur <sujet> », « carrousel pour julien-agency / julien-partners ».
+## Installation, à refaire après chaque mise à jour du plugin
 
-## Installation, une fois par poste
-
-Dans le dossier de cette skill :
+Le dossier du plugin est remplacé à chaque version : `node_modules` disparaît avec lui. Si
+`node_modules/playwright` manque, dans le dossier de cette skill :
 
 ```bash
 npm ci
+(cd ../linkedin-mise-en-forme && npm ci)
 npx playwright install chromium
 ```
 
-Sans la première, `playwright` et le dictionnaire français manquent ; sans la seconde, tout rendu
-de PDF échoue (« Executable doesn't exist »). `npm ci` et non `npm install`, qui réécrirait
-`package-lock.json`. Tests : `npm test`.
+Sans la première, `playwright` et le dictionnaire français manquent ; sans la deuxième, le contrôle
+de l'étape 7 plante (dictionnaire introuvable) ; sans la troisième, tout rendu de PDF échoue
+(« Executable doesn't exist »). `npm ci` et non `npm install`, qui réécrirait `package-lock.json`.
+Tests : `npm test`.
+
+Lancer les scripts depuis ce dossier. Ils chargent le dossier `lib/` du plugin, deux niveaux plus
+haut : une copie de la skill seule échoue. Si le dossier refuse l'écriture, copier tout `skills-equipe/` dans le scratchpad.
 
 ## Déroulé
 
 1. **Point de situation** : `node etat.js [compte]` affiche le dernier carrousel généré, les
    brouillons en attente et l'état de publication. Sans brouillon, il propose un repli
    (`fixtures/diapos-exemple.json` ou un sujet déjà publié repris sous un angle propre au compte).
+   Il ne lit que `a-publier/` et `sortants/` de ce dossier, donc surtout les brouillons de
+   septembre 2026 livrés avec le plugin. Ce qui est programmé ou publié se lit dans la table n8n
+   `publications_linkedin` (`format = carrousel`).
 2. **Composer** le fichier de diapos JSON (6 à 10 diapos, voir « Modèles de page ») dans le ton du
    compte, à partir d'un fait réel (règles de Julien : `linkedin-mise-en-forme`, règle 0).
 3. **Rendre et inspecter** : `node generer-images.js par-diapo <compte> <diapos.json> [dossier]`
-   produit un PNG par diapo. Inspecter chaque page à l'œil.
+   produit un PNG par diapo. Inspecter chaque page à l'œil. Donner un `[dossier]` et un
+   `[sortie.pdf]` dans le projet en cours : `sortants/` par défaut est dans le dossier du plugin,
+   effacé à la mise à jour suivante. Y garder aussi le JSON des diapos et le texte du post.
+   Un `[sortie.pdf]` donné remplace le nom automatique : nommer le fichier comme le titre du hook,
+   sans point final, casse et accents conservés (voir « Sorties »).
 4. **Itérer** : un carrousel demande environ une heure et au moins 5 vraies itérations
    (corriger, rerendre, relire). Ne jamais présenter une diapo rendue une seule fois comme prête.
 5. **PDF final** : `node generer-pdf.js <compte> <diapos.json> [sortie.pdf]` (valide les diapos
@@ -47,15 +55,27 @@ de PDF échoue (« Executable doesn't exist »). `npm ci` et non `npm install`, 
 6. **Texte du post** : brouillon avec le gras en `**étoiles**`, puis
    `node generer-post.js <brouillon.txt> [sortie.txt]` qui valide et convertit le gras
    (code de sortie 1 au premier refus).
-7. **Contrôle avant programmation** :
-   `node ../linkedin-mise-en-forme/scripts/controle-avant-publication.mjs` (règles 1, 2, 4, 5).
+7. **Contrôle avant programmation**, sur la file réelle : enregistrer telle quelle dans `file.json`
+   la réponse de `n8n:get_data_table_rows` (table `publications_linkedin`, filtre
+   `statut = a_publier`, limite 100), puis
+
+   ```bash
+   node ../linkedin-mise-en-forme/scripts/controle-avant-publication.mjs --n8n file.json --brouillon <post.txt> --compte <compte> --date <AAAA-MM-JJ> --heure <HH:MM> --sujet "<sujet>"
+   ```
+
+   (règles 1, 2, 4, 5 ; code 1 au moindre constat). Sans `--n8n`, le script relit l'ancienne file
+   Buffer : « 0 constat » à tort, ou « file introuvable » (code 2).
    Ce script ne lit pas les diapos : relire chaque diapo contre la règle 2 (fait réel) avant le rendu.
-8. **Publier** (voir « Publication »), puis donner le lien LinkedIn à Julien.
+8. **Publier** (voir « Publication »). Terminé quand la ligne relue dans la table porte
+   `format: carrousel`, le bon `publier_le` et un `media_url` qui rend `200 application/pdf`.
+   Donner à Julien la date de publication, puis le lien LinkedIn (`post_url`) dès que la ligne
+   passe à `publie`.
 
 ## Comptes
 
 - **julien-agency** et **julien-partners** : actifs, gabarits `templates/julien-agency.html` et
-  `templates/julien-partners.html`, ton du compte dans `reglages-comptes.json`.
+  `templates/julien-partners.html`, ton du compte dans `reglages-comptes.json`. `julien-partners`
+  publie sur le profil `linkedin.com/in/julien-rayes-claude-partners`.
 - **page-claude** : en pause sur décision de Julien (autorisation d'organisation LinkedIn non
   validée). Ne pas publier dessus.
 
@@ -175,7 +195,7 @@ réellement concret, image conforme à son prompt. Seule la relecture visuelle l
 ## Publication
 
 **Voie réelle : workflow n8n 38** (remplace Buffer et Zernio) : une ligne `format: carrousel`
-dans la table `publications_linkedin`, le PDF déposé à une URL https publique (`media_url`), le
+dans la table `publications_linkedin` (`compte` : `agency` ou `partners`), le PDF déposé à une URL https publique (`media_url`), le
 titre du document dans `titre`. Colonnes, statuts et pièges : `../../references/publication-linkedin-n8n.md`.
 
 - **Dépôt du PDF** (`media_url`) : bucket R2 public `linkedin-medias` du compte Cloudflare de Julien,
@@ -214,6 +234,8 @@ refus si le rendu déborde) et un `.verif.png` de contrôle à ne pas commiter.
 - Un chiffre en gras était invisible au contrôle de source : les chiffres gras Unicode sont reconnus.
 - Une image de 480 px faisait déborder les pages checklist/comparaison : `.image-slot` est à
   380 px, et `validerEspacementReel` attrape le reste.
+- Nombre coupé en fin de ligne (« 1 / 000 $ », « 3 / mois », « crédits / API ») : mettre une espace
+  insécable (U+00A0) dans le JSON entre le nombre et son unité, puis rerendre.
 - LinkedIn gèle parfois le lecteur multi-pages dans le navigateur piloté : inspecter les PNG
   locaux plutôt que le rendu LinkedIn.
 
