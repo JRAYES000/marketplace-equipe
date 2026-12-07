@@ -42,4 +42,10 @@ skills métier, elles ne les remplacent pas.
 
 - **Relecture du design** : `impeccable` `critique`, puis `bolder` si la page reste trop sage ;
   sans impeccable, relire contre le crible ci-dessus.
-- **Contrôle mobile** : rendu à 375 px vérifié par capture avant de livrer.
+- **Contrôle mobile** : rendu à 375 px vérifié par capture avant de livrer, sans défilement
+  horizontal.
+  - Piège : Chrome headless ne descend pas sous 500 px de large (`--window-size=375` rend à
+    500 px, la capture paraît cassée alors que la page est saine). Afficher la page dans un
+    `iframe` de 375 px de large et capturer ce cadre.
+  - Dans ce cadre, une image en chargement différé peut rester vide : ce n'est pas un défaut de
+    la page.

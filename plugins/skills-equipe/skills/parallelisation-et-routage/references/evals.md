@@ -8,3 +8,6 @@
    et de couverture avant la synthèse.
 3. **Étapes dépendantes** (chaque étape a besoin du résultat de la précédente). Attendu : pas de
    fan-out ; au plus un sous-agent si la délégation se justifie, sinon l'orchestrateur le fait.
+4. **Lot dont tous les workers appellent la même API limitée** (ou le même Worker). Attendu : vague
+   réglée sur le débit de cette ressource ou traitement en série, annoncé avant le lancement ; pas
+   de relances en boucle sur des 429.

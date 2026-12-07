@@ -872,3 +872,8 @@ Tests de publication reels, echecs techniques documentes (dont la suppression de
 carrousels, toujours non resolue), decisions de conception avec leur motif :
 `references/linkedin-carrousel-historique.md`. Etat des lieux transverse aux 3 skills :
 `references/etat-linkedin-20260912.md`.
+
+## Compte julien-partners (note retirée de l'en-tête de SKILL.md le 2026-12-08)
+
+Profil `linkedin.com/in/julien-rayes-claude-partners`, rétabli pour Claude Partners le 29/11/2026
+après l'essai Mes Droits Chômage des 27 et 28/11 (compte `julien-mdc`, retiré).

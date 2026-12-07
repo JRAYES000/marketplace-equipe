@@ -1,5 +1,14 @@
 # linkedin-veille-virale : historique et décisions datées
 
+**04/12/2026** : compte `julien-partners` retiré (profil restreint par LinkedIn, le workflow 38
+refuse `partners`). Il avait été rétabli pour Claude Partners le 29/11/2026
+(`linkedin.com/in/julien-rayes-claude-partners`) après l'essai Mes Droits Chômage des 27 et 28/11
+(compte `julien-mdc`, retiré). Son `authorUrn` n'avait jamais été confirmé côté Composio pour la
+voie directe.
+
+**01/12/2026** : agent autonome de veille virale dans Cadence (`agents/veille_virale`, Bright Data,
+réglages repris de cette skill). Le jeton Apify de la skill est révoqué.
+
 **29/11/2026** : règle « jamais deux posts le même jour » levée par Julien. Posée sans source le
 26/08, codée le 15/09 ; aucune pénalité LinkedIn documentée (seulement des affirmations de blogs non
 sourcées ; Buffer, sur 2 M de posts, trouve de meilleurs résultats par post quand la fréquence

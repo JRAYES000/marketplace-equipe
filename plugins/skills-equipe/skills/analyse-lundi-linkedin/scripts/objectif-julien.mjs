@@ -26,7 +26,7 @@ let releves = a.buffer ? [a.buffer] : [];
 if (!releves.length && existsSync(DOSSIER_TEST)) {
   releves = readdirSync(DOSSIER_TEST).filter((f) => /^releve-buffer-.*\.csv$/.test(f)).sort().map((f) => join(DOSSIER_TEST, f));
 }
-if (!releves.length) { console.error(`Aucun relevé Buffer dans ${DOSSIER_TEST} (voir references/releve-buffer.md).`); process.exit(2); }
+if (!releves.length) { console.error(`Aucun relevé (releve-buffer-*.csv) dans ${DOSSIER_TEST}. L'écrire d'abord : node scripts/releve-depuis-n8n.mjs --entree stats.json (SKILL.md, étape 2).`); process.exit(2); }
 const posts = fusionnerReleves(releves.map((f) => lireCsvBuffer(readFileSync(f, 'utf8'), basename(f))));
 
 let maintenant;

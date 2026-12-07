@@ -4,20 +4,18 @@ disable-model-invocation: true
 description: >
   Trouve des posts LinkedIn de moins de 4 h chez les comptes cibles et rédige un commentaire, ou
   une réponse à un commentaire reçu, pour julien-agency ou julien-partners. Pour « les
-  commentaires du jour », « fais les commentaires du jour », « commentaires LinkedIn pour
+  commentaires du jour », « fais les commentaires du jour », « qu'est-ce qu'on commente
+  aujourd'hui », « réponds aux commentaires sous mon dernier post », « commentaires LinkedIn pour
   julien-agency ». Activation manuelle : sur demande explicite uniquement.
 ---
 
 # linkedin-commentaires
 
-> **Compte `julien-partners`** : profil `linkedin.com/in/julien-rayes-claude-partners`, rétabli pour Claude Partners le 29/11/2026 après l'essai Mes Droits Chômage des 27 et 28/11 (compte `julien-mdc`, retiré).
+Compte `julien-partners` : profil `linkedin.com/in/julien-rayes-claude-partners` (Claude Partners).
 
-Sommaire : Déroulé · Point de situation · Comptes cibles · Variables d'environnement ·
-Garde-fous automatiques · Règles de rédaction · Suivi à 3 jours · Pièges · Annexes.
-
-Phrase de lancement : « les commentaires du jour ». Variantes : « fais les commentaires du
-jour », « commentaires LinkedIn pour julien-agency / julien-partners », « qu'est-ce qu'on
-commente aujourd'hui ».
+Sommaire : Déroulé · Réponse à un commentaire reçu · Point de situation · Comptes cibles ·
+Variables d'environnement · Garde-fous automatiques · Règles de rédaction · Suivi à 3 jours ·
+Pièges · Annexes.
 
 ## Déroulé
 
@@ -34,19 +32,34 @@ commente aujourd'hui ».
 4. La session Claude **écrit elle-même** le commentaire, dans le ton de `reglages-comptes.json`,
    en choisissant un genre : `information_chiffree`, `desaccord_argumente`, `histoire_vecue`,
    `vraie_question` (`GENRES`, `lib/valider-commentaire.js`).
-   **Réponse à un commentaire reçu** (sous un post de Julien, lu sur LinkedIn) : genre
-   `reponse` (`GENRE_REPONSE`). Mêmes contrôles, plus `validerAucunePromesse` (aucune promesse au
-   nom de Julien : recontact, message privé, rendez-vous, prix). Une réponse ne compte pas dans le
-   quota et ne s'inscrit ni au registre ni dans Notion.
 5. `validerCommentaire` refuse tout brouillon hors règles (voir « Garde-fous »).
 6. `lib/publier-commentaire.js` (`publierCommentaire`) est le seul point qui publie : `targetUrn`
    est le `shareUrn` du post (jamais `urn:li:activity:`).
 7. `lib/registre.js` (`enregistrerCommentairePublie`) ajoute le commentaire à
    `data/registre-commentaires.json` (gitignoré), qui fait tenir le quota d'un lancement à l'autre.
 
+**Fin d'un passage** : chaque commentaire publié a un retour de `publierCommentaire` sans erreur
+et sa ligne au registre ; `node etat.js <compte>` affiche le quota du jour augmenté d'autant. Un
+jour sans candidat se termine par le constat compte par compte, sans publication.
+
 **Essai à blanc** : `node dry-run.js` (sans argument, tous les comptes) exécute les étapes 1 à 5
 sans publier. Sans `APIFY_TOKEN` ou sans `comptes_cibles`, il bascule sur la fixture. Sortie dans
 `dry-run-sortie/dernier-dry-run.json` (non suivi) ; la fixture versionnée n'est jamais réécrite.
+
+## Réponse à un commentaire reçu
+
+Sous un post de Julien, commentaire lu sur LinkedIn. Les étapes 1 à 3 et 7 ne s'appliquent pas :
+ni Apify, ni quota, ni registre, ni Notion.
+
+1. Écrire la réponse avec le genre `reponse` (`GENRE_REPONSE`), jamais l'un des quatre genres.
+2. `validerCommentaire` applique les mêmes contrôles, plus `validerAucunePromesse` (aucune promesse
+   au nom de Julien : recontact, message privé, rendez-vous, prix).
+3. `publierCommentaire({ actorUrn, targetUrn, message, parentCommentUrn })` : `targetUrn` reste le
+   `shareUrn` du post de Julien, `parentCommentUrn` est le commentaire auquel on répond, au format
+   `urn:li:comment:({urn du post},{id du commentaire})`.
+
+`parentCommentUrn` n'a ni test dans `test/` ni publication réelle connue : à la première réponse,
+vérifier sur LinkedIn qu'elle s'affiche sous le bon commentaire avant d'en publier d'autres.
 
 ## Point de situation
 
@@ -172,6 +185,11 @@ Marche à suivre détaillée :
 
 ## Pièges
 
+- Skill lancée depuis le cache du plugin (`~/.claude/plugins/cache/…/<version>/`) : `.env` et
+  `data/` sont dans le dossier de la skill, donc absents après chaque changement de version. Un
+  « registre vide » d'`etat.js` n'y prouve pas qu'aucun commentaire n'est parti ce jour-là, et
+  `dry-run.js` bascule sur la fixture sans le signaler comme une panne : vérifier la présence de
+  `.env` et de `data/registre-commentaires.json` avant de se fier au quota.
 - `profiles` au lieu de `targetUrls` dans l'appel Apify : zéro post, aucune erreur.
 - Un post de groupe passe la fenêtre de fraîcheur puis échoue en 403 : il est écarté avant le tri.
 - Vues de profil stockées par commentaire : un relevé du jour multiplié par 5 dans la comparaison

@@ -896,3 +896,15 @@ fiches (44 avec email, 35 avec textes, 9 HorsCampagne) ; « formation hypnose »
   n ecrire que celui dont le CV est rattache, avec le nom lu sur le CV.
 • relu=N-1 au premier « publier » d un lot s est encore produit (107/108) ; meme remede.
 v11.19.4 (06/12/2026) : annexes.md, rendement de la deuxieme tranche ; journal. Aucun script change.
+v11.20.0 (08/12/2026, passe d optimisation, non publiee tant que Julien ne l a pas validee) :
+(1) notion.js publier relit jusqu a 4 fois a 5 s si relu < attendu (retard d index Notion, vu
+quatre fois le 06/12) ; teste hors ligne avec un faux fetch : relu=1 puis relu=2 -> code 0 ; ecart
+durable -> code 2 apres 4 essais. (2) assembler.js revue --pres N (90 par defaut) et presentation
+ramenee sur une ligne. (3) SKILL.md sous 500 lignes : section « Profils » -> references/profils.md,
+regles de tri et textes de l Ecole -> references/tri-ecole.md, mot pour mot ; contenu de
+connus.json -> references/notion.md. Retires du corps, gardes ici : repere « 76 fiches sur 99 »
+(v11.3), duree de « situer », incident %LOCALAPPDATA% (v11.10), mention « un homonyme recoit (2) »
+(depot Drive), « Julien peut reduire la fenetre » (doublon de « Pourquoi Playwright »).
+(4) evals.md : cas 1 aligne sur la v11.15, cas 4 et 5 ajoutes. (5) « Commande testee hors site
+seulement » retire : playwright.js recherche a tourne en lot reel le 05/12 (« 318 resultats pour :
+Infirmiere reconversion »).

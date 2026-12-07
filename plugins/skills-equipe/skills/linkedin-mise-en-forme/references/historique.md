@@ -5,6 +5,11 @@ Les règles en vigueur sont dans `SKILL.md`. Changements du 2026-11-21 : activat
 (plus d'auto-déclenchement), repli Zernio retiré de `precedent.mjs` (Zernio abandonné le
 08/10/2026), annonce de mission écrite avec « : » au lieu du tiret long.
 
+Compte `julien-partners` : profil `linkedin.com/in/julien-rayes-claude-partners`, rétabli pour
+Claude Partners le 29/11/2026 après l'essai Mes Droits Chômage des 27 et 28/11 (compte `julien-mdc`,
+retiré). Le 04/12/2026 : compte désactivé par LinkedIn, posts Partners de la file n8n annulés et
+repris sur Claude Agency.
+
 # LinkedIn — mise en forme
 
 Regles de forme decidees par Julien le 2026-09-18, **assouplies et completees le

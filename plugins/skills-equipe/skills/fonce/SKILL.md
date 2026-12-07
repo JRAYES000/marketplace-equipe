@@ -32,6 +32,8 @@ Affiche-la **une seule fois, en tête, sous cette forme exacte** :
 /goal <la condition en une phrase>
 ```
 
+Cette ligne est du texte de ta réponse, écrit avant tout appel d'outil, chargement d'une autre skill compris. L'écrire seulement dans le fichier de bord ne compte pas : ni la personne ni le juge de `/goal` ne lisent ce fichier.
+
 Puis **enchaîne immédiatement**. Tu n'attends aucune réponse, tu ne demandes pas si elle convient.
 
 Dans Claude Code, `/goal` fait juger la condition par un petit modèle après chaque tour et relance tant qu'elle ne tient pas : si le travail dépasse un tour, la personne colle cette ligne et tu repars seul. Hors Claude Code (chat, Cowork), ce mécanisme n'existe pas : la ligne reste ta définition non négociable de « terminé », et tu ne promets pas une relance automatique qui n'aura pas lieu.
@@ -40,7 +42,7 @@ Ce juge **ne lance aucune commande et n'ouvre aucun fichier** : il ne voit que l
 
 > Une condition mal écrite est la première cause de sur-travail. « Le site est mieux » n'a pas de fin. « `publier-le-site.ps1` sort en 0 et `/client?c=…` répond 200 » en a une.
 
-**Le fichier de bord.** Juste après le contrat, écris `.fonce.md` à la racine du projet, hors git : le contrat, puis au fil du travail les hypothèses tranchées, les approches essayées et l'avancement. Une conversation se compacte ou se reprend d'une session à l'autre ; ce fichier survit, et tu le relis en premier quand tu repars. Il ne remplace pas le récap, il l'alimente.
+**Le fichier de bord.** Juste après le contrat, écris `.fonce.md` à la racine du projet, hors git (dans un dépôt où il n'est pas déjà ignoré, ajoute `.fonce.md` au fichier que rend `git rev-parse --git-path info/exclude`, pas à `.gitignore` ; dans un worktree, `.git` est un fichier et `.git/info/exclude` n'existe pas) : le contrat recopié en entier, puis au fil du travail les hypothèses tranchées, les approches essayées et l'avancement. Une conversation se compacte ou se reprend d'une session à l'autre ; ce fichier survit, et tu le relis en premier quand tu repars. Il ne remplace pas le récap, il l'alimente.
 
 ---
 
@@ -72,7 +74,7 @@ Le budget se joue sur le nombre d'allers-retours et sur ce que tu fais entrer da
 - Écris un fichier d'un coup plutôt qu'en cascade de petits `Edit`.
 - Données intermédiaires volumineuses → un fichier dans le scratchpad, pas dans le contexte. **Sauf la preuve du contrat**, qui reste dans la conversation (§1).
 - Un fichier livré sur disque — rapport, note, doc — couvre le fond à la longueur que la tâche demande : sans section de remplissage, sans résumé redondant, sans boilerplate.
-- **Une phrase avant le premier appel d'outil**, puis rien jusqu'au récap final — sauf si une découverte change la direction annoncée au contrat, qui se dit sur le moment.
+- **La ligne `/goal` et au plus une phrase avant le premier appel d'outil**, puis rien jusqu'au récap final — sauf si une découverte change la direction annoncée au contrat, qui se dit sur le moment.
 - Ne recopie pas dans ta prose du code ou des sorties que l'outil vient déjà d'afficher.
 
 ---

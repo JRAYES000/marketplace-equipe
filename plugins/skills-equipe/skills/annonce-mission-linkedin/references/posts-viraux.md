@@ -3,6 +3,9 @@
 Relues le 28/11/2026 sur leur page publique LinkedIn (`lire-page.py`). Publiées sur le profil
 Claude Partners (`julien-rayes-claude-partners`). Aucune image, lien dans le corps.
 
+Archives : ne pas recopier leur dernière ligne. Le lien `lnkd.in` qu'elle porte est mort et ce profil est
+restreint depuis le 04/12/2026 ; le bloc final à écrire est celui de l'étape 3 de SKILL.md.
+
 | Post | Publié | Impressions | Réactions | Commentaires | Source |
 |---|---|---|---|---|---|
 | Fabrique pédagogique IA | lun 05/10/2026 13:02 | 116 079 (12/10), 117 023 (19/10) | 283 | 176 | impressions : Buffer Insights (`linkedin/analyse-2026-10-12.md`, `mesures/proposition-seuil-annonces.md` des livrables) ; réactions et commentaires : page publique, 28/11/2026 |

@@ -1,6 +1,11 @@
 # Relevé Buffer : formats de fichier et méthode
 
-Buffer Insights est la **source unique** des chiffres (consigne de Julien du 08/10/2026 : « Vos objectifs reposent
+**Depuis le 21/11/2026, Buffer est résilié** : les chiffres viennent de la table n8n `stats_linkedin` et la file de
+`publications_linkedin` (SKILL.md, étapes 2 et 4). Restent en vigueur ici : le format des deux fichiers, que les
+scripts écrivent et lisent toujours. La section « Méthode » du relevé, le paragraphe « Méthode » de la file et les adresses Buffer sont de l'historique,
+utile pour lire les anciens relevés.
+
+Jusqu'au 21/11/2026, Buffer Insights était la **source unique** des chiffres (consigne de Julien du 08/10/2026 : « Vos objectifs reposent
 uniquement sur les métriques de Buffer »). Même méthode de lecture que la routine 5 du dépôt des livrables
 (`linkedin/routines/5-releve-48h-annonces.md`). Lecture seule : ne rien programmer, modifier ni supprimer.
 

@@ -4,6 +4,9 @@ Ancien corps de `SKILL.md`, conservé tel quel au 2026-11-21 lors de sa réducti
 vigueur. Les règles actuelles sont dans `SKILL.md`. Les chemins `references/…` ci-dessous
 désignent le dossier `references/` du plugin (`../../references/` depuis la skill).
 
+Compte `julien-partners` : rétabli pour Claude Partners le 29/11/2026 après l'essai Mes Droits
+Chômage des 27 et 28/11/2026 (compte `julien-mdc`, retiré).
+
 # linkedin-commentaires
 
 **Activation MANUELLE uniquement.** Cette skill ne se lance jamais d'elle-meme -- seulement sur
