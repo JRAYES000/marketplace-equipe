@@ -133,14 +133,6 @@ Quand aucune recherche enregistrée ne convient (Phase 2, étape 4) :
 4. « Enregistrez votre recherche », nom en ASCII sans `<`, case d'abonnement décochée, puis
    ajouter la ligne ci-dessous.
 
-Par script (un fichier passé à `browser_run_code_unsafe`, tenu 21 fois sur 21 le 06/12/2026) :
-retirer les tags (`li.tag span.delete`), taper le mot-clé dans `#token-input-champsMultitagQuoi`,
-cliquer « Ajouter : », puis `#lancerRechercheCv` par `evaluate` ; enregistrer par `#search-name`,
-`#checkbox-pop-1` décochée, `#submitButtonPopinEnregistrer`. Les sélecteurs par texte échouent :
-« Rechercher » désigne deux boutons, et la page porte 19 éléments `[role=dialog]` (05/12/2026).
-Piège : dans ce fichier les antislashs sont perdus (`\d`, `\n` dans une regex → SyntaxError
-« missing / ») : aucune regex à antislash, `String.fromCharCode(10)` et `split()` à la place.
-
 ## Recherches enregistrées
 
 Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistrée) :

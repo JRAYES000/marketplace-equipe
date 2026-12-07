@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 08/12/2026 (1.87.2)
+
+- france-travail-extraction revient à la 11.19.4 : la 11.20.0 (tri de l'École déplacé dans references/) n'a pas été rejouée sur un lot réel, et le premier mail part sans relecture. Elle attend ce test dans TOOLS/audit-skills/optimisation-2026-12-08/skills/france-travail-extraction/apres.
+
 ## 08/12/2026 (1.87.1)
 
 Passe d'optimisation des 12 skills (faits périmés corrigés, frictions vues en session, critères de fin), chaque modification relue par un second agent. Aucun changement de comportement décidé sans Julien.
