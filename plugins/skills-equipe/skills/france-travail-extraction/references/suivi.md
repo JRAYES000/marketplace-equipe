@@ -2,13 +2,6 @@
 
 Sorti de `SKILL.md` le 2026-11-25, mot pour mot.
 
-**À jour au 2026-12-08 pour l'École** : depuis la v11.17, le mail 1 et la relance à J+7 partent
-seuls (n8n 43, puis campagne Warmbly). Deux autres workflows n8n actifs touchent au suivi :
-« 44 · Warmbly · Réponses France Travail → classement, Notion, WhatsApp, réponse ou brouillon » et
-« 45 · Warmbly · Envois France Travail → suivi Notion (mail 1, mail 2, campagne) ». Ce qui suit
-(suivi à la main, aucun message sans accord) vaut tel quel pour un profil sans campagne et pour
-tout message hors de cette séquence ; ce que 44 et 45 écrivent dans Notion n'est pas décrit ici.
-
 Hors du run : la skill n'écrit que `A importer` et ne touche à aucun des champs ci-dessous. Le
 suivi se tient à la main dans la base, par la personne qui contacte le candidat.
 

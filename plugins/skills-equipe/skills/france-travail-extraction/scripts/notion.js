@@ -307,18 +307,10 @@ const sec = drapeau('--sec');
       const [date, requete] = k.split('\u0000');
       const parRequete = { property: 'Requete', rich_text: { equals: requete } };
       // Jour filtre ici, pas par Notion : une fiche avec heure et une fiche sans heure se comparent pareil.
-      const relire = async () => (await toutes(parRequete)).filter(x => !date || x['Date extraction'] === date);
-      let relus = await relire();
+      const relus = (await toutes(parRequete)).filter(x => !date || x['Date extraction'] === date);
+      const vides = relus.filter(x => !x.Note || !x.Note.trim()).length;
       // Sans date, le filtre ramene toute la requete : pas de compte attendu fiable.
       const attendu = date ? base.filter(b => b['Date extraction'] === date && b.Requete === requete).length + n : null;
-      // Retard d'index Notion (06/12/2026, quatre passes : relu=N-1 juste apres l'ecriture, bon une
-      // minute plus tard) : relire jusqu'a 4 fois a 5 s d'intervalle avant de conclure a un ecart.
-      for (let essai = 1; attendu !== null && relus.length < attendu && essai <= 4; essai++) {
-        console.log('relecture en retard (relu=' + relus.length + ' attendu=' + attendu + ') : nouvel essai dans 5 s');
-        await pause(5000);
-        relus = await relire();
-      }
-      const vides = relus.filter(x => !x.Note || !x.Note.trim()).length;
       console.log('relecture ' + (date || '(sans date)') + ' « ' + requete + ' » : relu=' + relus.length + (attendu === null ? '' : ' attendu=' + attendu) + ' notes_vides=' + vides);
       if ((attendu !== null && relus.length !== attendu) || vides) code = code || 2;
     }

@@ -283,15 +283,12 @@ function deposerSurDrive(liste, date) {
 // ---- Commandes -----------------------------------------------------------------------------
 if (cmd === 'revue') {
   const r = construire();
-  // --pres N : longueur de presentation affichee (90 par defaut). Le tri de la Phase 4 se fait sur
-  // la presentation : a 90 caracteres, il fallait relire ft-journal.json a la main (06/12/2026).
-  const largeurPres = Math.max(90, parseInt(opt.pres, 10) || 90);
   console.log('pag | nom | titre | CV | presentation');
   for (const x of r) {
     const aRelire = x.motifs.filter(m => /^email (douteux|recolle|reconstruit)/.test(m));
     const cv = (!x.p.aCV ? 'pas de CV' : x.a.cv ? (x.email || '(sans email)') + ' [' + x.a.mode + ' ' + x.a.cv.fichier + ']' : x.a.mode) +
       (aRelire.length ? ' A RELIRE SUR LE CV : ' + aRelire.join(', ') : '');
-    console.log([x.p.pag, x.p.nom, x.p.titre, cv, (x.p.presentation || '').replace(/\s+/g, ' ').slice(0, largeurPres)].join(' | '));
+    console.log([x.p.pag, x.p.nom, x.p.titre, cv, (x.p.presentation || '').slice(0, 90)].join(' | '));
   }
   const n = m => r.filter(x => x.a.mode === m).length;
   console.log('--- ' + r.length + ' nouveaux profils ; CV rattaches par nom ' + n('nom') + ', par ordre ' + n('ordre') +
