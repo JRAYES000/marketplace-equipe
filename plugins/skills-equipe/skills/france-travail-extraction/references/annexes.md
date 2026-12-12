@@ -192,6 +192,22 @@ Profil `mdc` :
 - « Creation entreprise dispo immediate » (créée le 26/11/2026) : mot-clé « création d'entreprise »,
   filtre « Disponibilité immédiate » seul.
 
+Profil `agency` (formation Claude Code, base « Leads France Travail — Claude Agency ») :
+
+- « Developpeur full stack dispo immediate maj 3 mois » (créée le 12/12/2026, abonnement décoché) :
+  mots-clés « développeur », « full », « stack » (trois tags : une espace tapée dans le champ crée
+  un tag), mêmes deux filtres, 7 197 résultats ce jour-là. Premier lot : 20 profils avec CV sur
+  21 parcourus, 20 e-mails, tous dans la cible.
+
+**Poste neuf (portable, 12/12/2026).** Trois écarts avec le PC fixe, mesurés au premier lot :
+`npm install @playwright/mcp@0.0.82` dans `~/Claude/Tools/playwright-mcp` ; le Chromium installé
+sous `%LOCALAPPDATA%\ms-playwright` ne se lance pas depuis Claude Desktop (`spawn UNKNOWN`, dossier
+redirigé par l'appli) : l'installer et le lancer avec
+`PLAYWRIGHT_BROWSERS_PATH=~/Claude/Tools/playwright-mcp/browsers`, exporté avant chaque appel à
+`navigateur.js` ; Google Drive y est monté sur `I:` (le profil `agency` le détecte). La page de
+recherche vit dans un cadre : un script Playwright écrit à la main doit chercher le cadre qui
+porte `#lancerRechercheCv`, et `li.tag` couvre aussi les filtres (ne pas tout supprimer).
+
 Bouton `#boutonEnregistrerRecherche`, champ `#search-name`, case `#checkbox-pop-1` (décochée par
 défaut), bouton `#submitButtonPopinEnregistrer`. La fenêtre de confirmation (« Votre recherche a
 bien été sauvegardée ») reste ouverte et bloque le clic sur le premier profil : la fermer.
