@@ -45,3 +45,10 @@
 - 08/12/2026 (optimisation) : skill remise en phase avec ces faits ; détail de la routine sorti vers
   `routine-upwork.md`, tableau de mesure de l'étape 4 vers `mesure-image.md`. Repli retiré : programmation
   dans l'outil natif de LinkedIn via Claude in Chrome sur le profil Partners (profil restreint).
+- 12/12/2026 : statistiques LinkedIn du compte `agency` lues dans Chrome (49 posts, fenêtre de 90 jours).
+  L'annonce « développeur full-stack et automatisation IA » du 10/12 fait 9 332 impressions (96 % hors réseau,
+  48 visites de profil, 38 abonnés, 12 enregistrements) ; les cinq autres annonces au même gabarit font 330 à
+  713. L'annonce opticiens republiée le 11/12 fait 404 contre 713 le 29/11. Julien fixe l'objectif du compte
+  (recruter des freelances) et valide : métier en tête de l'intitulé, pas de republication, mission longue
+  préférée dans le choix du 101. Un seul cas gagnant : à confirmer sur les annonces du 13 au 18/12. Cinq
+  lignes en file (81, 82, 83, 84, 92) reçoivent le nouvel intitulé ; la 74 l'avait déjà.
