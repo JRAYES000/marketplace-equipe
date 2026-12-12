@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.19.4'
+  version: '11.19.5'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -66,6 +66,7 @@ d'attente Notion, hors-cible et téléchargements ne se mélangent jamais avec c
 | Profil | Base Notion | Espace Warmbly | Finalité |
 |---|---|---|---|
 | `mdc` | « Leads France Travail — Mes Droits Chômage » (`424e7fe5dbf8815dabbad0a4b3a00cfa`) | Mes droits chômage | présenter le simulateur d'aides de mesdroitschomage.fr |
+| `agency` | « Leads France Travail — Claude Agency » (`434e7fe5dbf88180ac6cecd0d80b2c48`) | aucun pour l'instant (pas de clé : ne pas lancer `warmbly.js`) | présenter la formation Claude Code de Claude Agency aux développeurs |
 
 Sous un profil, quatre choses changent ; le reste du run est identique :
 
