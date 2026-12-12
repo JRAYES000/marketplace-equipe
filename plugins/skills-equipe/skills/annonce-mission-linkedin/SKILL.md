@@ -41,6 +41,11 @@ Lire d'abord le `CLAUDE.md` du dépôt (pièges connus).
    de Julien).
 7. **Dollars Upwork en euros, 1 pour 1** (Julien, 02/12/2026) : 800 $ par jour s'écrit 800 € par jour,
    15 à 35 $/h s'écrit « entre 15 et 35 € de l'heure ». Aucun taux de change ; ce n'est pas un écart de fait.
+8. **Métier recherché en tête de l'intitulé** (Julien, 12/12/2026) : l'objectif du compte est de recruter des
+   freelances. L'intitulé de la ligne 1 commence par le métier, dans les mots qu'un freelance tape
+   (« développeur full-stack », « développeur d'agents IA », « ingénieur machine learning »), puis la
+   spécialité. Jamais le livrable, l'outil ou le secteur seuls en tête. Une mission déjà parue sur ce compte
+   ne se republie pas. Mesure et limites : [references/historique.md](references/historique.md), 12/12/2026.
 
 Trois accords distincts de l'utilisateur, dans la conversation en cours : textes, planning, programmation.
 Rien n'est programmé avant le troisième. Aucun mail n'est envoyé par outil.
@@ -115,6 +120,9 @@ Mes critères de sélection : le nombre de vos expériences sur des projets simi
 
 - **Ligne 1** : `💼 Mission freelance IA : intitulé, durée, lieu.` puis le TJM, seul passage en gras de la
   ligne, fabriqué par `verif-post.mjs gras "800 € HT/jour."` (le « € » reste maigre).
+- **Intitulé = métier, puis spécialité** (décision 8) : « développeur d'agents IA, prise de rendez-vous pour
+  instituts de beauté », pas « agent IA rendez-vous pour instituts de beauté ». Le métier vient de la source :
+  aucun niveau (senior, junior) qu'elle ne donne pas.
 - **Bloc final mot pour mot** (Julien, 28/11 puis 06/12/2026), mis en avant par 👉 et le gras de
   « Vous vous reconnaissez ? » (seule partie sans accent : le gras Unicode n'a pas de lettres accentuées) :
   « 👉 Vous vous reconnaissez ? Créez votre fiche (lien en premier commentaire) et je reviens vers vous si votre profil correspond parfaitement à ce que nous cherchons. »

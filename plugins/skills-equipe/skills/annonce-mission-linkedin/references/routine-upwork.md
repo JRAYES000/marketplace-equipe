@@ -16,10 +16,12 @@ le relire avant d'affirmer.
 - **Anti-doublon** : table n8n `upwork_annonces` (`KuotLs0C77XXsRBx`), par identifiant Upwork et par titre
   normalisé (une annonce republiée est reconnue).
 - **Choix** : Claude Sonnet 5.5 retient 3 missions au plus, note de 6/10 minimum (mieux vaut 1 bonne que 3
-  moyennes).
+  moyennes). Depuis le 12/12/2026 : à qualité égale, une mission longue (plus de 3 mois) passe avant une
+  mission de quelques heures.
 - **Rédaction** : le modèle de `ia_modeles.publier` (Cadence) rédige dans la structure de l'étape 3 ; la
   rémunération vient du code, pas du modèle, en euros au même chiffre que les dollars d'Upwork ; le bloc
-  final est posé par le code.
+  final est posé par le code. Depuis le 12/12/2026, les prompts du 101 et du 100 imposent le métier recherché
+  en tête de l'intitulé (décision 8 de la skill) ; version en ligne du 101 : `72c1e349`, du 100 : `9e7481fb`.
   **Écart lu en ligne le 08/12/2026** : ce bloc final est encore l'ancien (lien long dans le texte,
   `utm_medium=post`, pas de premier commentaire), dans le 101 comme dans le 100. Le workflow 38 refuse ce
   lien : la ligne passe en `erreur` (ligne 92, prévue le 18/12). À corriger sur décision de Julien.
