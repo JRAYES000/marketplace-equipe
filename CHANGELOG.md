@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 12/12/2026 (1.87.4)
+
+- annonce-mission-linkedin 1.4.4 : le piège du 08/12 est levé. Les workflows 100 et 101 posent le bloc final « (lien en premier commentaire) » et le lien d'inscription en premier commentaire ; la skill et `routine-upwork.md` décrivent cet état.
+
 ## 12/12/2026 (1.87.3)
 
 - annonce-mission-linkedin 1.4.3 : décision 8 de Julien, le métier recherché ouvre l'intitulé de la ligne 1 (« développeur d'agents IA, prise de rendez-vous… ») et une mission déjà parue ne se republie pas. Source : statistiques LinkedIn du 12/12 (annonce « développeur full-stack » à 9 332 impressions, les cinq autres au même gabarit de 330 à 713), un seul cas, à confirmer. Même consigne posée dans les prompts des workflows 100 et 101.

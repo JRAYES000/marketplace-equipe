@@ -21,10 +21,10 @@ le relire avant d'affirmer.
 - **Rédaction** : le modèle de `ia_modeles.publier` (Cadence) rédige dans la structure de l'étape 3 ; la
   rémunération vient du code, pas du modèle, en euros au même chiffre que les dollars d'Upwork ; le bloc
   final est posé par le code. Depuis le 12/12/2026, les prompts du 101 et du 100 imposent le métier recherché
-  en tête de l'intitulé (décision 8 de la skill) ; version en ligne du 101 : `72c1e349`, du 100 : `9e7481fb`.
-  **Écart lu en ligne le 08/12/2026** : ce bloc final est encore l'ancien (lien long dans le texte,
-  `utm_medium=post`, pas de premier commentaire), dans le 101 comme dans le 100. Le workflow 38 refuse ce
-  lien : la ligne passe en `erreur` (ligne 92, prévue le 18/12). À corriger sur décision de Julien.
+  en tête de l'intitulé (décision 8 de la skill) ; version en ligne du 101 : `bcbd4811`, du 100 : `84d0f0ce`.
+  Le même jour, sur décision de Julien, le bloc final passe à « (lien en premier commentaire) » dans le 101
+  comme dans le 100, et la ligne insérée porte le lien d'inscription (`utm_medium=comment`) dans
+  `premier_commentaire`. Un lien dans le texte est une alerte. Ligne 92 (18/12) corrigée de la même façon.
 - **Contrôle de forme** : une alerte fait passer la ligne en `idee` dans Cadence au lieu de `a_publier`.
 - **Créneaux** (depuis le 04/12/2026, profil Partners restreint) : compte `agency`, une annonce par jour à
   12:00 Paris, à la suite de la dernière mission en file (titre « Annonce : » ou étiquette `mission`),
@@ -45,7 +45,8 @@ dans `upwork_annonces` et la fiche Notion ; le 1er du mois à 08:00, bilan du mo
 ## 100 · Fiche de mission vers idée dans Cadence (`G2TbqrEhDMaOaj2O`, webhook `annonce-mission`)
 
 `python outils/annonce-mission.py fiche.docx --nom "Client X"` depuis `~/Claude/Projects/CLAUDEPARTNERS-FR`.
-Dépose une ligne `idee` (`compte: agency`, `format: texte`, `etiquettes: mission`), jamais programmée ; TJM
+Dépose une ligne `idee` (`compte: agency`, `format: texte`, `etiquettes: mission`, lien d'inscription en
+`premier_commentaire`), jamais programmée ; TJM
 absent de la fiche : refus. Détail : `docs/qualification-leads-et-annonces.md` du même dépôt.
 
 ## Modifier un workflow

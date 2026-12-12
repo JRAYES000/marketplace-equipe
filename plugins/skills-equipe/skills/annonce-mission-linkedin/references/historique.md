@@ -52,3 +52,7 @@
   (recruter des freelances) et valide : métier en tête de l'intitulé, pas de republication, mission longue
   préférée dans le choix du 101. Un seul cas gagnant : à confirmer sur les annonces du 13 au 18/12. Cinq
   lignes en file (81, 82, 83, 84, 92) reçoivent le nouvel intitulé ; la 74 l'avait déjà.
+- 12/12/2026 (suite) : Julien décide de corriger l'écart du 08/12. Workflows 100 (`84d0f0ce`) et 101
+  (`bcbd4811`) : bloc final « (lien en premier commentaire) », lien d'inscription posé dans
+  `premier_commentaire`, alerte « lien dans le texte ». Ligne 92 de la file corrigée et relue. Le workflow 100
+  n'a pas été rejoué (clé du webhook absente du poste) : premier contrôle réel au passage du 101, lundi 07:00.

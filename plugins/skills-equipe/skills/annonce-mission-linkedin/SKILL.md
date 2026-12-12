@@ -65,9 +65,9 @@ directe** (aucun des trois accords), **samedi autorisé**, mandat présumé pour
   `~/Claude/Projects/CLAUDEPARTNERS-FR` (doc : `docs/qualification-leads-et-annonces.md`). Julien relit, puis
   programme.
 
-**Piège, état lu en ligne le 08/12/2026** : les workflows 100 et 101 posent encore l'ancien bloc final, avec
-le lien long dans le texte et sans premier commentaire (ligne 92 de la file). Le workflow 38 passe une telle
-ligne en `erreur`. Le signaler à Julien ; ne pas modifier un workflow sans sa décision.
+Depuis le 12/12/2026, les workflows 100 et 101 posent le bloc final « (lien en premier commentaire) » et le
+lien d'inscription dans `premier_commentaire` ; un lien dans le texte y devient une alerte. Ne pas modifier
+un workflow sans la décision de Julien.
 
 Question sur la routine, panne, filtre ou prompt à changer : lire
 [references/routine-upwork.md](references/routine-upwork.md) (filtres, anti-doublon, fiches Notion, sources),
