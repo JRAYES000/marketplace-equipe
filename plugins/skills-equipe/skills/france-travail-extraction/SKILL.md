@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.19.7'
+  version: '11.19.8'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -66,7 +66,7 @@ d'attente Notion, hors-cible et téléchargements ne se mélangent jamais avec c
 | Profil | Base Notion | Espace Warmbly | Finalité |
 |---|---|---|---|
 | `mdc` | « Leads France Travail — Mes Droits Chômage » (`424e7fe5dbf8815dabbad0a4b3a00cfa`) | Mes droits chômage | présenter le simulateur d'aides de mesdroitschomage.fr |
-| `agency` | « Leads France Travail — Claude Agency » (`434e7fe5dbf88180ac6cecd0d80b2c48`) | espace « Claude Agency », par le connecteur MCP `warmbly` et non par `warmbly.js` (ni clé d'espace ni CLI) : `POST /contacts` avec les champs de `warmbly.js`, segment « FT - <requête> », puis fiche en « Importe Warmbly ». Aucune campagne : tout envoi se demande à Julien | présenter la formation Claude Code de Claude Agency aux développeurs |
+| `agency` | « Leads France Travail — Claude Agency » (`434e7fe5dbf88180ac6cecd0d80b2c48`) | espace « Claude Agency », par le connecteur MCP `warmbly` et non par `warmbly.js` (ni clé d'espace ni CLI) : `POST /contacts` avec les champs de `warmbly.js` plus `metier` (la fonction, minuscule initiale : le mail écrit « votre profil de <metier> »), segment « FT - <requête> », puis fiche en « Importe Warmbly » avec `Campagne`. **Requête « développeur full stack » : importer déclenche l'envoi** (Julien, 13/12/2026) : son segment est lié à la campagne active « FT - dev full stack - test Claude Code », le contact y entre seul et le premier mail part sans relecture ; le dire dans le récapitulatif. Écarter avant l'import toute adresse dont le domaine ne reçoit pas de courrier. Le workflow n8n 108 rattrape chaque heure les fiches « A importer » de cette requête (vérification Emailit) et reporte dans Notion les envois et les réponses. Toute autre requête : aucune campagne, tout envoi se demande à Julien | présenter la formation Claude Code de Claude Agency aux développeurs |
 
 Sous un profil, quatre choses changent ; le reste du run est identique :
 
@@ -112,7 +112,7 @@ Sous un profil, quatre choses changent ; le reste du run est identique :
   dans le récapitulatif, avec le nombre de contacts importés. Ne pas relancer la vérification
   des adresses à la main (« Re-verify ») : la sonde intégrée repasse des adresses `valides` en
   `inconnues`. Tout autre profil : aucune campagne n'est créée ni lancée, tout envoi se demande
-  à Julien.
+  à Julien (exception : la requête « développeur full stack » du profil `agency`, voir le tableau).
 - **Récapitulatif (Phase 6)** : le lien de la base du profil et celui de son dossier Drive
   (`FT_CV_DRIVE_URL`, que `assembler.js lot` affiche en `dossier Drive : …`), pas ceux de
   l'École, et la ligne de l'import Warmbly. Le même lien Drive est en tête de la description de
