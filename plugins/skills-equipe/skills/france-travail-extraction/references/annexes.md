@@ -199,6 +199,13 @@ Profil `agency` (formation Claude Code, base « Leads France Travail — Claude 
   un tag), mêmes deux filtres, 7 197 résultats ce jour-là. Premier lot : 20 profils avec CV sur
   21 parcourus, 20 e-mails, tous dans la cible.
 
+- « Developpeur IA dispo immediate maj 3 mois » (créée le 13/12/2026, abonnement décoché) : mot-clé
+  « développeur IA » en une expression (taper la requête puis cliquer la suggestion « Ajouter : … »,
+  un `listitem` ; sans ce clic, rien n'est posé), mêmes deux filtres, 4 185 résultats. Lot de 100 :
+  105 parcourus, 4 sans CV, 99 fiches (1 doublon dans le lot), 94 e-mails, tous dans la cible.
+- La connexion « Leads France Travail - API » se pose sur la base elle-même : posée sur une page
+  parente, elle se perd si la base est déplacée (404 `object_not_found` le 13/12/2026).
+
 **Poste neuf (portable, 12/12/2026).** Trois écarts avec le PC fixe, mesurés au premier lot :
 `npm install @playwright/mcp@0.0.82` dans `~/Claude/Tools/playwright-mcp` ; le Chromium installé
 sous `%LOCALAPPDATA%\ms-playwright` ne se lance pas depuis Claude Desktop (`spawn UNKNOWN`, dossier
