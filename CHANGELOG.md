@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 16/12/2026 (1.87.10)
+
+- Aucun changement de skill : PR fusionnée pour déclencher la synchronisation de claude.ai (annonce-mission-linkedin 1.6.0).
+
 ## 16/12/2026 (1.87.9)
 
 - annonce-mission-linkedin 1.6.0 : le bloc final invite à commenter (Julien). Question en gras « Vous avez fait un projet proche ? », invitation à raconter son projet en commentaire, puis la fiche et les critères de sélection. Workflows 100 et 101 et annonces en file mis à jour le même jour.
