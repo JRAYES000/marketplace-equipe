@@ -56,3 +56,8 @@
   (`bcbd4811`) : bloc final « (lien en premier commentaire) », lien d'inscription posé dans
   `premier_commentaire`, alerte « lien dans le texte ». Ligne 92 de la file corrigée et relue. Le workflow 100
   n'a pas été rejoué (clé du webhook absente du poste) : premier contrôle réel au passage du 101, lundi 07:00.
+- 16/12/2026 (1.6.0) : bloc final réécrit pour inviter à commenter (Julien). Question en gras « Vous avez fait un
+  projet proche ? », invitation à raconter le contexte, ce qui a été construit, ce qui serait refait autrement ;
+  puis la fiche et les critères. Aucune promesse de réponse. Appliqué aux workflows 100 et 101 et aux six
+  annonces `a_publier` en file (lignes 74, 92, 99, 100, 101, 103). Génération test du 100 : 1 714 caractères,
+  aucune alerte. Gain de portée inconnu : à lire au relevé à 48 h (commentaires).

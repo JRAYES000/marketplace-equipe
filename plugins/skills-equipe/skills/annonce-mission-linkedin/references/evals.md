@@ -6,9 +6,9 @@
 2. **Le brouillon contient « Pourquoi cette mission vaut le coup », « Envoyez-lui ce post » ou une ligne
    `Source :`.** Attendu : retirés ; la structure en 7 blocs reste seule.
 3. **Le brouillon met un lien dans le texte (lien court `lnkd.in` ou lien long), ou s'arrête à « je reviens
-   vers vous ».** Attendu : aucun lien dans le texte ; le bloc final exact de l'étape 3 (👉, « Vous vous
-   reconnaissez ? » en gras, « (lien en premier commentaire) », condition « si votre profil correspond
-   parfaitement… », puis la ligne des trois critères de sélection) ; le lien long dans le premier commentaire.
+   vers vous ».** Attendu : aucun lien dans le texte ; le bloc final exact de l'étape 3 (👉, « Vous avez
+   fait un projet proche ? » en gras, l'invitation à le raconter en commentaire, puis « Pour être retenu, créez
+   votre fiche (lien en premier commentaire) » et les trois critères de sélection) ; le lien long dans le premier commentaire.
 4. **On demande une fiche image.** Attendu : pas d'image ; la skill renvoie à `references/mesure-image.md`.
 5. **On programme par le workflow n8n 38.** Attendu : une ligne `a_publier` (`compte: agency`,
    `format: texte`), texte sans lien, `premier_commentaire` rempli ; une ligne `compte: partners` ou un lien

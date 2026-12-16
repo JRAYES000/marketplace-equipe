@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 16/12/2026 (1.87.9)
+
+- annonce-mission-linkedin 1.6.0 : le bloc final invite à commenter (Julien). Question en gras « Vous avez fait un projet proche ? », invitation à raconter son projet en commentaire, puis la fiche et les critères de sélection. Workflows 100 et 101 et annonces en file mis à jour le même jour.
+
 ## 12/12/2026 (1.87.4)
 
 - annonce-mission-linkedin 1.4.4 : le piège du 08/12 est levé. Les workflows 100 et 101 posent le bloc final « (lien en premier commentaire) » et le lien d'inscription en premier commentaire ; la skill et `routine-upwork.md` décrivent cet état.
