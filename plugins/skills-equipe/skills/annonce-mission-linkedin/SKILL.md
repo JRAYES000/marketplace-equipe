@@ -66,7 +66,9 @@ directe** (aucun des trois accords), **samedi autorisé**, mandat présumé pour
   programme.
 
 Depuis le 12/12/2026, les workflows 100 et 101 posent le bloc final « (lien en premier commentaire) » et le
-lien d'inscription dans `premier_commentaire` ; un lien dans le texte y devient une alerte. Ne pas modifier
+lien d'inscription dans `premier_commentaire` ; un lien dans le texte y devient une alerte. Depuis le 16/12/2026,
+ce bloc s'ouvre sur la question « Vous avez fait un projet proche ? » (script
+`outils/n8n/annonces-bloc-final-commentaire.py` du dépôt claudepartners.fr). Ne pas modifier
 un workflow sans la décision de Julien.
 
 Question sur la routine, panne, filtre ou prompt à changer : lire
@@ -114,8 +116,9 @@ Concrètement :
 
 📍 Conditions : mission freelance portée par Claude Agency. <durée>, <rythme>, <lieu détaillé>. Démarrage <…>. Rémunération : <TJM> € HT par jour.
 
-👉 **Vous vous reconnaissez ?** Créez votre fiche (lien en premier commentaire) et je reviens vers vous si votre profil correspond parfaitement à ce que nous cherchons.
-Mes critères de sélection : le nombre de vos expériences sur des projets similaires, vos certifications officielles et votre tarif journalier.
+👉 **Vous avez fait un projet proche ?** Racontez-le en commentaire : le contexte, ce que vous avez construit, ce que vous referiez autrement.
+
+Pour être retenu, créez votre fiche (lien en premier commentaire). Mes critères de sélection : le nombre de vos expériences sur des projets similaires, vos certifications officielles et votre tarif journalier.
 ```
 
 - **Ligne 1** : `💼 Mission freelance IA : intitulé, durée, lieu.` puis le TJM, seul passage en gras de la
@@ -123,20 +126,22 @@ Mes critères de sélection : le nombre de vos expériences sur des projets simi
 - **Intitulé = métier, puis spécialité** (décision 8) : « développeur d'agents IA, prise de rendez-vous pour
   instituts de beauté », pas « agent IA rendez-vous pour instituts de beauté ». Le métier vient de la source :
   aucun niveau (senior, junior) qu'elle ne donne pas.
-- **Bloc final mot pour mot** (Julien, 28/11 puis 06/12/2026), mis en avant par 👉 et le gras de
-  « Vous vous reconnaissez ? » (seule partie sans accent : le gras Unicode n'a pas de lettres accentuées) :
-  « 👉 Vous vous reconnaissez ? Créez votre fiche (lien en premier commentaire) et je reviens vers vous si votre profil correspond parfaitement à ce que nous cherchons. »
-  puis, à la ligne : « Mes critères de sélection : le nombre de vos expériences sur des projets similaires, vos certifications officielles et votre tarif journalier. »
+- **Bloc final mot pour mot** (Julien, 16/12/2026 : inviter à commenter), mis en avant par 👉 et le gras de
+  « Vous avez fait un projet proche ? » (sans accent : le gras Unicode n'a pas de lettres accentuées) :
+  « 👉 Vous avez fait un projet proche ? Racontez-le en commentaire : le contexte, ce que vous avez construit, ce que vous referiez autrement. »
+  puis, après une ligne vide : « Pour être retenu, créez votre fiche (lien en premier commentaire). Mes critères de sélection : le nombre de vos expériences sur des projets similaires, vos certifications officielles et votre tarif journalier. »
+  La question porte sur l'expérience du lecteur, jamais « commentez OUI » ni « Intéressé ». Aucune promesse de
+  réponse aux commentaires.
 - **Aucun lien dans le texte.** Premier commentaire, mot pour mot :
   « Pour candidater et être référencé sur nos missions, créez votre fiche prestataire sur Claude Partners (import LinkedIn en 2 minutes) : https://claudepartners.fr/prestataires/inscription/?utm_source=linkedin&utm_medium=comment&utm_campaign=missions-agency »
   Vérifier avant chaque lot que cette page répond 200.
-- **Gras : 4 passages exactement** : le TJM, les deux titres de bloc, « Vous vous reconnaissez ? ».
+- **Gras : 4 passages exactement** : le TJM, les deux titres de bloc, « Vous avez fait un projet proche ? ».
 - **Emojis : les 6 de la structure** (💼 🎯 🧭 ⚙️ 📍 👉), en tête de ligne, aucun autre.
-- **Longueur : 1 600 à 2 000 caractères** (modèles viraux : 1 535 et 1 649, plus 200 environ pour le bloc final).
+- **Longueur : 1 600 à 2 100 caractères** (modèles viraux : 1 535 et 1 649, plus 250 environ pour le bloc final).
 - **Écriture en « je »** seulement dans « Qui je cherche » et le bloc final ; le reste décrit la mission.
 - **Interdits dans une annonce** (absents des posts viraux) : phrase « pourquoi cette mission vaut le coup »,
   « Vous pensez à quelqu'un… Envoyez-lui ce post », ligne de test Claude Code, ligne `Source :`,
-  hashtags, question finale, lien dans le texte, image.
+  hashtags, toute autre question que celle du bloc final, lien dans le texte, image.
 - **Les FAITS sont recopiés mot pour mot** de la source : TJM, durée, lieu, rythme, démarrage, environnement.
   Avec un .docx : `node scripts/controler-faits.mjs <document.docx> NN.final.txt --fait "6 mois" …`
   (0 écart attendu ; ne pas lui passer le premier commentaire, son lien n'est pas dans le .docx). Sans .docx : tableau fait par
