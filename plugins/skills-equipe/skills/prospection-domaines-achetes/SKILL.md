@@ -10,7 +10,7 @@ description: >
   envoyé. Rédaction d'un autre e-mail à froid : email-prospection. Activation manuelle : sur
   demande explicite uniquement, même si un nom de domaine ou la prospection est mentionné.
 metadata:
-  version: '1.1.0'
+  version: '1.2.0'
 ---
 
 # Prospection par achat de domaine
@@ -170,7 +170,12 @@ Une fois le démarrage fait sur son accord :
    taux cumulé des trois campagnes. Au-delà de 5 %, les arrêter le jour même et le dire à
    Julien. Le garde-fou de Warmbly ne suffit pas sur un petit lot (il attend 10 envois par
    campagne).
-3. `python scripts/base.py statut "Nom du lot" "Contacté" --write` quand les mails sont partis.
+3. `python scripts/warmbly.py envois "Nom du lot" --write` après chaque journée d'envoi : l'heure
+   de départ de chaque mail (heure de Paris, lue dans les journaux Warmbly) va dans la colonne
+   « Date d'envoi », et la ligne passe en « Contacté » si elle était encore « À qualifier » ou
+   « À contacter ». Le scénario appliqué se lit dans « Variante ». La commande se rejoue sans
+   risque : une ligne à jour n'est pas réécrite. `base.py statut` reste pour un statut posé à
+   la main sur tout un lot.
 4. Un « stop » en réponse : lire les trois boîtes d'envoi chaque jour d'envoi ; passer la ligne
    en « Ne pas contacter » ; vérifier que l'adresse est dans la liste de suppression de Warmbly
    (`GET suppressions`), sinon l'y ajouter dans l'interface. La suppression automatique sur
