@@ -7,11 +7,12 @@ usage: python base.py ajouter rows.json [--write]        add new rows (known dom
        python base.py resonder "Nom du lot" sites.json [--write]   re-read the sites of a lot on sending day
        python base.py etat domaine.fr "Site en ligne" [--write]    set one site's state by hand (after opening it in a browser)
        python base.py statut "Nom du lot" "Statut" [--write]       set the status of every line of a lot (after sending)
+       python base.py compteur                           rewrite the row count shown at the top of the base
        python base.py --self-check
 """
 import datetime, json, sys, time
 sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
-from lib import DB, notion, notion_token, query_all, plain, rt, sel, probe
+from lib import DB, notion, notion_token, query_all, plain, rt, sel, probe, refresh_count
 
 EFF = {"NN": "Non renseigné", None: "Non renseigné", "00": "0 salarié", "01": "1 à 9", "02": "1 à 9", "03": "1 à 9", "11": "10 à 49", "12": "10 à 49"}
 ZB = {"valid": "Valide", "catch-all": "Accepte tout", "invalid": "Invalide", "spamtrap": "À éviter", "abuse": "À éviter", "do_not_mail": "À éviter", "unknown": "Inconnu"}
@@ -74,6 +75,7 @@ def patch(tok, page_id, props, label):
 if __name__ == "__main__":
     if "--self-check" in sys.argv: self_check(); sys.exit(0)
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    if a == ["compteur"]: refresh_count(notion_token()); sys.exit(0)
     if not a or a[0] not in NEED or len(a) != NEED[a[0]] + 1: sys.exit(__doc__)
     cmd, WRITE = a[0], "--write" in sys.argv
     tok = notion_token()
@@ -95,7 +97,7 @@ if __name__ == "__main__":
             ok += st == 200
             if st != 200: print("  ECHEC", d, st, str(x.get("message"))[:120])
             time.sleep(0.34)
-        print("ecrites:", ok, "/", len(todo), "| en base apres:", len(query_all(tok)))
+        print("ecrites:", ok, "/", len(todo), "| en base apres:", refresh_count(tok))
         if ok != len(todo): sys.exit(1)
     elif cmd == "emails":
         rows = query_all(tok, {"property": "Vérification", "select": {"equals": "Non vérifié"}})
@@ -115,6 +117,7 @@ if __name__ == "__main__":
                 if v != "Valide": body["archived"] = True
                 st, _ = notion(tok, "PATCH", "/pages/" + p["id"], body); done += st == 200; time.sleep(0.34)
         print("verdicts:", count, "| ecrites:", done, "(les non valides partent a la corbeille Notion, 30 jours)" if WRITE else "(a blanc)")
+        if WRITE: refresh_count(tok)
         if WRITE and done != sum(count.values()): sys.exit(1)
     elif cmd == "lot":
         name, n = a[1], int(a[2])
