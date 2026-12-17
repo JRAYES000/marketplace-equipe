@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 17/12/2026 (1.88.3)
+
+- prospection-domaines-achetes 1.2.0 : commande `warmbly.py envois`, qui recopie dans la base Notion l'heure de départ de chaque e-mail (colonne « Date d'envoi », créée si elle manque) et passe la ligne en « Contacté » ; les journaux Warmbly sont lus page par page, à la demande de Julien.
+
 ## 17/12/2026 (1.88.2)
 
 - prospection-domaines-achetes 1.1.0 : le nombre de lignes s'écrit en tête de la base Notion après chaque ajout ou vérification (commande `compteur` pour le recalculer), et la skill décrit la colonne « Secteur » (30 options au plus), à la demande de Julien.

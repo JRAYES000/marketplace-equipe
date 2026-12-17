@@ -58,3 +58,12 @@ Routes qui n'existent pas (404) : `campaigns/<id>/leads`, `campaigns/<id>/contac
   jour, lun-ven 8 h-18 h (Europe/Paris), garde-fou de rebond à 5 %.
 - Boîtes : julien@claudeagency.eu, .org et .online. Elles servent aussi à d'autres campagnes
   actives.
+
+## Journaux d'une campagne (vérifié le 17/12/2026)
+
+`GET campaigns/{id}/logs?limit=100&cursor=…` : 100 lignes par page, curseur dans
+`pagination.next_cursor` tant que `has_more` est vrai (263 lignes lues en trois pages, sans
+doublon). Une ligne `email_sent` porte `created_at` (UTC) et `metadata.contact_id`,
+`account_id`, `sequence_id` : c'est ce que lit `warmbly.py envois`. Types vus : `started`,
+`email_sent`, `email_deferred`, `awaiting_next_step`, `daily_cap_reached`, `idle`. La forme d'une
+ligne de rebond ou de réponse n'a pas été vue.
