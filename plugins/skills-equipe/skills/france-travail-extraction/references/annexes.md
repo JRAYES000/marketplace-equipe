@@ -203,6 +203,20 @@ Profil `agency` (formation Claude Code, base « Leads France Travail — Claude 
   « développeur IA » en une expression (taper la requête puis cliquer la suggestion « Ajouter : … »,
   un `listitem` ; sans ce clic, rien n'est posé), mêmes deux filtres, 4 185 résultats. Lot de 100 :
   105 parcourus, 4 sans CV, 99 fiches (1 doublon dans le lot), 94 e-mails, tous dans la cible.
+  Deuxième lot de 100 le 17/12/2026 : les ~315 premiers rangs étaient déjà en base (un nouveau
+  tous les deux tours), 424 parcourus, 25 sans CV, 96 fiches ; au-delà du rang 350 la cible
+  s'éloigne (business developer, chef d'équipe : 2 écartés).
+- « Data scientist dispo immediate maj 3 mois » et « Machine learning dispo immediate maj 3 mois »
+  (créées le 17/12/2026, abonnement décoché ; 4 163 et 7 381 résultats, mêmes deux filtres). Lots
+  de 100 : 110 parcourus et 100 fiches, puis 113 parcourus et 99 fiches (1 écarté), tous dans la
+  cible. **Poser une expression de deux mots** : une espace tapée touche par touche crée un tag
+  (« data ») ; `fill()` seul n'ouvre pas la suggestion. Ce qui marche : `fill` de la requête sans
+  sa dernière lettre, puis `press` de la dernière lettre, puis clic sur le `li` « Ajouter : … ».
+  Un `li.tag` sans `span.delete` est une compétence d'un profil de la liste : ne cliquer que les
+  `li.tag:has(span.delete)`, sinon le clic attend sans fin.
+- **« pagination bloquee a N »** (17/12/2026, trois fois en 300 profils) est passager quand la
+  session est ouverte : relancer `ft-suite.js` reprend au même rang. Session expirée (onglet sur
+  `authentification-pro`) : relancer `ft-connexion.js`, puis la recherche enregistrée.
 - La connexion « Leads France Travail - API » se pose sur la base elle-même : posée sur une page
   parente, elle se perd si la base est déplacée (404 `object_not_found` le 13/12/2026).
 
