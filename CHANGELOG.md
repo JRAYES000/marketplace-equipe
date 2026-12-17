@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 17/12/2026 (1.88.0)
+
+- prospection-domaines-achetes 1.0.0 : nouvelle skill, à la demande de Julien. Lot de domaines .fr récemment créés (liste AFNIC, e-mail du titulaire lu au registre, vérification ZeroBounce), trois variantes de premier e-mail dans la base Notion « Domaines achetés », chargement en brouillon dans Warmbly, contrôles du jour de l'envoi et relevé des journaux. Rien ne part sans l'accord de Julien. Réservée à Claude Agency (clé Warmbly et base Notion). Exemples sans nom de prospect.
+
 ## 16/12/2026 (1.87.10)
 
 - Aucun changement de skill : PR fusionnée pour déclencher la synchronisation de claude.ai (annonce-mission-linkedin 1.6.0).
