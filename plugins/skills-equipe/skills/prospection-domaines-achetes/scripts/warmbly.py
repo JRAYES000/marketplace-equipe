@@ -1,0 +1,298 @@
+"""Step 5 and sending day. Warmbly side of a lot. Never starts a campaign, never prints an address.
+
+usage: python warmbly.py charger lot.json "Nom du lot" [--write] [--test adresse@de.julien]
+       python warmbly.py controle "Nom du lot"      sending-day checks, read-only, exit 1 when red
+       python warmbly.py journaux "Nom du lot"      what was sent, bounced, answered; exit 1 above 5 % bounce
+       python warmbly.py --self-check
+
+charger: contacts, then one DRAFT campaign per variant (body, senders, settings set again at each run,
+so a rerun after a change of mails.py updates the drafts). Refuses to write anything once a campaign
+of the lot has left "draft". lot.json is the file of step 4; e-mail, variant and verdict come from Notion.
+Key of the Claude Agency space: ~/.ssh/warmbly_claudeagency_api_key.txt (never printed). 60 requests a minute.
+"""
+import collections, datetime, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
+
+BASE = "https://api.warmbly.claudeagency.fr/v1/"
+SENDERS = {"307b9c4b-73c5-48b5-a43a-b7d4e2e6a866": ".eu", "d8a2b6aa-3f42-4148-9b36-4b487a82afae": ".org", "9a4c9ee3-f1ee-4f3b-84e6-aa4a16e8db1b": ".online"}  # julien@claudeagency.*
+PER_DAY = 8                                  # docs/prospection/protocole-envoi.md: 8 a day per mailbox
+SAL = "{{if .FirstName}}Bonjour {{.FirstName}},{{else}}Bonjour,{{end}}"
+FIELDS = dict(salut=SAL, q="{{.da_question}}", nom="{{.da_nom}}", domaine="{{.domaine}}", fait="{{.da_fait}}", demande="{{.da_demande}}")
+LABEL = {"A": "référencement IA", "B": "pub, douleur", "C": "agents prospection"}
+SIGN = "**Julien Rayes**\nClaude Agency"
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def call(method, path, body=None):
+    """One API call. Waits 65 s and retries on 429 (three times). A network failure returns status 0."""
+    key = open(os.path.expanduser("~/.ssh/warmbly_claudeagency_api_key.txt")).read().strip()
+    for attempt in range(4):
+        req = urllib.request.Request(BASE + path.lstrip("/"), method=method, data=json.dumps(body).encode() if body is not None else None,
+                                     headers={"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "skill-domaines/2"})
+        time.sleep(1.2)
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                t = r.read().decode("utf-8", "replace"); return r.status, (json.loads(t) if t.strip() else {})
+        except urllib.error.HTTPError as e:
+            t = e.read().decode("utf-8", "replace")
+            if e.code == 429 and attempt < 3: time.sleep(65); continue
+            try: return e.code, json.loads(t)
+            except Exception: return e.code, {"message": t[:200]}
+        except Exception as e:
+            return 0, {"message": "reseau: " + type(e).__name__}
+
+
+def data(x):
+    return x.get("data", x) if isinstance(x, dict) else x
+
+
+def mails_ns():
+    src = open(os.path.join(HERE, "mails.py"), encoding="utf-8").read()
+    ns = {}; exec(src[src.index("END = "):src.index("BAN = [")], ns)
+    return ns
+
+
+def templates():
+    """Subject and bodies of the three variants, taken from mails.py so both steps always send the same text."""
+    ns, out = mails_ns(), {}
+    for k in "ABC":
+        t = ns[k].format(**FIELDS)
+        head, end = t.rsplit("\n\n", 1)                      # signature before the final "stop" line
+        t = head + "\n\n" + SIGN + "\n\n" + end
+        html = "\n<div><br></div>\n".join("<div>" + re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", p).replace("\n", "<br>") + "</div>" for p in t.split("\n\n"))
+        out[k] = (ns["SUBJECT"].get(k, "{{.objet}}"), t.replace("**", ""), html)
+    return out
+
+
+def contact(r, lot):
+    m = re.match(r"Bonjour (.+),$", r["salut"])
+    return {"email": r["email"], "first_name": m.group(1) if m else "", "verification_status": "valid", "verification_provider": "zerobounce",
+            "custom_fields": {"lot": lot, "variante": r["variante"], "source": "Registre AFNIC", "domaine": r["domaine"], "objet": r["objet"],
+                              "da_question": r["q"], "da_nom": r["nom"], "da_fait": r["fait"], "da_demande": r["demande"]}}
+
+
+def stale(existing, wanted):
+    """Custom fields of a contact already in Warmbly that no longer match lot.json."""
+    have = existing.get("custom_fields") or {}
+    return sorted(k for k, v in wanted["custom_fields"].items() if k != "source" and str(have.get(k, "")) != str(v))
+
+
+def camp_name(lot, k):
+    return "Domaines %s - %s (%s)" % (lot, k, LABEL[k])
+
+
+def audience(preflight):
+    m = re.search(r"Audience of (\d+)", json.dumps(preflight))
+    return int(m.group(1)) if m else None
+
+
+def bounce_rate(counts):
+    sent = sum(n for e, n in counts.items() if "sent" in e)
+    bounced = sum(n for e, n in counts.items() if "bounce" in e)
+    return sent, bounced, (100.0 * bounced / sent if sent else 0.0)
+
+
+def self_check():
+    t = templates()
+    assert set(t) == {"A", "B", "C"} and all("{{.da_fait}}" in v[1] and "<b>" in v[2] and "**" not in v[2] for v in t.values())
+    assert t["A"][0] == "{{.objet}}" and "{{" not in t["B"][0] and "{{" not in t["C"][0] and "{nom2}" not in t["B"][1]
+    assert t["A"][1].rstrip().endswith('je la supprime.') and "Julien Rayes\nClaude Agency" in t["A"][1]
+    row = dict(email="a@b.fr", salut="Bonjour Max,", variante="B", domaine="b.fr", objet="o", q="q", nom="votre nom", fait="f", demande="d")
+    c = contact(row, "L")
+    assert c["first_name"] == "Max" and "da_nom_peut" not in c["custom_fields"]
+    assert stale({"custom_fields": dict(c["custom_fields"])}, c) == [] and stale({"custom_fields": dict(c["custom_fields"], da_fait="vieux")}, c) == ["da_fait"]
+    assert len(camp_name("Test 1", "A").encode()) <= 50
+    assert audience({"checks": [{"message": "Audience of 7 contacts"}]}) == 7 and audience({}) is None
+    assert bounce_rate({"email_sent": 20, "email_bounced": 2, "started": 1}) == (20, 2, 10.0) and bounce_rate({"started": 1})[2] == 0.0
+    print("self-check OK")
+
+
+def all_campaigns():
+    out, cursor = [], None
+    for _ in range(20):
+        st, c = call("GET", "campaigns?limit=100" + ("&cursor=" + urllib.parse.quote(cursor) if cursor else ""))
+        assert st == 200, ("liste des campagnes illisible", st, c.get("message") if isinstance(c, dict) else "")
+        rows = data(c); rows = rows.get("campaigns", rows) if isinstance(rows, dict) else rows
+        out += rows
+        pg = (c.get("pagination") or {}) if isinstance(c, dict) else {}
+        if not pg.get("has_more") or not pg.get("next_cursor"): break
+        cursor = pg["next_cursor"]
+    return out
+
+
+def lot_campaigns(lot):
+    """Campaigns of the lot by variant, matched on the start of the name so a new label never makes a duplicate."""
+    return {k: c for c in all_campaigns() for k in "ABC" if str(c.get("name", "")).startswith("Domaines %s - %s" % (lot, k))}
+
+
+def notion_lot(lot):
+    from lib import notion_token, query_all
+    return query_all(notion_token(), {"property": "Lot", "select": {"equals": lot}})
+
+
+def paris_now():
+    try:
+        import zoneinfo
+        return datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Paris"))
+    except Exception:
+        return None
+
+
+def charger(path, LOT, WRITE, TEST):
+    from lib import plain
+    ROWS = json.load(open(path, encoding="utf-8"))
+    N = {plain(p["properties"]["Domaine"]): p["properties"] for p in notion_lot(LOT)}
+    for r in ROWS:
+        assert r["domaine"] in N, ("absent du lot Notion", r["domaine"])
+        assert plain(N[r["domaine"]]["Vérification"]) == "Valide", ("adresse non Valide", r["domaine"])
+        r["email"], r["variante"] = plain(N[r["domaine"]]["E-mail"]).strip().lower(), plain(N[r["domaine"]]["Variante"])
+        assert r["variante"] in ("A", "B", "C") and "@" in r["email"], ("variante ou adresse manquante", r["domaine"])
+    print("lot:", LOT, "| lignes:", len(ROWS), "| variantes:", {k: sum(1 for r in ROWS if r["variante"] == k) for k in "ABC"})
+
+    # 0. nothing is written once a campaign of the lot has left "draft"
+    have = lot_campaigns(LOT)
+    live = {k: c.get("status") for k, c in have.items() if c.get("status") != "draft"}
+    if live: sys.exit("ARRET, rien n'est ecrit : campagne(s) du lot hors brouillon %s. Un lot demarre ne se recharge pas : nouvelles lignes = nouveau nom de lot." % live)
+
+    # 1. contacts: one request per contact (a {"contacts": [...]} batch is refused with "Invalid email address")
+    ids, created, known, diverge, other, failed = {}, 0, 0, [], [], []
+    for r in ROWS:
+        st, x = call("GET", "contacts/lookup?email=" + urllib.parse.quote(r["email"]))
+        hit = (x.get("contact") or x.get("data")) if isinstance(x, dict) else None   # the answer is {"contact": {...}}
+        hit = hit[0] if isinstance(hit, list) and hit else hit
+        if st == 200 and isinstance(hit, dict) and hit.get("id"):
+            known += 1
+            if (hit.get("custom_fields") or {}).get("lot") != LOT: other.append(r["domaine"]); continue
+            ids[r["domaine"]] = hit["id"]
+            d = stale(hit, contact(r, LOT))
+            if d: diverge.append((r["domaine"], d))
+            continue
+        if st not in (200, 404): sys.exit("ARRET : recherche du contact en echec (%s) pour %s. Relancer plus tard." % (st, r["domaine"]))
+        if not WRITE: continue
+        st, x = call("POST", "contacts", contact(r, LOT))
+        x = x[0] if isinstance(x, list) and x else data(x) if isinstance(x, dict) else {}
+        x = x[0] if isinstance(x, list) and x else x
+        if st in (200, 201) and isinstance(x, dict) and x.get("id"): created += 1; ids[r["domaine"]] = x["id"]
+        else: failed.append((r["domaine"], st))
+    print("contacts deja dans Warmbly:", known, "| crees:", created)
+    for d in other: print("  deja dans Warmbly sous un autre lot, hors de ce chargement:", d)
+    for d, keys in diverge: print("  champs differents de lot.json:", d, keys)
+    if diverge: sys.exit("ARRET : Warmbly enverrait les anciens champs. Aucune route sure ne modifie un contact (PATCH contacts agit en masse) : corriger ces contacts dans l'interface Warmbly, puis relancer.")
+    if failed: sys.exit("ARRET : contact(s) non crees %s. Rien n'est rattache ; relancer." % failed)
+    if not WRITE: print("campagnes du lot deja presentes:", {k: c.get("status") for k, c in have.items()}, "\n(a blanc : rien n'a ete ecrit)"); return
+
+    # 2. one draft campaign per variant; body, senders and settings are set again at each run
+    T = templates()
+    st, segs = call("GET", "segments"); segs = {s.get("name"): s for s in (data(segs) or [])} if st == 200 else {}
+    for k in "ABC":
+        members = [ids[r["domaine"]] for r in ROWS if r["variante"] == k and r["domaine"] in ids]
+        if not members: continue
+        name = camp_name(LOT, k)
+        assert len(name.encode()) <= 50, ("nom de campagne trop long (50 octets au plus)", name)
+        if k in have: cid = have[k]["id"]; print("campagne existante, remise a jour:", have[k].get("name"))
+        else:
+            st, x = call("POST", "campaigns", {"name": name, "status": "draft", "description": "Prospection par achat de domaine, lot « %s », variante %s. Un seul mail, sans lien. Ne démarre que sur accord de Julien." % (LOT, k),
+                                               "stop_on_reply": True, "stop_on_meeting": True, "open_tracking": False, "link_tracking": False, "text_only": False, "daily_limit": PER_DAY,
+                                               "unsubscribe_header": True, "unsubscribe_mode": "off", "risky_emails": True, "timezone": "Europe/Paris", "timezone_mode": "campaign", "days": 31,
+                                               "start_time": "08:00", "end_time": "18:00", "guardrail_enabled": True, "guardrail_bounce_rate_max": 5, "guardrail_complaint_rate_max": 0.1, "guardrail_min_sample": 10})
+            x = data(x); cid = x.get("id")
+            assert st in (200, 201) and cid and x.get("status") == "draft", ("creation refusee", st, x.get("message"))
+            print("campagne creee:", name)
+        st, steps = call("GET", "campaigns/%s/steps" % cid); steps = data(steps)
+        if not steps:
+            st, s = call("POST", "campaigns/%s/steps" % cid, {}); steps = [data(s)]
+        st1, _ = call("PATCH", "campaigns/%s/steps/%s" % (cid, steps[0]["id"]), {"name": "Mail 1", "subject": T[k][0], "body_plain": T[k][1], "body_html": T[k][2], "body_sync": True, "body_code": False, "wait_after": 0})
+        st2, _ = call("PUT", "campaigns/%s/senders" % cid, {"senders": [{"email_account_id": i, "weight": 1, "enabled": True} for i in SENDERS]})
+        st3, _ = call("PATCH", "campaigns/%s" % cid, {"sender_strategy": "explicit", "rotation_mode": "weighted", "unsubscribe_mode": "off"})
+        print("  etape:", st1, "| boites:", st2, "| reglages:", st3)
+        assert st1 in (200, 201) and st2 in (200, 201) and st3 in (200, 201), ("campagne incomplete, relancer", name)
+        sname = ("%s - %s" % (LOT, k))[:60]
+        seg = segs.get(sname)
+        if not seg:
+            st, seg = call("POST", "segments", {"name": sname, "match": "all", "color": "#0ea5e9",
+                                                "conditions": [{"field": "custom.lot", "operator": "equals", "value": LOT}, {"field": "custom.variante", "operator": "equals", "value": k}]})
+            seg = data(seg)
+        assert isinstance(seg, dict) and seg.get("id"), ("segment introuvable et non cree", sname, st)
+        st, a = call("POST", "segments/%s/add-to-campaign" % seg["id"], {"campaign_id": cid}); print("  contacts rattaches par ce passage:", a.get("added"), "| attendus au total:", len(members))
+        if TEST:
+            st, r = call("POST", "campaigns/%s/test-email" % cid, {"recipient": TEST, "account_id": list(SENDERS)[0], "contact_id": members[0]}); print("  test:", st, r.get("message"))
+        st, d = call("GET", "campaigns/" + cid); d = data(d); st, se = call("GET", "campaigns/%s/senders" % cid); st, pf = call("POST", "campaigns/%s/preflight" % cid, {})
+        st, sp = call("GET", "campaigns/%s/steps" % cid); sp = data(sp)
+        print("  relecture | statut:", d.get("status"), "| retrait Warmbly:", d.get("unsubscribe_mode"), "| par jour:", d.get("daily_limit"), "| boites:", len(data(se) or []),
+              "| controle avant envoi:", pf.get("passed"), "| audience:", audience(pf), "/", len(members), "| corps relu identique:", bool(sp) and sp[0].get("body_plain") == T[k][1])
+        assert d.get("status") == "draft"
+        assert audience(pf) == len(members), ("audience differente du lot : un contact retire de lot.json est peut-etre reste dans le segment", name)
+
+
+def controle(LOT):
+    """Sending-day checks. Reads only, except the preflight of a campaign still in draft."""
+    from lib import plain
+    red = []
+
+    def line(ok, text):
+        print(("OK    " if ok else "ROUGE ") + text)
+        if not ok: red.append(text)
+
+    rows = notion_lot(LOT)
+    split = collections.Counter(plain(p["properties"]["Variante"]) for p in rows)
+    today = datetime.date.today().isoformat()
+    line(bool(rows), "lot « %s » : %d lignes dans Notion, variantes %s" % (LOT, len(rows), dict(sorted(split.items()))))
+    line(all(plain(p["properties"]["Vérification"]) == "Valide" for p in rows), "toutes les adresses sont « Valide »")
+    old = [plain(p["properties"]["Domaine"]) for p in rows if (((p["properties"].get("Date du contrôle") or {}).get("date") or {}).get("start") or "")[:10] != today]
+    line(not old, "sites relus aujourd'hui (%s)%s" % (today, "" if not old else " : %d ligne(s) a relire (base.py resonder --write), dont %s" % (len(old), old[:5])))
+    st, e = call("GET", "emails?limit=100"); boxes = {m.get("id"): m for m in (data(e) or [])} if st == 200 else {}
+    for i, tag in SENDERS.items():
+        m = boxes.get(i) or {}
+        checked = str(m.get("auth_checked_at") or "")[:10]
+        fresh = bool(checked) and (datetime.date.today() - datetime.date.fromisoformat(checked)).days < 7
+        line(m.get("status") == "active" and m.get("campaign_limit") == PER_DAY and m.get("auth_state") == "passing" and fresh,
+             "boite %s : statut %s, plafond %s par jour (attendu %d), SPF/DKIM/DMARC %s, controle le %s" % (tag, m.get("status"), m.get("campaign_limit"), PER_DAY, m.get("auth_state"), checked or "jamais"))
+    have = lot_campaigns(LOT)
+    for k in "ABC":
+        if not split.get(k): continue
+        c = have.get(k)
+        if not c: line(False, "campagne %s absente de Warmbly (warmbly.py charger)" % k); continue
+        st, d = call("GET", "campaigns/" + c["id"]); d = data(d); st, se = call("GET", "campaigns/%s/senders" % c["id"])
+        line(d.get("daily_limit") == PER_DAY and d.get("unsubscribe_mode") == "off" and len(data(se) or []) == len(SENDERS),
+             "campagne %s : %s, %s par jour, retrait Warmbly « %s », %d boite(s)" % (k, d.get("status"), d.get("daily_limit"), d.get("unsubscribe_mode"), len(data(se) or [])))
+        if d.get("status") == "draft":
+            st, pf = call("POST", "campaigns/%s/preflight" % c["id"], {})
+            line(pf.get("passed") is True and audience(pf) == split[k], "campagne %s : controle avant envoi %s, audience %s pour %d ligne(s) Notion" % (k, pf.get("passed"), audience(pf), split[k]))
+        else: print("      campagne %s deja demarree : suivre avec « journaux »" % k)
+    now = paris_now()
+    if now:
+        inside = now.weekday() < 5 and 8 <= now.hour < 18
+        print("      heure de Paris : %s. %s" % (now.strftime("%d/%m %H:%M"), "Dans la fenetre d'envoi." if inside else "Hors fenetre (lun-ven, 8 h-18 h) : un demarrage maintenant n'envoie rien avant la prochaine ouverture."))
+    print("controle:", "VERT" if not red else "ROUGE (%d point(s)) : ne pas demander le demarrage" % len(red))
+    sys.exit(1 if red else 0)
+
+
+def journaux(LOT):
+    have, total = lot_campaigns(LOT), collections.Counter()
+    if not have: sys.exit("aucune campagne pour le lot « %s »" % LOT)
+    for k in sorted(have):
+        c = have[k]
+        st, lg = call("GET", "campaigns/%s/logs?limit=100" % c["id"]); logs = (data(lg) or []) if st == 200 else []
+        counts = collections.Counter(str(x.get("event_type")) for x in logs)
+        last = max((str(x.get("created_at") or x.get("timestamp") or x.get("occurred_at") or "") for x in logs), default="")
+        total += counts
+        print("campagne %s | %s | evenements: %s | dernier: %s%s" % (k, c.get("status"), dict(counts) or ("illisibles (%s)" % st if st != 200 else "aucun"), last[:16] or "-", " | 100 lignes lues : il peut en manquer" if len(logs) >= 100 else ""))
+    sent, bounced, rate = bounce_rate(total)
+    print("cumul du lot | partis: %d | rebonds: %d | taux: %.1f %% (coupure a 5 %%)" % (sent, bounced, rate))
+    if rate > 5:
+        print("ROUGE : au-dela de 5 % de rebond, les campagnes du lot s'arretent le jour meme (POST campaigns/<id>/stop), puis nettoyage de la liste.")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    if "--self-check" in sys.argv: self_check(); sys.exit(0)
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    test = None
+    if "--test" in sys.argv:
+        i = sys.argv.index("--test")
+        if i + 1 >= len(sys.argv): sys.exit(__doc__)
+        test = sys.argv[i + 1]; a = [x for x in a if x != test]
+    if len(a) == 3 and a[0] == "charger": charger(a[1], a[2], "--write" in sys.argv, test)
+    elif len(a) == 2 and a[0] == "controle": controle(a[1])
+    elif len(a) == 2 and a[0] == "journaux": journaux(a[1])
+    else: sys.exit(__doc__)
