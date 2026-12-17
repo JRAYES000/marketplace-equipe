@@ -1,0 +1,130 @@
+# Les trois variantes du premier e-mail
+
+Le texte exact vit dans `scripts/mails.py` (constantes `A`, `B`, `C`, `WHO`, `WHO_B`, `SUBJECT`, `END`). Cette page
+dit ce que chaque variante vend et ce qui ne se modifie pas sans Julien.
+
+| Variante | Service | Ouverture | Question finale |
+|---|---|---|---|
+| A | Référencement dans les IA (SEO/GEO) | Quand un client demande à ChatGPT "…", l'IA ne cite que quelques noms. Et X n'en fait sans doute pas encore partie. | Je vous envoie ce que ChatGPT répond à cette question ? |
+| B | Publicité Google Ads et Meta Ads, par la douleur | J'ai lu <domaine> : <fait>. Pourtant, quelqu'un qui tape "…" sur Google a peu de chances de vous trouver. | Je vous envoie ce que je lancerais en premier pour <domaine> ? |
+| C | Agents IA de prospection LinkedIn et Instagram | Je viens de lire <domaine> : <fait>. Puis « Ceux qui pourraient vous envoyer <demande> suivent déjà vos concurrents ». | Je vous envoie les concurrents chez qui j'irais chercher vos premiers clients ? |
+
+La formation à Claude a été écartée : ces structures ont un ou deux salariés.
+
+## Phrases dictées ou validées par Julien (17/12/2026)
+
+À garder mot pour mot :
+
+- « Nos consultants experts SEO/GEO et formés à Claude Code reprennent les sites pour que
+  ChatGPT, Claude et Gemini les citent. »
+- « si vous n'êtes pas mentionné par les moteurs de recherche IA, vous ne payez rien »
+- « La plupart des agences SEO facturent leur temps, qu'elles obtiennent des résultats ou non. On
+  appelle cela un engagement de moyens. Personnellement, j'appelle cela de l'escroquerie. »
+- « Ici, le risque est entièrement de notre côté. Vous ne payez que ce que vous gagnez. »
+- La preuve : « Je dirige aussi École Naturo, un organisme de formation qui a dépassé un million
+  d'euros de chiffre d'affaires en un an grâce à ses automatisations IA. »
+
+## Variante B refaite le 17/12/2026 (demande de Julien)
+
+L'ancienne B vendait une IA qui répond aux demandes du site. Julien l'a remplacée : la douleur
+est le manque de clients et le manque de compétences pour faire venir des visiteurs.
+
+- Ordre imposé : la douleur (site invisible, référencement naturel lent, publicité chère et
+  budget perdu quand on ne la maîtrise pas), puis la présentation, puis l'offre.
+- Sa preuve est propre à B (constante `WHO_B`) : le million d'euros d'École Naturo « avec ses
+  campagnes Google Ads et Meta Ads ». A et C gardent « grâce à ses automatisations IA ».
+- Mots de Julien gardés : « six mois, au mieux », « de plus en plus cher », « on
+  crame son budget pour rien », « experts SEA et formés à Claude Code », « de A à Z », « nous ne
+  sommes pas payés ».
+- Ajout de Claude, à faire confirmer : « Vous ne réglez que le budget versé à Google et Meta, que
+  vous fixez. » Sans elle, la promesse laisse croire que la publicité est gratuite.
+- Objet : constante `SUBJECT` de `mails.py` (voir la passe de persuasion plus bas).
+- Depuis la refonte de C, les trois variantes vendent trois services distincts.
+
+## Variante C refaite le 17/12/2026 (deux demandes de Julien le même jour)
+
+L'ancienne C vendait la publicité Google. Un premier essai l'a tournée vers des agents IA pour
+l'administratif et la comptabilité. Julien l'a écarté le jour même : la douleur passe après la
+recherche de clients. Version retenue : des agents IA de prospection sur LinkedIn et Instagram,
+développés par Claude Agency, qui vont chercher les clients chez les concurrents.
+
+- La douleur vient de l'enquête du Portail Auto-Entrepreneur (septembre 2025) : la recherche de
+  clients et la visibilité sont citées « bien avant la comptabilité ou la facturation ». Le mail
+  ne donne aucun chiffre.
+- « Ceux qui pourraient vous envoyer … suivent déjà vos concurrents » est une supposition, pas un fait vérifié site par site.
+- Promesse : « si ces agents ne vous amènent pas de demandes de clients, vous ne payez rien ».
+- Le mail ne détaille pas la méthode. LinkedIn et Instagram interdisent l'automatisation dans
+  leurs conditions d'utilisation : le compte du client peut être restreint. À dire au prospect
+  avant de signer, et à ne pas écrire « sans risque ».
+- Si une variante sur l'administratif revient : ne jamais écrire que des agents « tiennent » la
+  comptabilité (réservé aux experts-comptables, dit de mémoire, à faire confirmer).
+
+## Passe humanizer du 17/12/2026 (demande de Julien : « moins mail de prospection généré par l'IA »)
+
+Ce qui a été retiré, et qu'il ne faut pas remettre :
+
+- La liste « Ce que vous recevez : » à puces dont chaque ligne commence en gras. C'était la marque
+  la plus visible d'un mail de gabarit. L'offre tient en une phrase.
+- Le gras : deux passages par mail (la preuve chiffrée, « Vous ne payez qu'au résultat »), au lieu
+  de quatre ou cinq. L'accroche personnalisée n'est plus en gras.
+- « Un "oui" suffit. » après la question : une formule de séquence. La question se suffit.
+- « tout juste en ligne » : remplacé par « Je viens de lire <domaine> : », vrai seulement si le
+  site est relu le jour de l'envoi (étape 3).
+- La ligne légale au ton administratif. Elle dit maintenant : « J'ai trouvé votre adresse dans le
+  registre public des .fr. Si ça vous dérange, répondez "stop" et je la supprime. »
+
+## Passe de persuasion du 17/12/2026 (demande de Julien, trois relecteurs)
+
+Julien a demandé des mails « irrésistibles » : aversion à la perte, peur de laisser le marché aux
+concurrents, inversion du risque. Un relecteur par variante a critiqué puis réécrit.
+
+Ce qui a été ajouté, et qui porte la perte dans chaque variante :
+
+- A : « l'IA ne cite que quelques noms. Et X n'en fait sans doute pas encore partie. » puis « Si
+  un concurrent y figure sans vous, c'est lui qu'on contacte. » Le gras est passé sur la phrase
+  dictée « Si vous n'êtes pas mentionné par les moteurs de recherche IA, vous ne payez rien ».
+- B : la question du client (champ `q`) prouve l'invisibilité, puis « D'ici là, vos clients vont
+  chez ceux qui apparaissent déjà. » Objet : « Votre site neuf, vos clients ailleurs ».
+- C : « Tant que personne ne va les chercher, c'est à eux qu'ils s'adressent. » et « Si un
+  concurrent s'équipe avant vous, ce sont vos futurs clients qu'il ira chercher. » Objet : « Vos
+  futurs clients suivent vos concurrents ».
+- La question finale est une offre directe (« Je vous envoie… ? ») dans les trois.
+
+Limites tenues, à ne pas franchir à la prochaine réécriture :
+
+- Tout ce qui touche aux concurrents reste général ou au conditionnel : on ne sait rien des
+  concurrents réels d'un prospect.
+- Ni échéance, ni nombre de places, ni statistique sans source. Ni « votre activité va mourir » :
+  la menace d'un inconnu se fait signaler comme spam.
+- Les mots de Julien « six mois, au mieux » et « de plus en plus cher » sont restés dans B, contre
+  l'avis du relecteur (délai et tendance sans source).
+
+Objections des relecteurs laissées à Julien :
+
+- Dans A, « escroquerie » vise des agences que le lecteur n'a jamais payées, et peut être lu
+  comme du dénigrement. « Vous ne payez que ce que vous gagnez » peut se lire comme une
+  commission sur le chiffre d'affaires.
+- La preuve École Naturo (formation) ne prouve rien sur la citation par ChatGPT ni sur la
+  prospection : elle prend une trentaine de mots dans chaque mail.
+- A gagnerait à affirmer « ChatGPT ne vous cite pas » : possible seulement si la question est
+  posée à ChatGPT pour chaque ligne avant l'envoi.
+
+## Forme
+
+- Une idée par paragraphe, phrases de longueur inégale, une opinion assumée par mail (A :
+  « j'appelle cela de l'escroquerie » ; B : « on crame son budget pour rien »).
+- Typographie de mail tapé à la main : apostrophes et guillemets droits, pas d'espace insécable,
+  pas de tiret long, pas de points de suspension en caractère unique.
+- Pas de lien. La signature « Julien Rayes / Claude Agency » est ajoutée au chargement Warmbly,
+  avant la ligne « stop ».
+- Longueur mesurée le 17/12 après la passe : A 192 à 200 mots, B 187 à 197, C 169 à 175 (plafond du script : 200). A reste
+  au-dessus des 125 mots qui obtiennent le plus de réponses à froid : ses phrases dictées font à
+  elles seules une centaine de mots. Si un lot déçoit, c'est la première chose à couper, avec
+  l'accord de Julien.
+
+## Ce qui reste ouvert
+
+- Le résultat qui déclenche le paiement et le prix ne sont pas définis. Ne rien chiffrer dans un
+  e-mail ni dans une réponse à un prospect sans Julien.
+- Aucun test ne dit si un site est déjà cité par ChatGPT : l'accroche dit
+  « n'en fait sans doute pas encore partie ».
