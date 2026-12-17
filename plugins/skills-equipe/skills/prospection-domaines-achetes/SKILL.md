@@ -10,7 +10,7 @@ description: >
   envoyé. Rédaction d'un autre e-mail à froid : email-prospection. Activation manuelle : sur
   demande explicite uniquement, même si un nom de domaine ou la prospection est mentionné.
 metadata:
-  version: '1.0.0'
+  version: '1.0.1'
 ---
 
 # Prospection par achat de domaine
@@ -33,8 +33,6 @@ accord explicite, donné après avoir vu les tests, et cet accord ne vaut que po
   reste. Les autres partent à la corbeille Notion.
 - **Les sites sont relus le jour de l'envoi.** Un fait lu la veille ne vaut plus.
 - **Tout lot rédigé est chargé dans Warmbly**, en brouillon.
-- **Le droit d'utiliser les coordonnées du registre AFNIC pour prospecter est validé** par
-  l'avocat de Julien : ne plus le poser en réserve ni le faire vérifier.
 - **Aucune adresse postale** en pied de mail. La dernière ligne dit d'où viennent les coordonnées
   et comment s'opposer.
 - **Interdits dans tout e-mail** : CPF, Mon Compte Formation, France Travail, Madagascar,

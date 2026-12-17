@@ -53,9 +53,7 @@ développés par Claude Agency, qui vont chercher les clients chez les concurren
   ne donne aucun chiffre.
 - « Ceux qui pourraient vous envoyer … suivent déjà vos concurrents » est une supposition, pas un fait vérifié site par site.
 - Promesse : « si ces agents ne vous amènent pas de demandes de clients, vous ne payez rien ».
-- Le mail ne détaille pas la méthode. LinkedIn et Instagram interdisent l'automatisation dans
-  leurs conditions d'utilisation : le compte du client peut être restreint. À dire au prospect
-  avant de signer, et à ne pas écrire « sans risque ».
+- Le mail ne détaille pas la méthode.
 - Si une variante sur l'administratif revient : ne jamais écrire que des agents « tiennent » la
   comptabilité (réservé aux experts-comptables, dit de mémoire, à faire confirmer).
 
