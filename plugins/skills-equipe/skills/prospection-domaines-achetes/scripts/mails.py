@@ -15,7 +15,6 @@ import json, random, re, sys, time
 sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 
 END = 'J\'ai trouvé votre adresse dans le registre public des .fr. Si ça vous dérange, répondez "stop" et je la supprime.'
-WHO = "Je suis Julien Rayes, de Claude Agency. Je dirige aussi École Naturo, un organisme de formation qui a dépassé **un million d'euros de chiffre d'affaires en un an** grâce à ses automatisations IA.\n\n"
 A = """{salut}
 
 Quand un client demande à ChatGPT "{q}", l'IA ne cite que quelques noms. Et {nom} n'en fait sans doute pas encore partie.
@@ -24,7 +23,7 @@ J'ai lu {domaine} : {fait}.
 
 Si un concurrent y figure sans vous, c'est lui qu'on contacte.
 
-""" + WHO + """Nos consultants experts SEO/GEO et formés à Claude Code reprennent les sites pour que ChatGPT, Claude et Gemini les citent. **Si vous n'êtes pas mentionné par les moteurs de recherche IA, vous ne payez rien**.
+Nos consultants experts SEO/GEO et formés à Claude Code reprennent les sites pour que ChatGPT, Claude et Gemini les citent. **Si vous n'êtes pas mentionné par les moteurs de recherche IA, vous ne payez rien**.
 
 La plupart des agences SEO facturent leur temps, qu'elles obtiennent des résultats ou non. On appelle cela un engagement de moyens. Personnellement, j'appelle cela de l'escroquerie.
 
@@ -33,7 +32,6 @@ Ici, le risque est entièrement de notre côté. Vous ne payez que ce que vous g
 Je vous envoie ce que ChatGPT répond à cette question ?
 
 """ + END
-WHO_B = "Je suis Julien Rayes, de Claude Agency. Je dirige aussi École Naturo, un organisme de formation qui a dépassé **un million d'euros de chiffre d'affaires en un an** avec ses campagnes Google Ads et Meta Ads.\n\n"
 B = """{salut}
 
 J'ai lu {domaine} : {fait}. Pourtant, quelqu'un qui tape "{q}" sur Google a peu de chances de vous trouver.
@@ -42,7 +40,7 @@ Le référencement naturel met six mois à agir, au mieux. D'ici là, vos client
 
 La publicité va plus vite, mais elle coûte de plus en plus cher, et quand on ne la maîtrise pas, on crame son budget pour rien.
 
-""" + WHO_B + """Nos consultants experts SEA et formés à Claude Code gèrent vos campagnes de A à Z.
+Nos consultants experts SEA et formés à Claude Code gèrent vos campagnes de A à Z.
 
 **Vous ne payez qu'au résultat** : sans demandes de clients, nous ne sommes pas payés. Vous ne réglez que le budget versé à Google et Meta, que vous fixez.
 
@@ -55,7 +53,7 @@ Je viens de lire {domaine} : {fait}.
 
 Ceux qui pourraient vous envoyer {demande} suivent déjà vos concurrents sur Instagram et LinkedIn. Tant que personne ne va les chercher, c'est à eux qu'ils s'adressent.
 
-""" + WHO + """Nous avons développé des agents IA qui vont chercher ces clients chez vos concurrents, sur LinkedIn et Instagram, et vous passent la main dès que quelqu'un répond. Si un concurrent s'équipe avant vous, ce sont vos futurs clients qu'il ira chercher.
+Nous avons développé des agents IA qui vont chercher ces clients chez vos concurrents, sur LinkedIn et Instagram, et vous passent la main dès que quelqu'un répond. Si un concurrent s'équipe avant vous, ce sont vos futurs clients qu'il ira chercher.
 
 **Vous ne payez qu'au résultat** : si ces agents ne vous amènent pas de demandes de clients, vous ne payez rien.
 
@@ -66,7 +64,7 @@ SUBJECT = {"B": "Votre site neuf, vos clients ailleurs", "C": "Vos futurs client
 BAN = ["—", "–", "je me permets", "j'espère que", "à votre disposition", "n'hésitez pas", "cpf", "france travail", "compte formation",
        "!", "’", "«", " ", " ", "…", "miracle", "madagascar", "perplexity", "gratuit"]   # curly apostrophe, non-breaking spaces: a hand-typed mail has none
 BAN_WORDS = re.compile(r"(?<![\wÀ-ÿ])suite à(?![\wÀ-ÿ])")          # "ensuite à" is fine
-CAP = 200
+CAP = 167
 KEYS = ("domaine", "salut", "q", "nom", "fait", "objet", "demande")
 TPL = {"A": A, "B": B, "C": C}
 
@@ -118,9 +116,9 @@ def self_check():
     row = dict(domaine="exemple.fr", salut="Bonjour,", q="un plombier à Lyon", nom="votre nom", fait="dépannage et chauffage à Lyon", objet="ChatGPT et votre plomberie", demande="une demande de devis")
     m, bad = build(row)
     assert not bad and set(m) == {"A", "B", "C"}
-    assert "a peu de chances de vous trouver" in m["B"][1] and "Meta Ads" in m["B"][1] and "Meta Ads" not in m["A"][1]
+    assert "a peu de chances de vous trouver" in m["B"][1] and "Google et Meta" in m["B"][1] and "Google et Meta" not in m["A"][1] and all("Naturo" not in v[1] and "Je suis" not in v[1] for v in m.values())
     assert "agents IA qui vont chercher" in m["C"][1] and "Instagram" in m["C"][1] and m["B"][0] == SUBJECT["B"] and m["A"][0] == row["objet"]
-    assert all("Ce que vous recevez" not in v[1] and v[1].count("**") == 4 for v in m.values())
+    assert all("Ce que vous recevez" not in v[1] and v[1].count("**") == 2 for v in m.values())
     for wrong in (dict(row, fait="une offre CPF"), dict(row, objet="Trop long " * 6), dict(row, q=""), dict(row, fait="suite à un sinistre"), dict(row, fait="mot " * 40)):
         assert build(wrong)[1], "self-check: un mail fautif est passe"
     assert not build(dict(row, fait="le diagnostic, ensuite à domicile"))[1]
