@@ -10,7 +10,7 @@ description: >
   envoyé. Rédaction d'un autre e-mail à froid : email-prospection. Activation manuelle : sur
   demande explicite uniquement, même si un nom de domaine ou la prospection est mentionné.
 metadata:
-  version: '1.0.1'
+  version: '1.1.0'
 ---
 
 # Prospection par achat de domaine
@@ -182,6 +182,17 @@ Critères à reprendre un par un, sortie brute à l'appui : lignes ajoutées et 
 adresses du lot en « Valide » ; date du contrôle des sites = jour de l'envoi ; mails identiques
 au texte écrit ; campagnes en brouillon, audience égale au lot, test lu. Rappeler la taille du
 test : en dessous d'une centaine de lignes par variante, un écart entre A, B et C ne prouve rien.
+
+## Compteur et secteur (17/12/2026)
+
+- **Le nombre de lignes s'affiche en tête de la base** (sa description). `ajouter --write` et
+  `verdicts --write` le réécrivent ; après un ajout ou une suppression à la main :
+  `python scripts/base.py compteur`.
+- **Colonne « Secteur »** : 30 options au plus, déjà créées. Une ligne ajoutée arrive sans
+  secteur : le choisir à la lecture du site (étape 3), dans la liste existante, sans créer
+  d'option. Site illisible ou page d'attente sans indice : « Non déterminé ».
+- La base est une page à part entière (plus un bloc dans la page « Prospection par achat de
+  domaine ») : c'est ce qui garde la barre de défilement horizontale en bas de l'écran.
 
 ## Vues Notion
 

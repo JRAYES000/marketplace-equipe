@@ -68,6 +68,15 @@ def query_all(tok, flt=None):
         cursor = q["next_cursor"]
 
 
+def refresh_count(tok):
+    """Write the number of rows at the top of the base (its description). Called after every write that adds or removes rows."""
+    n = len(query_all(tok))
+    text = "%d lignes au %s. Chaque ligne est un domaine en .fr qui vient d'être acheté." % (n, time.strftime("%d/%m/%Y"))
+    st, _ = notion(tok, "PATCH", "/databases/" + DB, {"description": [{"type": "text", "text": {"content": text}}]})
+    print("compteur en tete de base:", n, "lignes" if st == 200 else "ECHEC %s" % st)
+    return n
+
+
 def plain(prop):
     t = prop.get("type")
     if t in ("title", "rich_text"): return "".join(x["plain_text"] for x in prop[t])
