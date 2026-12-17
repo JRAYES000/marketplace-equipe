@@ -10,7 +10,7 @@ description: >
   envoyé. Rédaction d'un autre e-mail à froid : email-prospection. Activation manuelle : sur
   demande explicite uniquement, même si un nom de domaine ou la prospection est mentionné.
 metadata:
-  version: '1.2.0'
+  version: '1.3.0'
 ---
 
 # Prospection par achat de domaine
@@ -38,8 +38,9 @@ accord explicite, donné après avoir vu les tests, et cet accord ne vaut que po
 - **Interdits dans tout e-mail** : CPF, Mon Compte Formation, France Travail, Madagascar,
   Perplexity, « miracle », « gratuit », point d'exclamation, « suite à », tiret long, apostrophe
   courbe, guillemets français, espace insécable (liste `BAN` de `scripts/mails.py`, qui fait
-  foi). École Naturo se présente comme « un organisme de formation », sans parler de son
-  financement.
+  foi).
+- **Aucune phrase de présentation dans le corps** (décision de Julien du 18/12/2026) : ni « Je
+  suis Julien Rayes », ni la preuve École Naturo. La signature dit qui écrit.
 - `docs/prospection/protocole-envoi.md` fait foi pour l'envoi : 8 e-mails par jour et par boîte,
   coupure à 5 % de rebond, une ligne au journal des vagues le jour du démarrage, relevés à 24 h
   et à 72 h.
@@ -112,8 +113,8 @@ en tête de `scripts/mails.py`). Chaque champ reprend un fait visible sur le sit
 supposition sur les clients, aucune promesse de santé reprise d'un site de soin. Sans prénom au
 registre, `"salut": "Bonjour,"`. Apostrophes droites partout.
 
-**Budget de mots** : 200 par mail, texte fixe compris. Il reste aux champs de la ligne (`q`,
-`nom`, `fait`, le domaine) environ 25 mots dans A, 28 dans B, 44 dans C. Viser un `fait` de 10
+**Budget de mots** : 167 par mail, texte fixe compris. Il reste aux champs de la ligne (`q`,
+`nom`, `fait`, le domaine) environ 25 mots dans A, 31 dans B, 44 dans C. Viser un `fait` de 10
 mots au plus.
 
 ```bash

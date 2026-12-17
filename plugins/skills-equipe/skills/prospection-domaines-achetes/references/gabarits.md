@@ -1,6 +1,6 @@
 # Les trois variantes du premier e-mail
 
-Le texte exact vit dans `scripts/mails.py` (constantes `A`, `B`, `C`, `WHO`, `WHO_B`, `SUBJECT`, `END`). Cette page
+Le texte exact vit dans `scripts/mails.py` (constantes `A`, `B`, `C`, `SUBJECT`, `END`). Cette page
 dit ce que chaque variante vend et ce qui ne se modifie pas sans Julien.
 
 | Variante | Service | Ouverture | Question finale |
@@ -21,7 +21,7 @@ La formation à Claude a été écartée : ces structures ont un ou deux salari�
 - « La plupart des agences SEO facturent leur temps, qu'elles obtiennent des résultats ou non. On
   appelle cela un engagement de moyens. Personnellement, j'appelle cela de l'escroquerie. »
 - « Ici, le risque est entièrement de notre côté. Vous ne payez que ce que vous gagnez. »
-- La preuve : « Je dirige aussi École Naturo, un organisme de formation qui a dépassé un million
+- La preuve, retirée des trois variantes le 18/12/2026 (voir plus bas) : « Je dirige aussi École Naturo, un organisme de formation qui a dépassé un million
   d'euros de chiffre d'affaires en un an grâce à ses automatisations IA. »
 
 ## Variante B refaite le 17/12/2026 (demande de Julien)
@@ -31,7 +31,7 @@ est le manque de clients et le manque de compétences pour faire venir des visit
 
 - Ordre imposé : la douleur (site invisible, référencement naturel lent, publicité chère et
   budget perdu quand on ne la maîtrise pas), puis la présentation, puis l'offre.
-- Sa preuve est propre à B (constante `WHO_B`) : le million d'euros d'École Naturo « avec ses
+- Sa preuve était propre à B jusqu'au 18/12/2026 (retirée depuis) : le million d'euros d'École Naturo « avec ses
   campagnes Google Ads et Meta Ads ». A et C gardent « grâce à ses automatisations IA ».
 - Mots de Julien gardés : « six mois, au mieux », « de plus en plus cher », « on
   crame son budget pour rien », « experts SEA et formés à Claude Code », « de A à Z », « nous ne
@@ -115,7 +115,7 @@ Objections des relecteurs laissées à Julien :
   pas de tiret long, pas de points de suspension en caractère unique.
 - Pas de lien. La signature « Julien Rayes / Claude Agency » est ajoutée au chargement Warmbly,
   avant la ligne « stop ».
-- Longueur mesurée le 17/12 après la passe : A 192 à 200 mots, B 187 à 197, C 169 à 175 (plafond du script : 200). A reste
+- Longueur mesurée le 18/12 sur le lot Test 2, sans la phrase de présentation : A 157 à 165 mots, B 150 à 158, C 134 à 141 (plafond du script : 167 ; le 17/12, avec la phrase : A 192 à 200, B 187 à 197, C 169 à 175, plafond 200). A reste
   au-dessus des 125 mots qui obtiennent le plus de réponses à froid : ses phrases dictées font à
   elles seules une centaine de mots. Si un lot déçoit, c'est la première chose à couper, avec
   l'accord de Julien.
@@ -126,3 +126,14 @@ Objections des relecteurs laissées à Julien :
   e-mail ni dans une réponse à un prospect sans Julien.
 - Aucun test ne dit si un site est déjà cité par ChatGPT : l'accroche dit
   « n'en fait sans doute pas encore partie ».
+
+## Phrase de présentation retirée le 18/12/2026 (demande de Julien)
+
+« Je suis Julien Rayes, de Claude Agency. Je dirige aussi École Naturo, un organisme de formation
+qui a dépassé un million d'euros de chiffre d'affaires en un an [...] » : Julien ne la juge pas
+nécessaire. Elle est sortie des trois variantes. La signature ajoutée par Warmbly dit qui écrit.
+
+- Le lot Test 1 est parti avec la phrase, le lot Test 2 sans : un écart entre les deux lots ne
+  se lit pas comme un écart entre deux journées de domaines.
+- Chaque mail n'a plus qu'un passage en gras (la promesse de paiement au résultat).
+- Le plafond du script passe de 200 à 167 mots, pour laisser la même place aux champs de la ligne.

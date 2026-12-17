@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 18/12/2026 (1.88.4)
+
+- prospection-domaines-achetes 1.3.0 : la phrase de présentation (« Je suis Julien Rayes [...] École Naturo [...] ») sort des trois variantes, à la demande de Julien ; le plafond passe de 200 à 167 mots par e-mail.
+
 ## 17/12/2026 (1.88.3)
 
 - prospection-domaines-achetes 1.2.0 : commande `warmbly.py envois`, qui recopie dans la base Notion l'heure de départ de chaque e-mail (colonne « Date d'envoi », créée si elle manque) et passe la ligne en « Contacté » ; les journaux Warmbly sont lus page par page, à la demande de Julien.
