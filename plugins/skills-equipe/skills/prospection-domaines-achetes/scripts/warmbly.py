@@ -3,6 +3,7 @@
 usage: python warmbly.py charger lot.json "Nom du lot" [--write] [--test adresse@de.julien]
        python warmbly.py controle "Nom du lot"      sending-day checks, read-only, exit 1 when red
        python warmbly.py journaux "Nom du lot"      what was sent, bounced, answered; exit 1 above 5 % bounce
+       python warmbly.py envois "Nom du lot" [--write]   sending time of each mail copied to Notion ("Date d'envoi"), row set to "Contacté"
        python warmbly.py --self-check
 
 charger: contacts, then one DRAFT campaign per variant (body, senders, settings set again at each run,
@@ -92,6 +93,36 @@ def bounce_rate(counts):
     return sent, bounced, (100.0 * bounced / sent if sent else 0.0)
 
 
+def logs(cid):
+    """Every log line of a campaign (100 a page, cursor of the answer). Returns (lines, readable)."""
+    out, cursor = [], None
+    for _ in range(50):
+        st, lg = call("GET", "campaigns/%s/logs?limit=100" % cid + ("&cursor=" + urllib.parse.quote(cursor) if cursor else ""))
+        if st != 200: return out, False
+        out += data(lg) or []
+        pg = (lg.get("pagination") or {}) if isinstance(lg, dict) else {}
+        if not pg.get("has_more") or not pg.get("next_cursor"): return out, True
+        cursor = pg["next_cursor"]
+    return out, False
+
+
+def first_sent(lines):
+    """Contact id -> time of its first "email_sent" line (UTC, as Warmbly writes it)."""
+    out = {}
+    for x in lines:
+        cid = (x.get("metadata") or {}).get("contact_id")
+        t = str(x.get("created_at") or "")
+        if x.get("event_type") == "email_sent" and cid and t and (cid not in out or t < out[cid]): out[cid] = t
+    return out
+
+
+def paris(iso):
+    """Warmbly's UTC time as a Paris time to the minute, with its offset, for a Notion date."""
+    import zoneinfo
+    t = datetime.datetime.fromisoformat(iso.replace("Z", "+00:00")[:19] + "+00:00" if iso.endswith("Z") else iso)
+    return t.astimezone(zoneinfo.ZoneInfo("Europe/Paris")).replace(second=0, microsecond=0).isoformat()
+
+
 def self_check():
     t = templates()
     assert set(t) == {"A", "B", "C"} and all("{{.da_fait}}" in v[1] and "<b>" in v[2] and "**" not in v[2] for v in t.values())
@@ -104,6 +135,10 @@ def self_check():
     assert len(camp_name("Test 1", "A").encode()) <= 50
     assert audience({"checks": [{"message": "Audience of 7 contacts"}]}) == 7 and audience({}) is None
     assert bounce_rate({"email_sent": 20, "email_bounced": 2, "started": 1}) == (20, 2, 10.0) and bounce_rate({"started": 1})[2] == 0.0
+    ev = [{"event_type": "email_sent", "created_at": "2026-12-18T07:05:30.5Z", "metadata": {"contact_id": "c1"}}, {"event_type": "email_sent", "created_at": "2026-12-18T07:01:10.2Z", "metadata": {"contact_id": "c1"}},
+          {"event_type": "started", "created_at": "2026-12-17T17:17:00Z", "metadata": {}}, {"event_type": "email_bounced", "created_at": "2026-12-18T07:02:00Z", "metadata": {"contact_id": "c2"}}]
+    assert first_sent(ev) == {"c1": "2026-12-18T07:01:10.2Z"}
+    assert paris("2026-12-18T07:01:10.2Z") == "2026-12-18T08:01:00+01:00" and paris("2026-07-01T07:01:10Z") == "2026-07-01T09:01:00+02:00"
     print("self-check OK")
 
 
@@ -272,16 +307,62 @@ def journaux(LOT):
     if not have: sys.exit("aucune campagne pour le lot « %s »" % LOT)
     for k in sorted(have):
         c = have[k]
-        st, lg = call("GET", "campaigns/%s/logs?limit=100" % c["id"]); logs = (data(lg) or []) if st == 200 else []
-        counts = collections.Counter(str(x.get("event_type")) for x in logs)
-        last = max((str(x.get("created_at") or x.get("timestamp") or x.get("occurred_at") or "") for x in logs), default="")
+        lines, ok = logs(c["id"])
+        counts = collections.Counter(str(x.get("event_type")) for x in lines)
+        last = max((str(x.get("created_at") or "") for x in lines), default="")
         total += counts
-        print("campagne %s | %s | evenements: %s | dernier: %s%s" % (k, c.get("status"), dict(counts) or ("illisibles (%s)" % st if st != 200 else "aucun"), last[:16] or "-", " | 100 lignes lues : il peut en manquer" if len(logs) >= 100 else ""))
+        print("campagne %s | %s | evenements: %s | dernier: %s%s" % (k, c.get("status"), dict(counts) or "aucun", last[:16] or "-", "" if ok else " | LECTURE INCOMPLETE des journaux"))
     sent, bounced, rate = bounce_rate(total)
     print("cumul du lot | partis: %d | rebonds: %d | taux: %.1f %% (coupure a 5 %%)" % (sent, bounced, rate))
     if rate > 5:
         print("ROUGE : au-dela de 5 % de rebond, les campagnes du lot s'arretent le jour meme (POST campaigns/<id>/stop), puis nettoyage de la liste.")
         sys.exit(1)
+
+
+def envois(LOT, WRITE):
+    """Copies to Notion when each mail of the lot left: column "Date d'envoi" (created if missing), and the row goes
+    to "Contacté" when it was still "À qualifier" or "À contacter". The variant is already in "Variante"."""
+    from lib import DB, notion, notion_token, plain, sel
+    COL = "Date d'envoi"
+    tok = notion_token()
+    st, db = notion(tok, "GET", "/databases/" + DB)
+    assert st == 200, ("base illisible", st)
+    if COL not in db["properties"]:
+        if WRITE:
+            st, _ = notion(tok, "PATCH", "/databases/" + DB, {"properties": {COL: {"date": {}}}})
+            assert st == 200, ("colonne non creee", st)
+        print("colonne « %s » : %s" % (COL, "creee" if WRITE else "absente, a creer (--write)"))
+    have = lot_campaigns(LOT)
+    if not have: sys.exit("aucune campagne pour le lot « %s »" % LOT)
+    sent, complete = {}, True
+    for k in sorted(have):
+        lines, ok = logs(have[k]["id"]); complete = complete and ok
+        for cid, t in first_sent(lines).items(): sent[cid] = (t, k)
+    rows = notion_lot(LOT)
+    done = todo = wrong = failed = 0
+    per = collections.Counter()
+    for p in rows:
+        P = p["properties"]
+        st, x = call("GET", "contacts/lookup?email=" + urllib.parse.quote(plain(P["E-mail"]).strip().lower()))
+        hit = (x.get("contact") or x.get("data")) if isinstance(x, dict) else None
+        hit = hit[0] if isinstance(hit, list) and hit else hit
+        if st not in (200, 404): sys.exit("ARRET : recherche du contact en echec (%s) pour %s. Relancer plus tard." % (st, plain(P["Domaine"])))
+        s = sent.get(hit.get("id")) if isinstance(hit, dict) else None
+        if not s: continue
+        when, k = paris(s[0]), s[1]
+        per[k] += 1
+        if k != plain(P["Variante"]): wrong += 1; print("  variante Notion differente de la campagne d'envoi:", plain(P["Domaine"]), plain(P["Variante"]), "/", k)
+        body = {}
+        if (((P.get(COL) or {}).get("date") or {}).get("start") or "")[:16] != when[:16]: body[COL] = {"date": {"start": when}}
+        if plain(P["Statut"]) in ("À qualifier", "À contacter"): body["Statut"] = sel("Contacté")
+        if not body: done += 1; continue
+        todo += 1
+        if WRITE:
+            st, _ = notion(tok, "PATCH", "/pages/" + p["id"], {"properties": body})
+            if st != 200: failed += 1
+    print("lot « %s » : %d lignes | mails partis: %d %s | deja a jour: %d | %s: %d%s" % (
+        LOT, len(rows), sum(per.values()), dict(sorted(per.items())), done, "ecrites" if WRITE else "a ecrire (--write)", todo - failed, "" if complete else " | LECTURE INCOMPLETE des journaux"))
+    if failed or wrong or not complete: sys.exit(1)
 
 
 if __name__ == "__main__":
@@ -295,4 +376,5 @@ if __name__ == "__main__":
     if len(a) == 3 and a[0] == "charger": charger(a[1], a[2], "--write" in sys.argv, test)
     elif len(a) == 2 and a[0] == "controle": controle(a[1])
     elif len(a) == 2 and a[0] == "journaux": journaux(a[1])
+    elif len(a) == 2 and a[0] == "envois": envois(a[1], "--write" in sys.argv)
     else: sys.exit(__doc__)
