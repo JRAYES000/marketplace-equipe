@@ -1,4 +1,4 @@
-"""Step 4. Build the three variants (A, B, C) for each line, check them, write them into Notion.
+"""Step 4. Build the variants of each line (A, B, C, and D where its check is noted), check them, write them into Notion.
 
 usage: python mails.py lot.json "Nom du lot" [--write]
        python mails.py --export "Nom du lot" lot.json     rebuild lot.json from the mails stored in Notion
@@ -9,6 +9,9 @@ lot.json: list of objects, all written by hand after reading the site the same d
    "nom": "votre garage de Trifouilly", "fait": "entretien, diagnostic, freinage et boîte automatique, à Trifouilly",
    "objet": "ChatGPT et votre garage de Trifouilly", "demande": "une demande de rendez-vous"}
 "nom": "votre nom" is allowed when the site shows no trade name.
+Variant D (two sentences: the site shows neither on Google nor in ChatGPT) is built only for a line that carries
+"verif_d": "AAAA-MM-JJ", the day both searches were made on "q" and the domain was found in neither. Such a line is
+sent as D; the others keep turning between A, B and C. Never write "verif_d" without having made the two searches.
 Without --write: prints word ranges, every faulty line, and one sample per variant. Nothing is ever sent from here.
 """
 import json, random, re, sys, time
@@ -63,13 +66,21 @@ Si un concurrent s'équipe avant vous, il fera pareil avec vos clients.
 Je vous envoie les concurrents chez qui j'irais chercher vos premiers clients ?
 
 """ + PS + "\n\n" + END
-SUBJECT = {"B": "Google ne vous connaît pas", "C": "Vos clients sont chez vos concurrents"}   # A: the line's own "objet"
+D = """{salut}
+
+J'ai tapé "{q}" dans Google et dans ChatGPT : {domaine} n'apparaît dans aucun des deux.
+
+Je vous envoie les deux captures ?
+
+""" + END   # no PS, no bold: one checked fact, one question
+SUBJECT = {"B": "Google ne vous connaît pas", "C": "Vos clients sont chez vos concurrents", "D": "votre site dans ChatGPT"}   # A: the line's own "objet"
 BAN = ["—", "–", "je me permets", "j'espère que", "à votre disposition", "n'hésitez pas", "cpf", "france travail", "compte formation",
        "!", "’", "«", " ", " ", "…", "miracle", "madagascar", "perplexity", "gratuit"]   # curly apostrophe, non-breaking spaces: a hand-typed mail has none
 BAN_WORDS = re.compile(r"(?<![\wÀ-ÿ])suite à(?![\wÀ-ÿ])")          # "ensuite à" is fine
 CAP = 160
 KEYS = ("domaine", "salut", "q", "nom", "fait", "objet", "demande")
-TPL = {"A": A, "B": B, "C": C}
+TPL = {"A": A, "B": B, "C": C, "D": D}
+VARIANTS = "ABCD"
 
 
 def count(text):
@@ -88,7 +99,8 @@ def build(row):
     if miss: return {}, ["%s | champs vides %s" % (row.get("domaine"), miss)]
     out, bad = {}, []
     for k, t in TPL.items():
-        subject, body = SUBJECT.get(k, row["objet"]), t.format(**row)
+        if k == "D" and not str(row.get("verif_d", "")).strip(): continue   # D states a checked fact: no check, no D
+        subject, body = SUBJECT.get(k, row["objet"]), t.format(**{f: row[f] for f in KEYS})
         text, words = body.replace("**", "").replace(PS, ""), count(body)   # bans are checked outside the fixed PS
         hits = [b for b in BAN if b in text.lower() or b in subject.lower()] + (["suite à"] if BAN_WORDS.search(text.lower() + " " + subject.lower()) else [])
         if words > CAP: bad.append("%s | %s | %d mots, %d de trop" % (row["domaine"], k, words, words - CAP))
@@ -128,6 +140,9 @@ def self_check():
     assert not build(dict(row, fait="le diagnostic, ensuite à domicile"))[1]
     assert parse(m["A"][1].replace("**", ""), m["C"][1].replace("**", ""), row["objet"]) == row
     assert parse("autre texte", m["C"][1], "x") is None
+    d = build(dict(row, verif_d="2026-12-18"))[0]["D"]
+    assert d[0] == SUBJECT["D"] and PS not in d[1] and "**" not in d[1] and d[1].count("?") == 1 and d[1].endswith(END) and d[2] < 60
+    assert "exemple.fr n'apparaît dans aucun des deux" in d[1] and "D" not in build(dict(row, verif_d=" "))[0]
     f = fixed_words()
     print("self-check OK | mots:", {k: v[2] for k, v in m.items()}, "| mots fixes:", f)
 
@@ -138,6 +153,7 @@ def export(name, path):
     for p in query_all(notion_token(), {"property": "Lot", "select": {"equals": name}}):
         P = p["properties"]
         r = parse(plain(P["Mail A"]), plain(P["Mail C"]), plain(P["Objet A"]))
+        if r and plain(P["Variante"]) == "D": r["verif_d"] = "a refaire"   # the check itself is not stored: redo both searches before a new sending
         (rows.append(r) if r and r["domaine"] == plain(P["Domaine"]) else lost.append(plain(P["Domaine"])))
     json.dump(rows, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("lot:", name, "| lignes relues:", len(rows), "->", path)
@@ -154,17 +170,28 @@ if __name__ == "__main__":
     faults = [f for m, bad in built.values() for f in bad]
     mails = {d: m for d, (m, bad) in built.items() if m}
     f = fixed_words()
-    for k in "ABC":
-        if mails: print("variante", k, "| mots:", min(m[k][2] for m in mails.values()), "a", max(m[k][2] for m in mails.values()), "| texte fixe:", f[k], "| reste pour les champs:", CAP - f[k])
-    print("controle:", len(LOT) * 3, "mails | lignes fautives:", len(faults))
+    for k in VARIANTS:
+        w = [m[k][2] for m in mails.values() if k in m]
+        if w: print("variante", k, "| lignes:", len(w), "| mots:", min(w), "a", max(w), "| texte fixe:", f[k], "| reste pour les champs:", CAP - f[k])
+    total = sum(len(m) for m in mails.values())
+    print("controle:", total, "mails | lignes fautives:", len(faults))
     for x in faults: print("  FAUTE", x)
     if faults: sys.exit(1)
     if "--write" not in sys.argv:
-        first = LOT[0]["domaine"]
-        for k in "ABC": print("\n=====", k, "|", mails[first][k][0], "\n" + mails[first][k][1])
+        for k in VARIANTS:
+            first = next((d for d in mails if k in mails[d]), None)
+            if first: print("\n=====", k, "|", mails[first][k][0], "\n" + mails[first][k][1])
         sys.exit(0)
-    from lib import notion, notion_token, query_all, plain, rt, sel
+    from lib import DB, notion, notion_token, query_all, plain, rt, sel
     tok = notion_token()
+    if any("D" in m for m in mails.values()):
+        st, db = notion(tok, "GET", "/databases/" + DB)
+        assert st == 200, ("base illisible", st)
+        new = {c: {"rich_text": {}} for c in ("Objet D", "Mail D") if c not in db["properties"]}
+        if new:
+            st, _ = notion(tok, "PATCH", "/databases/" + DB, {"properties": new})
+            assert st == 200, ("colonnes non creees", st)
+            print("colonnes creees:", sorted(new))
     pages = {plain(p["properties"]["Domaine"]): p for p in query_all(tok)}
     absent = [d for d in mails if d not in pages]
     assert not absent, ("lignes absentes de la base", absent)
@@ -173,13 +200,16 @@ if __name__ == "__main__":
     moved = [d for d in mails if plain(pages[d]["properties"]["Lot"]) not in ("", NAME)]
     assert not moved, ("lignes deja dans un autre lot, laissees telles quelles", moved)
     # A line that already has a variant keeps it: Warmbly may already hold it under that variant.
-    kept = {d: plain(pages[d]["properties"]["Variante"]) for d in mails if plain(pages[d]["properties"]["Variante"]) in ("A", "B", "C")}
-    order = sorted(d for d in mails if d not in kept); random.Random(NAME).shuffle(order)
+    # A line whose check is noted ("verif_d") is sent as D, whatever it had: warmbly.py charger moves its contact while the lot is in draft.
+    forced = {d for d in mails if "D" in mails[d]}
+    kept = {d: plain(pages[d]["properties"]["Variante"]) for d in mails if d not in forced and plain(pages[d]["properties"]["Variante"]) in ("A", "B", "C")}
+    order = sorted(d for d in mails if d not in kept and d not in forced); random.Random(NAME).shuffle(order)
     variant = dict(kept, **{d: "ABC"[(i + len(kept)) % 3] for i, d in enumerate(order)})
+    variant.update({d: "D" for d in forced})
     ok = 0
     for d, m in mails.items():
         P = {"Lot": sel(NAME), "Variante": sel(variant[d])}
-        for k in "ABC": P["Objet " + k] = rt(m[k][0]); P["Mail " + k] = rt(m[k][1])
+        for k in m: P["Objet " + k] = rt(m[k][0]); P["Mail " + k] = rt(m[k][1])
         st, x = notion(tok, "PATCH", "/pages/" + pages[d]["id"], {"properties": P}); ok += st == 200
         if st != 200: print("  ECHEC", d, st, str(x.get("message"))[:120])
         time.sleep(0.34)
@@ -189,7 +219,7 @@ if __name__ == "__main__":
         d = plain(p["properties"]["Domaine"])
         if d not in mails: continue
         split[plain(p["properties"]["Variante"])] = split.get(plain(p["properties"]["Variante"]), 0) + 1
-        for k in "ABC":
+        for k in mails[d]:
             same += plain(p["properties"]["Objet " + k]) == mails[d][k][0] and plain(p["properties"]["Mail " + k]) == mails[d][k][1].replace("**", "")
-    print("relecture: mails identiques au texte ecrit =", same, "/", len(mails) * 3, "| variantes:", sorted(split.items()))
-    if ok != len(mails) or same != len(mails) * 3: sys.exit(1)
+    print("relecture: mails identiques au texte ecrit =", same, "/", total, "| variantes:", sorted(split.items()))
+    if ok != len(mails) or same != total: sys.exit(1)
