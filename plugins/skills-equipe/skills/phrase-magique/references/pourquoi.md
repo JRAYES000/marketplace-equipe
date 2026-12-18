@@ -68,6 +68,7 @@ Second argument, qui relève du raisonnement et non de la mesure : un prompt pr�
 À traiter comme un choix de conception assumé : le format groupé neutralise le coût des allers-retours, ce qui est le seul reproche mesuré fait aux questions de clarification.
 
 Le nombre, lui, n'est plus discutable : `AskUserQuestion` plafonne à **4 questions par appel** (`maxItems: 4` dans son schéma). Depuis le 02/12/2026, la skill va jusqu'à 8 questions (décision de Julien) : au-delà de 4, un second appel enchaîné aussitôt, sans rien produire entre les deux. Depuis le 05/12/2026, le plafond passe à 12 (décision de Julien) : trois appels au plus, et seulement quand chaque question porte un axe distinct dont la réponse change le livrable. La densification reste la règle : `multiSelect`, `preview` et options qui croisent deux axes avant toute question de plus.
+**La formulation 18 (« une version plus profonde, pas plus grosse »).** Reprise telle quelle de Felix Rieseberg (Anthropic, équipe Claude), qui la donne comme prompt d'usage personnel, sans mesure. Elle ne réintroduit pas la persona réfutée : elle demande les *méthodes*, la *matière brute* et un *juge extérieur* d'un expert, pas son registre — l'auteur met lui-même en garde contre le jeu de rôle. Les objectifs démesurés qui l'accompagnent (« demande 200 ms quand tu vises 5 s ») s'appuient sur la synthèse de Locke et Latham : des objectifs précis et difficiles font mieux que « fais de ton mieux » chez l'humain ; le transfert aux modèles n'est pas mesuré.
 
 ## Réserves de portée
 
@@ -87,6 +88,7 @@ L'étude sur la validation par exécution porte sur l'analyse de vulnérabilité
 - *One More Turn, Less Regret*, arXiv:2607.21143 (23/07/2026) — https://arxiv.org/abs/2607.21143
 - Anthropic, *Building verification loops in Claude Code with skills* (22/07/2026) — https://claude.com/blog/building-verification-loops-in-claude-code-with-skills
 - Anthropic, *Agent Skills — Best practices* — https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
+- Felix Rieseberg, *How to be more ambitious: A tutorial for humans with models* (octobre 2026) — https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/
 
 ---
 
@@ -114,5 +116,5 @@ Le corps garde la règle ; la raison est ici.
 - **Pas de sous-agent pour se vérifier** : ce modèle relit déjà ce qu'il produit, un vérificateur délégué n'ajoute que du coût.
 - **Capitaliser** : proposer la skill maintenant, tant que le déroulé est frais ; une clôture cérémonieuse est aussi coûteuse qu'une ouverture cérémonieuse.
 - **Auto-notation** : une note globale n'est ni fiable ni actionnable. **Persona** : aucune connaissance ajoutée, exactitude dégradée. **« Réfléchis étape par étape »** : ce modèle raisonne déjà, la consigne coûte sans rien apporter. Mesures : section « Ce qui est réfuté ».
-- **« Les 17 formulations »** : confondre le nom de la skill avec son annexe est ce qui fait chercher la mauvaise chose.
+- **« Les 18 formulations »** : confondre le nom de la skill avec son annexe est ce qui fait chercher la mauvaise chose.
 - **Mode audit, tout remonter** : une consigne du type « ne signale que le grave » est suivie à la lettre par ce modèle ; on demande tout, on trie ensuite.

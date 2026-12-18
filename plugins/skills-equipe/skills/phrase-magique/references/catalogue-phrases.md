@@ -1,6 +1,6 @@
-# Catalogue des 17 formulations
+# Catalogue des 18 formulations
 
-Sommaire : [Comment s'en servir](#comment-sen-servir) · [Les 17 formulations](#les-17-formulations) · [Sélection rapide](#sélection-rapide) · [Les quatre formulations réfutées](#les-quatre-formulations-réfutées)
+Sommaire : [Comment s'en servir](#comment-sen-servir) · [Les 18 formulations](#les-18-formulations) · [Sélection rapide](#sélection-rapide) · [Les quatre formulations réfutées](#les-quatre-formulations-réfutées)
 
 Ouvrir ce fichier dans deux cas seulement : l'utilisateur soumet un prompt à améliorer (mode coach de prompt), ou il demande la liste pour la réutiliser ailleurs. Le reste du temps, les règles du `SKILL.md` suffisent.
 
@@ -12,7 +12,7 @@ Ouvrir ce fichier dans deux cas seulement : l'utilisateur soumet un prompt à am
 
 Colonne « Preuve » : 🟩 étayé par la mesure · ⬜ plausible, non mesuré · 🟥 réfuté par la mesure — voir [la section dédiée](#les-quatre-formulations-réfutées) avant de l'employer. Colonne « Coût » : 🟢 négligeable · 🟡 modéré · 🔴 élevé.
 
-## Les 17 formulations
+## Les 18 formulations
 
 | # | Phrase (à adapter) | Quand | Preuve | Coût |
 |---|---|---|---|---|
@@ -33,6 +33,7 @@ Colonne « Preuve » : 🟩 étayé par la mesure · ⬜ plausible, non mesuré 
 | 15 | « Est-ce exhaustif ? » | Après une réponse compilant beaucoup d'infos | ⬜ | 🟢 |
 | 16 | « Qu'est-ce que je ne te demande pas et que je devrais te demander ? Liste mes angles morts. » | Prise de hauteur sur la demande | ⬜ | 🟢 |
 | 17 | « Avant de répondre, cite les passages exacts pertinents, puis raisonne uniquement à partir d'eux. » | Document fourni — anti-hallucination, vérifiable au Ctrl+F | 🟩 | 🟡 |
+| 18 | « Je veux une version plus profonde de cette tâche, pas plus grosse. Avant de réécrire : (1) dis ce qu'un professionnel de premier plan ferait ici que je ne demande pas ; (2) nomme la matière la plus brute dont il partirait, au lieu de ce qu'on m'a déjà prédigéré ; (3) nomme les méthodes et outils précis qu'il emploierait ; (4) dis ce qui, en dehors de toi et moi, montrerait que le résultat est juste. Puis réécris mon prompt pour demander exactement cela. » | Demande restée au ras de la tâche, livrable à fort enjeu ; à compléter par un objectif chiffré démesuré (« 10 fois plus rapide ») quand un mesureur externe existe | ⬜ | 🟡 |
 
 ## Sélection rapide
 
@@ -44,7 +45,7 @@ Colonne « Preuve » : 🟩 étayé par la mesure · ⬜ plausible, non mesuré 
 | Décision à enjeu (juridique, financier, santé, réglementaire) | 8, 6 |
 | Document fourni | 17, puis 15 |
 | Créatif, brainstorm | 4 ou 5, 16 |
-| Livrable expert à polir | critères binaires écrits d'avance, **pas** la 7 |
+| Livrable expert à polir | 18, puis critères binaires écrits d'avance, **pas** la 7 |
 | Fin de workflow réussi | 2 |
 
 ## Les quatre formulations réfutées
