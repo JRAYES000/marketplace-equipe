@@ -139,6 +139,8 @@ def self_check():
           {"event_type": "started", "created_at": "2026-12-17T17:17:00Z", "metadata": {}}, {"event_type": "email_bounced", "created_at": "2026-12-18T07:02:00Z", "metadata": {"contact_id": "c2"}}]
     assert first_sent(ev) == {"c1": "2026-12-18T07:01:10.2Z"}
     assert paris("2026-12-18T07:01:10.2Z") == "2026-12-18T08:01:00+01:00" and paris("2026-07-01T07:01:10Z") == "2026-07-01T09:01:00+02:00"
+    d0 = datetime.date(2026, 12, 18)
+    assert {test_sender(k, d0) for k in "ABC"} == set(SENDERS) and {test_sender("A", d0 + datetime.timedelta(days=i)) for i in range(3)} == set(SENDERS)
     print("self-check OK")
 
 
@@ -163,6 +165,11 @@ def lot_campaigns(lot):
 def notion_lot(lot):
     from lib import notion_token, query_all
     return query_all(notion_token(), {"property": "Lot", "select": {"equals": lot}})
+
+
+def test_sender(k, day):
+    """Mailbox of the --test mail: turns with the variant and the day, so no single mailbox carries every test."""
+    return list(SENDERS)[(day.toordinal() + "ABC".index(k)) % len(SENDERS)]
 
 
 def paris_now():
@@ -250,7 +257,8 @@ def charger(path, LOT, WRITE, TEST):
         assert isinstance(seg, dict) and seg.get("id"), ("segment introuvable et non cree", sname, st)
         st, a = call("POST", "segments/%s/add-to-campaign" % seg["id"], {"campaign_id": cid}); print("  contacts rattaches par ce passage:", a.get("added"), "| attendus au total:", len(members))
         if TEST:
-            st, r = call("POST", "campaigns/%s/test-email" % cid, {"recipient": TEST, "account_id": list(SENDERS)[0], "contact_id": members[0]}); print("  test:", st, r.get("message"))
+            box = test_sender(k, datetime.date.today())
+            st, r = call("POST", "campaigns/%s/test-email" % cid, {"recipient": TEST, "account_id": box, "contact_id": members[0]}); print("  test depuis %s:" % SENDERS[box], st, r.get("message"))
         st, d = call("GET", "campaigns/" + cid); d = data(d); st, se = call("GET", "campaigns/%s/senders" % cid); st, pf = call("POST", "campaigns/%s/preflight" % cid, {})
         st, sp = call("GET", "campaigns/%s/steps" % cid); sp = data(sp)
         print("  relecture | statut:", d.get("status"), "| retrait Warmbly:", d.get("unsubscribe_mode"), "| par jour:", d.get("daily_limit"), "| boites:", len(data(se) or []),

@@ -163,3 +163,26 @@ engagement de moyens » (A), « de A à Z » (B), le rappel du budget versé à 
 
 Longueur mesurée le 18/12 sur le lot Test 2 : A 125 à 133 mots, B 116 à 124, C 117 à 124
 (plafond du script : 135).
+
+## Post-scriptum sur les formations, le 18/12/2026 (demande de Julien)
+
+Julien veut mettre en avant le financement des formations, « différenciant fort ». Sa phrase :
+« Nous avons aussi des formations pour maîtriser les outils d'IA, prises en charge par l'État
+(OPCO, France Travail, Régions, ...) », en PS, dernière phrase avant la signature.
+
+Texte posé dans les trois variantes (constante `PS`) : « PS : nous avons aussi des formations pour
+maîtriser les outils d'IA, finançables par un OPCO ou France Travail (organisme de formation :
+Autonomia). »
+
+Trois écarts avec sa phrase, tous tirés du `CLAUDE.md` de CLAUDEAGENCY, à lui de les lever :
+
+- « finançables » et non « prises en charge » : le financement dépend d'un dossier, il n'est pas
+  acquis.
+- « par l'État » retiré : un OPCO est financé par les entreprises, pas par l'État.
+- « Régions » et « ... » retirés : la règle du 16/12/2026 dit « finançable par France Travail ou
+  un OPCO, rien d'autre », et des points de suspension laissent entendre le CPF.
+
+Autonomia est nommée : en prospection à froid, l'OPCO ne se cite qu'avec l'organisme de formation.
+
+Longueur mesurée le 18/12 sur le lot Test 2, PS compris : A 148 à 156 mots, B 139 à 147, C 140 à
+147 (plafond du script : 160). Les mails repassent au-dessus des 125 mots visés le matin.
