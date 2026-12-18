@@ -2,6 +2,11 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 18/12/2026 (1.89.3)
+
+- prospection-domaines-achetes 1.6.0 : un post-scriptum sur les formations finançables par un OPCO ou France Travail (Autonomia nommée) ferme les trois variantes, à la demande de Julien ; le plafond passe à 160 mots.
+- prospection-domaines-achetes 1.5.2 et 1.5.3 : la boîte d'envoi du test tourne entre les trois boîtes ; le texte de la réponse et son tri vont dans Notion ; la base s'appelle « Domaines achetés — Claude Partners ».
+
 ## 18/12/2026 (1.89.0)
 
 - email-prospection 1.0.0 : la skill quitte le compte claude.ai de Julien pour le paquet d'équipe, avec la section « Vente à froid : l'accroche frontale » (décisions du 18/12/2026).
