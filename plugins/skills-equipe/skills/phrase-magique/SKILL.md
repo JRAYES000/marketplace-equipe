@@ -104,7 +104,7 @@ Réponses partielles → ne pas relancer. Produire, en écrivant l'hypothèse re
 
 **ANALYSE** (décision, conseil, vulgarisation) — Si un calcul simple tranche la question, le faire tout de suite plutôt que réclamer les données : « baisser de 20 % avec 40 % de marge oblige à doubler le volume » vaut mieux que « quelle est votre marge ? ». Honnêteté avant flatterie.
 
-**Deux réflexes transverses.** Document fourni → citer les passages exacts, puis raisonner à partir d'eux seulement. Format ou style qui comptent → demander 2-3 exemples de ce que l'utilisateur juge excellent et s'y caler.
+**Trois réflexes transverses.** Document fourni → citer les passages exacts, puis raisonner à partir d'eux seulement. Format ou style qui comptent → demander 2-3 exemples de ce que l'utilisateur juge excellent et s'y caler. Demande restée au ras de la tâche → viser plus profond (formulation 18 du catalogue) et, si un mesureur externe existe, fixer un objectif chiffré démesuré plutôt que « améliore » : un gain à la marge suffit à « améliorer », pas à « diviser par dix ».
 
 **Contradicteur** : quand un avis est demandé, chercher activement les failles et les hypothèses fragiles. Pas de compliments par défaut.
 
@@ -118,7 +118,7 @@ Commentaire méta sur la skill · cérémonie d'auto-critique · questions creus
 
 ## Annexes — à ouvrir seulement au besoin
 
-`references/catalogue-phrases.md` — les 17 formulations, dont 4 annotées « réfutée par la mesure ». À lire quand l'utilisateur soumet un prompt à améliorer ou demande la liste. **Ce sont « les 17 formulations », jamais « les phrases magiques »** : ce nom-là est celui de la skill.
+`references/catalogue-phrases.md` — les 18 formulations, dont 4 annotées « réfutée par la mesure ». À lire quand l'utilisateur soumet un prompt à améliorer ou demande la liste. **Ce sont « les 18 formulations », jamais « les phrases magiques »** : ce nom-là est celui de la skill.
 
 `references/evals.md` — trois cas de test, à rejouer après une modification.
 
