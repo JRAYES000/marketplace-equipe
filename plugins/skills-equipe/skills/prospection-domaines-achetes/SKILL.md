@@ -10,7 +10,7 @@ description: >
   envoyé. Rédaction d'un autre e-mail à froid : email-prospection. Activation manuelle : sur
   demande explicite uniquement, même si un nom de domaine ou la prospection est mentionné.
 metadata:
-  version: '1.5.0'
+  version: '1.5.1'
 ---
 
 # Prospection par achat de domaine
@@ -117,7 +117,7 @@ supposition sur les clients, aucune promesse de santé reprise d'un site de soin
 registre, `"salut": "Bonjour,"`. Apostrophes droites partout.
 
 **Budget de mots** : 135 par mail, texte fixe compris. Il reste aux champs de la ligne (`q`,
-`nom`, `fait`, le domaine) environ 32 mots dans A, 32 dans B, 29 dans C. Viser un `fait` de 10
+`nom`, `fait`, le domaine) environ 24 mots dans A, 32 dans B, 29 dans C. Viser un `fait` de 10
 mots au plus.
 
 ```bash
