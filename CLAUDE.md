@@ -20,6 +20,13 @@ Ce qui reste obligatoire malgré la vitesse :
 - **Tenir le tableau du README à jour** : la version *et* la date de dernière
   mise à jour de chaque skill. La colonne *Version* est le numéro propre à
   chaque skill, pas celui du paquet.
+- **Synchro claude.ai sans clic : une PR de bump seul (18/12/2026).** Après un push
+  direct, ouvrir une PR qui ne change que `version` dans `plugin.json` (patch) et la
+  fusionner une fois `scan` vert : la fiche claude.ai est passée de 1.89.0 à 1.89.2
+  en quelques secondes (PR 14). Contrôle en lecture par le navigateur intégré :
+  `https://claude.ai/plugins/id/skills-equipe%40marketplace-equipe`, chercher
+  `v1.89`. Claude ne peut pas cliquer sur claude.ai : les étapes ci-dessous restent
+  le recours si la PR ne suffit pas.
 - **Resynchroniser après le push, en trois temps.** Un push direct sur `main` ne
   déclenche aucune synchronisation côté claude.ai : la doc officielle réserve la
   synchronisation automatique aux PR fusionnées avec bump de version (« Direct
