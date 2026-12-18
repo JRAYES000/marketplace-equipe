@@ -27,6 +27,8 @@ Nos consultants SEO/GEO, formés à Claude Code, reprennent votre site pour que 
 
 La plupart des agences SEO facturent leur temps, résultats ou pas. J'appelle ça de l'escroquerie.
 
+Ici, le risque est entièrement de notre côté.
+
 Je vous envoie ce que ChatGPT répond ?
 
 """ + END

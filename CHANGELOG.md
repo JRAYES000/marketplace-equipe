@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 18/12/2026 (1.88.6)
+
+- prospection-domaines-achetes 1.5.1 : la phrase « Ici, le risque est entièrement de notre côté. » revient dans la variante A, à la demande de Julien.
+
 ## 18/12/2026 (1.88.5)
 
 - prospection-domaines-achetes 1.5.0 : accroche frontale en première ligne des trois variantes, ton sec, corps ramené à 100-125 mots, objets B et C refaits, à la demande de Julien ; le plafond passe à 135 mots.
