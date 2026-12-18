@@ -2,6 +2,11 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 18/12/2026 (1.88.5)
+
+- prospection-domaines-achetes 1.5.0 : accroche frontale en première ligne des trois variantes, ton sec, corps ramené à 100-125 mots, objets B et C refaits, à la demande de Julien ; le plafond passe à 135 mots.
+- prospection-domaines-achetes 1.4.0 : le suivi des envois, des réponses et des rebonds dans Notion devient automatique (workflow n8n 115, `scripts/suivi_n8n.py`).
+
 ## 18/12/2026 (1.88.4)
 
 - prospection-domaines-achetes 1.3.0 : la phrase de présentation (« Je suis Julien Rayes [...] École Naturo [...] ») sort des trois variantes, à la demande de Julien ; le plafond passe de 200 à 167 mots par e-mail.

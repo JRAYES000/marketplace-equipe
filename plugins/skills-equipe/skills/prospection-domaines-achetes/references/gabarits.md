@@ -137,3 +137,28 @@ nécessaire. Elle est sortie des trois variantes. La signature ajoutée par Warm
   se lit pas comme un écart entre deux journées de domaines.
 - Chaque mail n'a plus qu'un passage en gras (la promesse de paiement au résultat).
 - Le plafond du script passe de 200 à 167 mots, pour laisser la même place aux champs de la ligne.
+
+## Accroche frontale et mails raccourcis, le 18/12/2026 (demande de Julien)
+
+Julien trouvait le style encore trop « rédigé par l'IA » : inutile d'ouvrir en disant qu'on a lu
+le site. Il veut une première phrase qui interrompt, sur un ton un peu familier et agressif. Son
+exemple : « Quelqu'un qui tape "coach sportif à Mouans-Sartoux" sur Google n'a aucune chance de
+vous trouver. J'ai regardé votre site web. »
+
+Ses quatre choix :
+
+- Accroche frontale, affirmée sans nuance : A « Tapez "..." dans ChatGPT. Il cite trois noms.
+  Pas [nom]. », B « Quelqu'un qui tape "..." sur Google n'a aucune chance de vous trouver. »,
+  C « Vos futurs clients suivent déjà vos concurrents sur Instagram et LinkedIn. Pas vous. ».
+- Ces affirmations ne sont vérifiées pour aucune ligne. Julien l'assume : un site de quelques
+  jours n'est presque jamais cité ni classé. Un prospect déjà visible recevra une phrase fausse.
+- Vouvoiement gardé, phrases sèches. Pas de tutoiement.
+- Tout le corps repris au même ton, objets B et C refaits (« Google ne vous connaît pas »,
+  « Vos clients sont chez vos concurrents »), 100 à 125 mots visés.
+
+Ce qui est sorti pour raccourcir, à remettre si Julien le redemande : « Ici, le risque est
+entièrement de notre côté. Vous ne payez que ce que vous gagnez. » (A), « On appelle cela un
+engagement de moyens » (A), « de A à Z » (B), le rappel du budget versé à Google et Meta (B).
+
+Longueur mesurée le 18/12 sur le lot Test 2 : A 117 à 125 mots, B 116 à 124, C 117 à 124
+(plafond du script : 135).
