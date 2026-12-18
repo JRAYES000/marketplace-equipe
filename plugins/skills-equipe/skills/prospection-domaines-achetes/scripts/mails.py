@@ -17,54 +17,54 @@ sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8
 END = 'J\'ai trouvé votre adresse dans le registre public des .fr. Si ça vous dérange, répondez "stop" et je la supprime.'
 A = """{salut}
 
-Quand un client demande à ChatGPT "{q}", l'IA ne cite que quelques noms. Et {nom} n'en fait sans doute pas encore partie.
+Tapez "{q}" dans ChatGPT. Il cite trois noms. Pas {nom}.
 
-J'ai lu {domaine} : {fait}.
+J'ai regardé {domaine} : {fait}. ChatGPT n'en sait rien.
 
-Si un concurrent y figure sans vous, c'est lui qu'on contacte.
+Vos clients lui posent la question, et appellent ceux qu'il cite.
 
-Nos consultants experts SEO/GEO et formés à Claude Code reprennent les sites pour que ChatGPT, Claude et Gemini les citent. **Si vous n'êtes pas mentionné par les moteurs de recherche IA, vous ne payez rien**.
+Nos consultants SEO/GEO, formés à Claude Code, reprennent votre site pour que ChatGPT, Claude et Gemini vous citent. **Si vous n'êtes pas mentionné par les moteurs de recherche IA, vous ne payez rien**.
 
-La plupart des agences SEO facturent leur temps, qu'elles obtiennent des résultats ou non. On appelle cela un engagement de moyens. Personnellement, j'appelle cela de l'escroquerie.
+La plupart des agences SEO facturent leur temps, résultats ou pas. J'appelle ça de l'escroquerie.
 
-Ici, le risque est entièrement de notre côté. Vous ne payez que ce que vous gagnez.
-
-Je vous envoie ce que ChatGPT répond à cette question ?
+Je vous envoie ce que ChatGPT répond ?
 
 """ + END
 B = """{salut}
 
-J'ai lu {domaine} : {fait}. Pourtant, quelqu'un qui tape "{q}" sur Google a peu de chances de vous trouver.
+Quelqu'un qui tape "{q}" sur Google n'a aucune chance de vous trouver.
 
-Le référencement naturel met six mois à agir, au mieux. D'ici là, vos clients vont chez ceux qui apparaissent déjà.
+J'ai regardé {domaine} : {fait}. Personne ne le voit.
 
-La publicité va plus vite, mais elle coûte de plus en plus cher, et quand on ne la maîtrise pas, on crame son budget pour rien.
+Le référencement naturel met six mois, au mieux. La pub va plus vite, mais mal réglée, on crame son budget pour rien.
 
-Nos consultants experts SEA et formés à Claude Code gèrent vos campagnes de A à Z.
+Nos consultants SEA, formés à Claude Code, gèrent vos campagnes Google et Meta.
 
-**Vous ne payez qu'au résultat** : sans demandes de clients, nous ne sommes pas payés. Vous ne réglez que le budget versé à Google et Meta, que vous fixez.
+**Vous ne payez qu'au résultat** : pas de demandes de clients, pas de facture. Le budget pub, c'est vous qui le fixez.
 
-Je vous envoie ce que je lancerais en premier pour {domaine} ?
+Je vous envoie ce que je lancerais en premier ?
 
 """ + END
 C = """{salut}
 
-Je viens de lire {domaine} : {fait}.
+Vos futurs clients suivent déjà vos concurrents sur Instagram et LinkedIn. Pas vous.
 
-Ceux qui pourraient vous envoyer {demande} suivent déjà vos concurrents sur Instagram et LinkedIn. Tant que personne ne va les chercher, c'est à eux qu'ils s'adressent.
+J'ai regardé {domaine} : {fait}. Ceux qui pourraient vous envoyer {demande} ne savent pas que vous existez.
 
-Nous avons développé des agents IA qui vont chercher ces clients chez vos concurrents, sur LinkedIn et Instagram, et vous passent la main dès que quelqu'un répond. Si un concurrent s'équipe avant vous, ce sont vos futurs clients qu'il ira chercher.
+Nos agents IA vont les chercher chez vos concurrents, sur LinkedIn et Instagram, et vous passent la main dès que quelqu'un répond.
 
-**Vous ne payez qu'au résultat** : si ces agents ne vous amènent pas de demandes de clients, vous ne payez rien.
+Si un concurrent s'équipe avant vous, il fera pareil avec vos clients.
+
+**Vous ne payez qu'au résultat** : pas de demandes de clients, pas de facture.
 
 Je vous envoie les concurrents chez qui j'irais chercher vos premiers clients ?
 
 """ + END
-SUBJECT = {"B": "Votre site neuf, vos clients ailleurs", "C": "Vos futurs clients suivent vos concurrents"}   # A: the line's own "objet"
+SUBJECT = {"B": "Google ne vous connaît pas", "C": "Vos clients sont chez vos concurrents"}   # A: the line's own "objet"
 BAN = ["—", "–", "je me permets", "j'espère que", "à votre disposition", "n'hésitez pas", "cpf", "france travail", "compte formation",
        "!", "’", "«", " ", " ", "…", "miracle", "madagascar", "perplexity", "gratuit"]   # curly apostrophe, non-breaking spaces: a hand-typed mail has none
 BAN_WORDS = re.compile(r"(?<![\wÀ-ÿ])suite à(?![\wÀ-ÿ])")          # "ensuite à" is fine
-CAP = 167
+CAP = 135
 KEYS = ("domaine", "salut", "q", "nom", "fait", "objet", "demande")
 TPL = {"A": A, "B": B, "C": C}
 
@@ -116,8 +116,8 @@ def self_check():
     row = dict(domaine="exemple.fr", salut="Bonjour,", q="un plombier à Lyon", nom="votre nom", fait="dépannage et chauffage à Lyon", objet="ChatGPT et votre plomberie", demande="une demande de devis")
     m, bad = build(row)
     assert not bad and set(m) == {"A", "B", "C"}
-    assert "a peu de chances de vous trouver" in m["B"][1] and "Google et Meta" in m["B"][1] and "Google et Meta" not in m["A"][1] and all("Naturo" not in v[1] and "Je suis" not in v[1] for v in m.values())
-    assert "agents IA qui vont chercher" in m["C"][1] and "Instagram" in m["C"][1] and m["B"][0] == SUBJECT["B"] and m["A"][0] == row["objet"]
+    assert "aucune chance de vous trouver" in m["B"][1] and "Google et Meta" in m["B"][1] and "Google et Meta" not in m["A"][1] and all("Naturo" not in v[1] and "Je suis" not in v[1] for v in m.values())
+    assert "agents IA vont les chercher" in m["C"][1] and "Instagram" in m["C"][1] and m["B"][0] == SUBJECT["B"] and m["A"][0] == row["objet"]
     assert all("Ce que vous recevez" not in v[1] and v[1].count("**") == 2 for v in m.values())
     for wrong in (dict(row, fait="une offre CPF"), dict(row, objet="Trop long " * 6), dict(row, q=""), dict(row, fait="suite à un sinistre"), dict(row, fait="mot " * 40)):
         assert build(wrong)[1], "self-check: un mail fautif est passe"

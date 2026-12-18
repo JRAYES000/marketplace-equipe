@@ -10,7 +10,7 @@ description: >
   envoyé. Rédaction d'un autre e-mail à froid : email-prospection. Activation manuelle : sur
   demande explicite uniquement, même si un nom de domaine ou la prospection est mentionné.
 metadata:
-  version: '1.3.0'
+  version: '1.5.0'
 ---
 
 # Prospection par achat de domaine
@@ -41,6 +41,9 @@ accord explicite, donné après avoir vu les tests, et cet accord ne vaut que po
   foi).
 - **Aucune phrase de présentation dans le corps** (décision de Julien du 18/12/2026) : ni « Je
   suis Julien Rayes », ni la preuve École Naturo. La signature dit qui écrit.
+- **L'accroche ouvre le mail et frappe** (décision de Julien du 18/12/2026) : une affirmation
+  frontale sur ce que le prospect perd, avant toute mention du site. « J'ai regardé » vient en
+  deuxième ligne, jamais « J'ai lu ». Vouvoiement, phrases sèches, 100 à 125 mots.
 - `docs/prospection/protocole-envoi.md` fait foi pour l'envoi : 8 e-mails par jour et par boîte,
   coupure à 5 % de rebond, une ligne au journal des vagues le jour du démarrage, relevés à 24 h
   et à 72 h.
@@ -113,8 +116,8 @@ en tête de `scripts/mails.py`). Chaque champ reprend un fait visible sur le sit
 supposition sur les clients, aucune promesse de santé reprise d'un site de soin. Sans prénom au
 registre, `"salut": "Bonjour,"`. Apostrophes droites partout.
 
-**Budget de mots** : 167 par mail, texte fixe compris. Il reste aux champs de la ligne (`q`,
-`nom`, `fait`, le domaine) environ 25 mots dans A, 31 dans B, 44 dans C. Viser un `fait` de 10
+**Budget de mots** : 135 par mail, texte fixe compris. Il reste aux champs de la ligne (`q`,
+`nom`, `fait`, le domaine) environ 32 mots dans A, 32 dans B, 29 dans C. Viser un `fait` de 10
 mots au plus.
 
 ```bash
@@ -171,12 +174,16 @@ Une fois le démarrage fait sur son accord :
    taux cumulé des trois campagnes. Au-delà de 5 %, les arrêter le jour même et le dire à
    Julien. Le garde-fou de Warmbly ne suffit pas sur un petit lot (il attend 10 envois par
    campagne).
-3. `python scripts/warmbly.py envois "Nom du lot" --write` après chaque journée d'envoi : l'heure
-   de départ de chaque mail (heure de Paris, lue dans les journaux Warmbly) va dans la colonne
-   « Date d'envoi », et la ligne passe en « Contacté » si elle était encore « À qualifier » ou
-   « À contacter ». Le scénario appliqué se lit dans « Variante ». La commande se rejoue sans
-   risque : une ligne à jour n'est pas réécrite. `base.py statut` reste pour un statut posé à
-   la main sur tout un lot.
+3. **Le suivi dans Notion est automatique** (workflow n8n 115, toutes les heures à la minute 5,
+   `scripts/suivi_n8n.py`) : heure de départ de chaque mail dans « Date d'envoi » (heure de
+   Paris) et ligne en « Contacté » ; « Réponse le » et « Répondu » dès qu'une réponse est datée
+   dans Warmbly ; « Rebond » coché si le mail revient. Il suit toute ligne qui porte une
+   « Variante » et dont la campagne s'appelle « Domaines … » : un nouveau lot n'y demande rien.
+   Il échoue sans rien écrire si la lettre de la campagne d'envoi diffère de la « Variante ».
+   Le report d'une réponse et d'un rebond n'a pas encore été vu sur un cas réel (18/12/2026) :
+   à contrôler à la première réponse. `python scripts/warmbly.py envois "Nom du lot" --write`
+   reste pour forcer un lot à la main, `base.py statut` pour un statut posé sur tout un lot.
+   « Intéressé » et « Pas intéressé » se posent à la main, à la lecture de la réponse.
 4. Un « stop » en réponse : lire les trois boîtes d'envoi chaque jour d'envoi ; passer la ligne
    en « Ne pas contacter » ; vérifier que l'adresse est dans la liste de suppression de Warmbly
    (`GET suppressions`), sinon l'y ajouter dans l'interface. La suppression automatique sur
@@ -202,7 +209,8 @@ test : en dessous d'une centaine de lignes par variante, un écart entre A, B et
 
 ## Vues Notion
 
-« Vue courte », « Tout », « Mails de test » (filtre sur le lot). Une nouvelle colonne apparaît
-dans toutes les vues : la masquer là où elle gêne, par l'API interne de Notion depuis Claude in
-Chrome (`saveTransactionsFanout` sur `format.table_properties`), l'API publique ne règle pas les
-vues.
+« Vue courte », « Tout », « Mails de test » (filtre sur le lot), « Test A/B/C » (lignes qui
+portent une variante, groupées par variante : c'est là que se compare le taux de réponse de A,
+B et C). Une nouvelle colonne apparaît dans toutes les vues : la masquer là où elle gêne avec
+Composio (`NOTION_RETRIEVE_VIEW`, puis `NOTION_UPDATE_VIEW` en renvoyant toute la liste
+`configuration.properties`, vérifié le 18/12/2026).
