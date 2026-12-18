@@ -2,7 +2,7 @@
 name: prospection-domaines-achetes
 disable-model-invocation: true
 description: >
-  Ajoute un lot de nouvelles lignes à la base Notion « Domaines achetés — Claude Agency » : liste
+  Ajoute un lot de nouvelles lignes à la base Notion « Domaines achetés — Claude Partners » : liste
   quotidienne AFNIC des .fr créés, e-mail du titulaire lu au registre, vérification ZeroBounce,
   lecture du site, trois variantes de premier e-mail (A, B, C) et chargement du lot en brouillon
   dans Warmbly. Sur demande explicite de Julien seulement, pour « ajoute des lignes à la base des
@@ -10,7 +10,7 @@ description: >
   envoyé. Rédaction d'un autre e-mail à froid : email-prospection. Activation manuelle : sur
   demande explicite uniquement, même si un nom de domaine ou la prospection est mentionné.
 metadata:
-  version: '1.5.1'
+  version: '1.6.0'
 ---
 
 # Prospection par achat de domaine
@@ -38,7 +38,10 @@ accord explicite, donné après avoir vu les tests, et cet accord ne vaut que po
 - **Interdits dans tout e-mail** : CPF, Mon Compte Formation, France Travail, Madagascar,
   Perplexity, « miracle », « gratuit », point d'exclamation, « suite à », tiret long, apostrophe
   courbe, guillemets français, espace insécable (liste `BAN` de `scripts/mails.py`, qui fait
-  foi).
+  foi). Seule exception : le post-scriptum fixe sur les formations (constante `PS`).
+- **Post-scriptum sur les formations** (demande de Julien du 18/12/2026), après la question,
+  avant la signature : « finançables par un OPCO ou France Travail », avec Autonomia nommée
+  comme organisme de formation. Jamais « pris en charge par l'État », ni Régions, ni CPF.
 - **Aucune phrase de présentation dans le corps** (décision de Julien du 18/12/2026) : ni « Je
   suis Julien Rayes », ni la preuve École Naturo. La signature dit qui écrit.
 - **L'accroche ouvre le mail et frappe** (décision de Julien du 18/12/2026) : une affirmation
@@ -116,8 +119,8 @@ en tête de `scripts/mails.py`). Chaque champ reprend un fait visible sur le sit
 supposition sur les clients, aucune promesse de santé reprise d'un site de soin. Sans prénom au
 registre, `"salut": "Bonjour,"`. Apostrophes droites partout.
 
-**Budget de mots** : 135 par mail, texte fixe compris. Il reste aux champs de la ligne (`q`,
-`nom`, `fait`, le domaine) environ 24 mots dans A, 32 dans B, 29 dans C. Viser un `fait` de 10
+**Budget de mots** : 160 par mail, texte fixe et post-scriptum compris. Il reste aux champs de la ligne (`q`,
+`nom`, `fait`, le domaine) environ 26 mots dans A, 34 dans B, 31 dans C. Viser un `fait` de 10
 mots au plus.
 
 ```bash
@@ -144,6 +147,7 @@ python scripts/warmbly.py charger <scratch>/lot.json "Nom du lot" --write --test
 
 Crée les contacts, puis **une campagne en brouillon par variante**, y rattache les contacts,
 envoie un test par variante et relit : statut, boîtes, corps identique, audience égale au lot.
+La boîte d'envoi du test tourne avec la variante et le jour (`.eu`, `.org`, `.online`).
 Lire ensuite les tests dans la boîte : gras, prénom, signature, ligne « stop », dossier d'arrivée.
 
 - **Gabarit modifié** (`mails.py`) : `mails.py --write`, puis relancer `charger --write --test`.
@@ -176,7 +180,7 @@ Une fois le démarrage fait sur son accord :
    campagne).
 3. **Le suivi dans Notion est automatique** (workflow n8n 115, toutes les heures à la minute 5,
    `scripts/suivi_n8n.py`) : heure de départ de chaque mail dans « Date d'envoi » (heure de
-   Paris) et ligne en « Contacté » ; « Réponse le » et « Répondu » dès qu'une réponse est datée
+   Paris) et ligne en « Contacté » ; « Réponse le », « Répondu » et texte de la réponse (colonne « Réponse ») dès qu'une réponse est datée, puis statut trié par Claude Haiku (Intéressé, Pas intéressé, Ne pas contacter + liste de suppression Warmbly ; Répondu si rien ne tranche)
    dans Warmbly ; « Rebond » coché si le mail revient. Il suit toute ligne qui porte une
    « Variante » et dont la campagne s'appelle « Domaines … » : un nouveau lot n'y demande rien.
    Il échoue sans rien écrire si la lettre de la campagne d'envoi diffère de la « Variante ».

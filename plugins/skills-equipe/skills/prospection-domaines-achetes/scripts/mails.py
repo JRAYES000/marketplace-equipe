@@ -15,6 +15,7 @@ import json, random, re, sys, time
 sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 
 END = 'J\'ai trouvé votre adresse dans le registre public des .fr. Si ça vous dérange, répondez "stop" et je la supprime.'
+PS = "PS : nous avons aussi des formations pour maîtriser les outils d'IA, finançables par un OPCO ou France Travail (organisme de formation : Autonomia)."   # the only place where France Travail may appear
 A = """{salut}
 
 Tapez "{q}" dans ChatGPT. Il cite trois noms. Pas {nom}.
@@ -31,7 +32,7 @@ Ici, le risque est entièrement de notre côté.
 
 Je vous envoie ce que ChatGPT répond ?
 
-""" + END
+""" + PS + "\n\n" + END
 B = """{salut}
 
 Quelqu'un qui tape "{q}" sur Google n'a aucune chance de vous trouver.
@@ -46,7 +47,7 @@ Nos consultants SEA, formés à Claude Code, gèrent vos campagnes Google et Met
 
 Je vous envoie ce que je lancerais en premier ?
 
-""" + END
+""" + PS + "\n\n" + END
 C = """{salut}
 
 Vos futurs clients suivent déjà vos concurrents sur Instagram et LinkedIn. Pas vous.
@@ -61,12 +62,12 @@ Si un concurrent s'équipe avant vous, il fera pareil avec vos clients.
 
 Je vous envoie les concurrents chez qui j'irais chercher vos premiers clients ?
 
-""" + END
+""" + PS + "\n\n" + END
 SUBJECT = {"B": "Google ne vous connaît pas", "C": "Vos clients sont chez vos concurrents"}   # A: the line's own "objet"
 BAN = ["—", "–", "je me permets", "j'espère que", "à votre disposition", "n'hésitez pas", "cpf", "france travail", "compte formation",
        "!", "’", "«", " ", " ", "…", "miracle", "madagascar", "perplexity", "gratuit"]   # curly apostrophe, non-breaking spaces: a hand-typed mail has none
 BAN_WORDS = re.compile(r"(?<![\wÀ-ÿ])suite à(?![\wÀ-ÿ])")          # "ensuite à" is fine
-CAP = 135
+CAP = 160
 KEYS = ("domaine", "salut", "q", "nom", "fait", "objet", "demande")
 TPL = {"A": A, "B": B, "C": C}
 
@@ -88,7 +89,7 @@ def build(row):
     out, bad = {}, []
     for k, t in TPL.items():
         subject, body = SUBJECT.get(k, row["objet"]), t.format(**row)
-        text, words = body.replace("**", ""), count(body)
+        text, words = body.replace("**", "").replace(PS, ""), count(body)   # bans are checked outside the fixed PS
         hits = [b for b in BAN if b in text.lower() or b in subject.lower()] + (["suite à"] if BAN_WORDS.search(text.lower() + " " + subject.lower()) else [])
         if words > CAP: bad.append("%s | %s | %d mots, %d de trop" % (row["domaine"], k, words, words - CAP))
         if hits: bad.append("%s | %s | interdits %s" % (row["domaine"], k, hits))
@@ -120,6 +121,7 @@ def self_check():
     assert not bad and set(m) == {"A", "B", "C"}
     assert "aucune chance de vous trouver" in m["B"][1] and "Google et Meta" in m["B"][1] and "Google et Meta" not in m["A"][1] and all("Naturo" not in v[1] and "Je suis" not in v[1] for v in m.values())
     assert "agents IA vont les chercher" in m["C"][1] and "Instagram" in m["C"][1] and m["B"][0] == SUBJECT["B"] and m["A"][0] == row["objet"]
+    assert all(PS in v[1] and v[1].index(PS) < v[1].index(END) for v in m.values()) and build(dict(row, fait="inscrits à France Travail"))[1]
     assert all("Ce que vous recevez" not in v[1] and v[1].count("**") == 2 for v in m.values())
     for wrong in (dict(row, fait="une offre CPF"), dict(row, objet="Trop long " * 6), dict(row, q=""), dict(row, fait="suite à un sinistre"), dict(row, fait="mot " * 40)):
         assert build(wrong)[1], "self-check: un mail fautif est passe"
