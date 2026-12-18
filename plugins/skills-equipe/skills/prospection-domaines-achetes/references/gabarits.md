@@ -1,6 +1,7 @@
-# Les trois variantes du premier e-mail
+# Les variantes du premier e-mail
 
-Le texte exact vit dans `scripts/mails.py` (constantes `A`, `B`, `C`, `SUBJECT`, `END`). Cette page
+Le texte exact vit dans `scripts/mails.py` (constantes `A`, `B`, `C`, `D`, `SUBJECT`, `END`). La variante D,
+ajoutée le 18/12/2026, est décrite en fin de page. Cette page
 dit ce que chaque variante vend et ce qui ne se modifie pas sans Julien.
 
 | Variante | Service | Ouverture | Question finale |
@@ -186,3 +187,36 @@ Autonomia est nommée : en prospection à froid, l'OPCO ne se cite qu'avec l'org
 
 Longueur mesurée le 18/12 sur le lot Test 2, PS compris : A 148 à 156 mots, B 139 à 147, C 140 à
 147 (plafond du script : 160). Les mails repassent au-dessus des 125 mots visés le matin.
+
+## Variante D, très courte, le 18/12/2026 (demande de Julien)
+
+Julien a demandé une quatrième variante « très courte, en une ou deux phrases, qui va à l'essentiel »,
+fondée sur quatre pages de conseils (Woodpecker, LeadsMonky, Zendesk, un fil LinkedIn). Quatre approches
+lui ont été proposées ; il a retenu « quelque chose d'utile » (gabarit *something useful* de Zendesk,
+objet court en minuscules et une seule demande de LeadsMonky), **sans PS**, à tester **dans Test 2**.
+Aucune de ces sources ne donne un taux de réponse mesuré par gabarit : ce sont des usages, pas des preuves.
+
+Texte (constante `D`, objet fixe « votre site dans ChatGPT ») :
+
+> Bonjour,
+>
+> J'ai tapé "<q>" dans Google et dans ChatGPT : <domaine> n'apparaît dans aucun des deux.
+>
+> Je vous envoie les deux captures ?
+
+Puis la signature et la ligne « stop », comme les autres. Ni gras, ni PS, ni offre, ni prix : la réponse
+attendue est « oui », l'offre vient après.
+
+Ce qui la distingue de A, B, C : ces trois-là affirment sans vérifier (choix assumé de Julien le 18/12).
+D dit « j'ai tapé » et promet deux captures : c'est un fait daté, donc **vérifié pour chaque ligne**
+avant d'écrire `verif_d` (procédure dans `SKILL.md`, étape 4). Une ligne trouvée dans la carte Google,
+dans un annuaire à son nom ou citée par ChatGPT reste en A, B ou C.
+
+Mesure du 18/12/2026 sur Test 2 (OpenSEO, France, ordinateur, première page) : 31 lignes sondées sur
+Google, 22 absentes, 9 présentes (carte Google ou résultat à leur nom) ; 12 des 22 passées dans ChatGPT,
+toutes absentes de la réponse. 11 lignes en D (4 venues de A, 4 de B, 3 de C) ; le lot devient
+A 12, B 11, C 12, D 11. Longueur de D : 44 à 50 mots.
+
+Limites à dire à Julien à chaque lot : « dans aucun des deux » repose sur la première page de Google et
+sur une seule réponse de ChatGPT, qui varie d'une fois à l'autre ; qui répond « oui » attend deux
+vraies captures, à refaire à la main ce jour-là.

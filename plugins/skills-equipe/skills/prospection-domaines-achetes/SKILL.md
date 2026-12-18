@@ -4,13 +4,13 @@ disable-model-invocation: true
 description: >
   Ajoute un lot de nouvelles lignes à la base Notion « Domaines achetés — Claude Partners » : liste
   quotidienne AFNIC des .fr créés, e-mail du titulaire lu au registre, vérification ZeroBounce,
-  lecture du site, trois variantes de premier e-mail (A, B, C) et chargement du lot en brouillon
+  lecture du site, variantes de premier e-mail (A, B, C, et D très courte) et chargement du lot en brouillon
   dans Warmbly. Sur demande explicite de Julien seulement, pour « ajoute des lignes à la base des
   domaines », « nouveau lot de domaines achetés », « prépare un lot de domaines ». Rien n'est
   envoyé. Rédaction d'un autre e-mail à froid : email-prospection. Activation manuelle : sur
   demande explicite uniquement, même si un nom de domaine ou la prospection est mentionné.
 metadata:
-  version: '1.6.0'
+  version: '1.7.0'
 ---
 
 # Prospection par achat de domaine
@@ -19,7 +19,7 @@ Un lot = des domaines .fr créés un jour donné, dont le titulaire a laissé un
 registre, contactés à J+7. Base Notion : page « Prospection par achat de domaine », base
 `439e7fe5-dbf8-8162-b9d9-faca2ee76c75`. Contexte et mesures du test : `docs/prospection/plan-signal-nouveaux-domaines.md`.
 
-**Rien ne part d'ici.** La skill s'arrête à trois campagnes Warmbly en brouillon et à un test reçu
+**Rien ne part d'ici.** La skill s'arrête aux campagnes Warmbly en brouillon (une par variante) et à un test reçu
 par Julien. Le démarrage (`POST campaigns/<id>/start`) n'est dans aucun script : il demande son
 accord explicite, donné après avoir vu les tests, et cet accord ne vaut que pour ce lot.
 
@@ -123,14 +123,30 @@ registre, `"salut": "Bonjour,"`. Apostrophes droites partout.
 `nom`, `fait`, le domaine) environ 26 mots dans A, 34 dans B, 31 dans C. Viser un `fait` de 10
 mots au plus.
 
+**Variante D, sur preuve seulement** (Julien, 18/12/2026). Deux phrases, sans PS ni gras : « J'ai tapé
+"<q>" dans Google et dans ChatGPT : <domaine> n'apparaît dans aucun des deux. Je vous envoie les deux
+captures ? ». Elle affirme un fait, donc il se vérifie ligne par ligne, le jour où le lot se prépare :
+
+1. Google : MCP OpenSEO `get_serp_results` sur `q` (projet claudeagency.fr, France). Ni le domaine ni
+   le nom de l'entreprise dans les dix premiers résultats, la carte Google, ni un extrait d'annuaire.
+2. ChatGPT : `explore_prompt` sur `q`, mot pour mot. Ni cité dans le texte, ni dans les sources.
+3. Les deux sont vrais : ajouter `"verif_d": "AAAA-MM-JJ"` à la ligne de `lot.json`. `mails.py` la
+   passe alors en D ; sans ce champ, aucune ligne ne reçoit D. Un seul des deux est faux : pas de D.
+
+La vérification porte sur la première page de Google, pas au-delà : le dire à Julien. Garder l'adresse
+`prompt-explorer` rendue par `explore_prompt` : c'est la source des « deux captures » à envoyer à qui
+répond. Mesure du 18/12 sur Test 2 : 22 lignes sur 31 sondées étaient absentes de Google.
+
 ```bash
 python scripts/mails.py <scratch>/lot.json "Nom du lot"
 ```
 
 Le script liste d'un coup toutes les lignes fautives (trop longue, mot interdit, objet hors de 3
-à 8 mots) et le budget restant. Lire les trois exemples, puis `--write` : il refuse une ligne
+à 8 mots) et le budget restant. Lire les exemples, puis `--write` : il refuse une ligne
 absente de la base, non « Valide » ou déjà rangée dans un autre lot, écrit les six colonnes
-(« Objet A » à « Mail C ») et le lot, répartit A, B, C à parts égales, puis relit.
+(« Objet A » à « Mail C ») et le lot, répartit A, B, C à parts égales, puis relit. Une ligne
+qui porte `verif_d` reçoit en plus « Objet D » et « Mail D » (colonnes créées au besoin) et passe
+en variante D, même si elle avait déjà A, B ou C.
 
 `lot.json` perdu ou base modifiée à la main : `python scripts/mails.py --export "Nom du lot" <scratch>/lot.json`
 le reconstruit depuis les mails de Notion.
@@ -148,6 +164,9 @@ python scripts/warmbly.py charger <scratch>/lot.json "Nom du lot" --write --test
 Crée les contacts, puis **une campagne en brouillon par variante**, y rattache les contacts,
 envoie un test par variante et relit : statut, boîtes, corps identique, audience égale au lot.
 La boîte d'envoi du test tourne avec la variante et le jour (`.eu`, `.org`, `.online`).
+Une ligne dont la variante a changé dans Notion (passage en D) : son contact est supprimé puis
+recréé sous la nouvelle variante, seule façon de le sortir de son ancienne campagne. Possible tant
+que tout le lot est en brouillon ; l'audience relue de chaque campagne le confirme.
 Lire ensuite les tests dans la boîte : gras, prénom, signature, ligne « stop », dossier d'arrivée.
 
 - **Gabarit modifié** (`mails.py`) : `mails.py --write`, puis relancer `charger --write --test`.
@@ -175,7 +194,7 @@ Une fois le démarrage fait sur son accord :
 
 1. Ajouter la ligne du jour au « Journal des vagues » de `docs/prospection/protocole-envoi.md`.
 2. `python scripts/warmbly.py journaux "Nom du lot"` à 24 h et à 72 h : mails partis, rebonds,
-   taux cumulé des trois campagnes. Au-delà de 5 %, les arrêter le jour même et le dire à
+   taux cumulé des campagnes du lot. Au-delà de 5 %, les arrêter le jour même et le dire à
    Julien. Le garde-fou de Warmbly ne suffit pas sur un petit lot (il attend 10 envois par
    campagne).
 3. **Le suivi dans Notion est automatique** (workflow n8n 115, toutes les heures à la minute 5,
@@ -198,7 +217,7 @@ Une fois le démarrage fait sur son accord :
 Critères à reprendre un par un, sortie brute à l'appui : lignes ajoutées et relues ; toutes les
 adresses du lot en « Valide » ; date du contrôle des sites = jour de l'envoi ; mails identiques
 au texte écrit ; campagnes en brouillon, audience égale au lot, test lu. Rappeler la taille du
-test : en dessous d'une centaine de lignes par variante, un écart entre A, B et C ne prouve rien.
+test : en dessous d'une centaine de lignes par variante, un écart entre A, B, C et D ne prouve rien.
 
 ## Compteur et secteur (17/12/2026)
 
