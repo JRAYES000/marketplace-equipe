@@ -7,7 +7,8 @@ usage: python warmbly.py charger lot.json "Nom du lot" [--write] [--test adresse
        python warmbly.py --self-check
 
 charger: contacts, then one DRAFT campaign per variant (body, senders, settings set again at each run,
-so a rerun after a change of mails.py updates the drafts). Refuses to write anything once a campaign
+so a rerun after a change of mails.py updates the drafts). A contact whose variant changed in Notion is
+deleted and created again under its new variant: the only way to take it out of its former campaign. Refuses to write anything once a campaign
 of the lot has left "draft". lot.json is the file of step 4; e-mail, variant and verdict come from Notion.
 Key of the Claude Agency space: ~/.ssh/warmbly_claudeagency_api_key.txt (never printed). 60 requests a minute.
 """
@@ -19,7 +20,8 @@ SENDERS = {"307b9c4b-73c5-48b5-a43a-b7d4e2e6a866": ".eu", "d8a2b6aa-3f42-4148-9b
 PER_DAY = 8                                  # docs/prospection/protocole-envoi.md: 8 a day per mailbox
 SAL = "{{if .FirstName}}Bonjour {{.FirstName}},{{else}}Bonjour,{{end}}"
 FIELDS = dict(salut=SAL, q="{{.da_question}}", nom="{{.da_nom}}", domaine="{{.domaine}}", fait="{{.da_fait}}", demande="{{.da_demande}}")
-LABEL = {"A": "référencement IA", "B": "pub, douleur", "C": "agents prospection"}
+LABEL = {"A": "référencement IA", "B": "pub, douleur", "C": "agents prospection", "D": "deux captures"}
+VARIANTS = "ABCD"
 SIGN = "**Julien Rayes**\nClaude Agency"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -54,9 +56,9 @@ def mails_ns():
 
 
 def templates():
-    """Subject and bodies of the three variants, taken from mails.py so both steps always send the same text."""
+    """Subject and bodies of the variants, taken from mails.py so both steps always send the same text."""
     ns, out = mails_ns(), {}
-    for k in "ABC":
+    for k in VARIANTS:
         t = ns[k].format(**FIELDS)
         head, end = t.rsplit("\n\n", 1)                      # signature before the final "stop" line
         t = head + "\n\n" + SIGN + "\n\n" + end
@@ -125,7 +127,9 @@ def paris(iso):
 
 def self_check():
     t = templates()
-    assert set(t) == {"A", "B", "C"} and all("{{.da_fait}}" in v[1] and "<b>" in v[2] and "**" not in v[2] for v in t.values())
+    assert set(t) == set(VARIANTS) and all(("{{.da_fait}}" in v[1]) == (k != "D") and "<b>" in v[2] and "**" not in v[2] for k, v in t.items())
+    assert t["D"][0] == "votre site dans ChatGPT" and "{{.da_question}}" in t["D"][1] and "{{.domaine}}" in t["D"][1] and "PS :" not in t["D"][1] and t["D"][2].count("<b>") == 1
+    assert t["D"][1].rstrip().endswith("je la supprime.") and "Julien Rayes\nClaude Agency" in t["D"][1] and len(camp_name("Test 2", "D").encode()) <= 50
     assert t["A"][0] == "{{.objet}}" and "{{" not in t["B"][0] and "{{" not in t["C"][0] and "{nom2}" not in t["B"][1]
     assert t["A"][1].rstrip().endswith('je la supprime.') and "Julien Rayes\nClaude Agency" in t["A"][1]
     row = dict(email="a@b.fr", salut="Bonjour Max,", variante="B", domaine="b.fr", objet="o", q="q", nom="votre nom", fait="f", demande="d")
@@ -140,7 +144,7 @@ def self_check():
     assert first_sent(ev) == {"c1": "2026-12-18T07:01:10.2Z"}
     assert paris("2026-12-18T07:01:10.2Z") == "2026-12-18T08:01:00+01:00" and paris("2026-07-01T07:01:10Z") == "2026-07-01T09:01:00+02:00"
     d0 = datetime.date(2026, 12, 18)
-    assert {test_sender(k, d0) for k in "ABC"} == set(SENDERS) and {test_sender("A", d0 + datetime.timedelta(days=i)) for i in range(3)} == set(SENDERS)
+    assert {test_sender(k, d0) for k in VARIANTS} == set(SENDERS) and {test_sender("A", d0 + datetime.timedelta(days=i)) for i in range(3)} == set(SENDERS)
     print("self-check OK")
 
 
@@ -159,7 +163,7 @@ def all_campaigns():
 
 def lot_campaigns(lot):
     """Campaigns of the lot by variant, matched on the start of the name so a new label never makes a duplicate."""
-    return {k: c for c in all_campaigns() for k in "ABC" if str(c.get("name", "")).startswith("Domaines %s - %s" % (lot, k))}
+    return {k: c for c in all_campaigns() for k in VARIANTS if str(c.get("name", "")).startswith("Domaines %s - %s" % (lot, k))}
 
 
 def notion_lot(lot):
@@ -169,7 +173,7 @@ def notion_lot(lot):
 
 def test_sender(k, day):
     """Mailbox of the --test mail: turns with the variant and the day, so no single mailbox carries every test."""
-    return list(SENDERS)[(day.toordinal() + "ABC".index(k)) % len(SENDERS)]
+    return list(SENDERS)[(day.toordinal() + VARIANTS.index(k)) % len(SENDERS)]
 
 
 def paris_now():
@@ -188,8 +192,9 @@ def charger(path, LOT, WRITE, TEST):
         assert r["domaine"] in N, ("absent du lot Notion", r["domaine"])
         assert plain(N[r["domaine"]]["Vérification"]) == "Valide", ("adresse non Valide", r["domaine"])
         r["email"], r["variante"] = plain(N[r["domaine"]]["E-mail"]).strip().lower(), plain(N[r["domaine"]]["Variante"])
-        assert r["variante"] in ("A", "B", "C") and "@" in r["email"], ("variante ou adresse manquante", r["domaine"])
-    print("lot:", LOT, "| lignes:", len(ROWS), "| variantes:", {k: sum(1 for r in ROWS if r["variante"] == k) for k in "ABC"})
+        assert r["variante"] in tuple(VARIANTS) and "@" in r["email"], ("variante ou adresse manquante", r["domaine"])
+        assert r["variante"] != "D" or str(r.get("verif_d", "")).strip(), ("variante D sans \"verif_d\" dans lot.json : les deux recherches ne sont pas attestees", r["domaine"])
+    print("lot:", LOT, "| lignes:", len(ROWS), "| variantes:", {k: sum(1 for r in ROWS if r["variante"] == k) for k in VARIANTS})
 
     # 0. nothing is written once a campaign of the lot has left "draft"
     have = lot_campaigns(LOT)
@@ -197,7 +202,7 @@ def charger(path, LOT, WRITE, TEST):
     if live: sys.exit("ARRET, rien n'est ecrit : campagne(s) du lot hors brouillon %s. Un lot demarre ne se recharge pas : nouvelles lignes = nouveau nom de lot." % live)
 
     # 1. contacts: one request per contact (a {"contacts": [...]} batch is refused with "Invalid email address")
-    ids, created, known, diverge, other, failed = {}, 0, 0, [], [], []
+    ids, created, known, diverge, other, failed, moved = {}, 0, 0, [], [], [], 0
     for r in ROWS:
         st, x = call("GET", "contacts/lookup?email=" + urllib.parse.quote(r["email"]))
         hit = (x.get("contact") or x.get("data")) if isinstance(x, dict) else None   # the answer is {"contact": {...}}
@@ -207,16 +212,28 @@ def charger(path, LOT, WRITE, TEST):
             if (hit.get("custom_fields") or {}).get("lot") != LOT: other.append(r["domaine"]); continue
             ids[r["domaine"]] = hit["id"]
             d = stale(hit, contact(r, LOT))
-            if d: diverge.append((r["domaine"], d))
-            continue
+            if d != ["variante"]:
+                if d: diverge.append((r["domaine"], d))
+                continue
+            # Only the variant changed, and every campaign of the lot is still a draft (step 0): the contact is deleted, which
+            # takes it out of its former campaign (no route removes one contact from a campaign), then created again below.
+            moved += 1
+            if not WRITE: continue
+            std, _ = call("DELETE", "contacts/" + hit["id"])
+            stl, x = call("GET", "contacts/lookup?email=" + urllib.parse.quote(r["email"]))
+            gone = stl == 404 or (stl == 200 and not ((x.get("contact") or x.get("data")) if isinstance(x, dict) else None))
+            if std not in (200, 204) or not gone: sys.exit("ARRET : contact non supprime (%s, relecture %s) pour %s. Rien d'autre n'est touche." % (std, stl, r["domaine"]))
+            del ids[r["domaine"]]; known -= 1; st = 404
         if st not in (200, 404): sys.exit("ARRET : recherche du contact en echec (%s) pour %s. Relancer plus tard." % (st, r["domaine"]))
         if not WRITE: continue
         st, x = call("POST", "contacts", contact(r, LOT))
         x = x[0] if isinstance(x, list) and x else data(x) if isinstance(x, dict) else {}
         x = x[0] if isinstance(x, list) and x else x
         if st in (200, 201) and isinstance(x, dict) and x.get("id"): created += 1; ids[r["domaine"]] = x["id"]
-        else: failed.append((r["domaine"], st))
-    print("contacts deja dans Warmbly:", known, "| crees:", created)
+        else:
+            failed.append((r["domaine"], st))
+            if moved: sys.exit("ARRET : contact supprime mais non recree %s. Relancer : il sera cree comme un contact neuf." % failed)
+    print("contacts deja dans Warmbly:", known, "| crees:", created, "| changes de variante (supprimes puis recrees):", moved, "" if WRITE or not moved else "(a faire avec --write)")
     for d in other: print("  deja dans Warmbly sous un autre lot, hors de ce chargement:", d)
     for d, keys in diverge: print("  champs differents de lot.json:", d, keys)
     if diverge: sys.exit("ARRET : Warmbly enverrait les anciens champs. Aucune route sure ne modifie un contact (PATCH contacts agit en masse) : corriger ces contacts dans l'interface Warmbly, puis relancer.")
@@ -226,7 +243,7 @@ def charger(path, LOT, WRITE, TEST):
     # 2. one draft campaign per variant; body, senders and settings are set again at each run
     T = templates()
     st, segs = call("GET", "segments"); segs = {s.get("name"): s for s in (data(segs) or [])} if st == 200 else {}
-    for k in "ABC":
+    for k in VARIANTS:
         members = [ids[r["domaine"]] for r in ROWS if r["variante"] == k and r["domaine"] in ids]
         if not members: continue
         name = camp_name(LOT, k)
@@ -291,7 +308,7 @@ def controle(LOT):
         line(m.get("status") == "active" and m.get("campaign_limit") == PER_DAY and m.get("auth_state") == "passing" and fresh,
              "boite %s : statut %s, plafond %s par jour (attendu %d), SPF/DKIM/DMARC %s, controle le %s" % (tag, m.get("status"), m.get("campaign_limit"), PER_DAY, m.get("auth_state"), checked or "jamais"))
     have = lot_campaigns(LOT)
-    for k in "ABC":
+    for k in VARIANTS:
         if not split.get(k): continue
         c = have.get(k)
         if not c: line(False, "campagne %s absente de Warmbly (warmbly.py charger)" % k); continue
