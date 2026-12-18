@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 18/12/2026 (1.89.0)
+
+- email-prospection 1.0.0 : la skill quitte le compte claude.ai de Julien pour le paquet d'équipe, avec la section « Vente à froid : l'accroche frontale » (décisions du 18/12/2026).
+
 ## 18/12/2026 (1.88.6)
 
 - prospection-domaines-achetes 1.5.1 : la phrase « Ici, le risque est entièrement de notre côté. » revient dans la variante A, à la demande de Julien.
