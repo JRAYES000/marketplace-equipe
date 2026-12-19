@@ -70,8 +70,10 @@ n'existe pas pour le visiteur.
    formulaire accepté par le serveur), pas au clic.
 4. GTM : déclencheur « événement personnalisé » sur le nom exact, balise GA4, balise Ads si
    c'est une conversion. Publier avec un nom de version qui dit quoi ; noter le numéro.
-5. Ads : action de conversion créée ou reprise, comptage choisi (« une » pour un lead),
-   primaire seulement si elle doit piloter les enchères.
+5. Ads : d'abord lister les actions existantes (`conversion_action`, type compris). Une action
+   alimentée par import serveur (`UPLOAD_CLICKS`, workflow qui envoie les gclid) couvre déjà
+   le lead : y ajouter une balise GTM le compterait deux fois. Sinon, action créée ou reprise,
+   comptage choisi (« une » pour un lead), primaire seulement si elle pilote les enchères.
 6. Cache : si le script du site est versionné par `?v=`, changer le numéro, sinon les
    visiteurs gardent l'ancien.
 7. Preuve complète (ci-dessous), puis ligne au plan de mesure.
@@ -106,7 +108,10 @@ Une poussée dans le `dataLayer` ne prouve rien. Deux signaux, les deux obligato
 1. **Requête vue partir**, dans le **navigateur intégré** (le Chrome de l'utilisateur peut
    bloquer `gtm.js`) :
    - Ads : `googleadservices.com/pagead/conversion/<AW-ID>/` avec `label=<label>` ;
-   - GA4 : `google-analytics.com/g/collect` avec `en=<nom_evenement>` ;
+   - GA4 : `google-analytics.com/g/collect` avec `en=<nom_evenement>`. GA4 regroupe souvent
+     plusieurs événements dans le corps d'un POST : `en` absent de l'URL ne prouve pas l'échec.
+     Preuve alors par le rapport temps réel GA4 (API Data, `runRealtimeReport` filtré sur
+     `eventName`), qui compte l'événement à la minute ;
    - Meta : `facebook.com/tr` avec `ev=<Evenement>` ;
    - Clarity : `clarity.ms/collect` en 204.
    Une redirection vers une page merci vide le journal réseau : lire les requêtes avant,
