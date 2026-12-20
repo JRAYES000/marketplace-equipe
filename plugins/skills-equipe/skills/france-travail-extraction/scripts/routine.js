@@ -5,6 +5,15 @@
 //   node routine.js choisir [--cible 100] [--taille 40]   requetes du jour (JSON), ecrit routine-jour.json
 //   node routine.js compte [AAAA-MM-JJ]                    fiches du jour dans Notion, dont entrees en campagne
 //   node routine.js bilan [AAAA-MM-JJ] [--cible 100]       compte + rendement de chaque passe ; code 2 sous la cible
+//   node routine.js garde [AAAA-MM-JJ] [--cible 100]       un seul lot par jour, tous postes confondus (v11.21)
+//   node routine.js liberer [AAAA-MM-JJ]                   retire le verrou de ce poste
+//
+// Garde (v11.21, Julien 20/12/2026) : la tache planifiee peut etre installee sur plusieurs postes.
+// Code 10 : la cible du jour est deja atteinte. Code 11 : un lot tourne sur un autre poste.
+// Code 0 : ce poste lance le lot. Le verrou est une fiche de la base Notion, Nom « VERROU ROUTINE »,
+// Requete « TEST-routine-<date>-<poste> », sans date ni e-mail : aucun compte ni workflow ne la prend
+// pour un lead. Deux postes partis ensemble : la fiche creee la premiere gagne, l'autre retire la
+// sienne. Un verrou de plus de 6 h (poste plante) ne bloque plus. « liberer » archive la fiche.
 //
 // Entree en campagne = fiche du jour avec Email, Objet, Accroche et Relance : c'est ce que le
 // workflow n8n 43 range dans une campagne Warmbly (si Emailit retient l'adresse). Compte lu dans
@@ -59,6 +68,7 @@ function choisir(requetes, etat, aujourdhui, { cible = 100, taille = 40 } = {}) 
 
 // Fiches du jour : total, avec e-mail, entrees en campagne, et detail par requete.
 function compter(fiches, date) {
+  fiches = fiches.filter(f => !String(f.Requete || '').startsWith('TEST-')); // verrous et fiches d'essai
   const duJour = fiches.filter(f => String(f['Date extraction'] || '').slice(0, 10) === date);
   const plein = v => typeof v === 'string' && v.trim() !== '';
   const entree = f => plein(f.Email) && plein(f.Objet) && plein(f.Accroche) && plein(f.Relance);
@@ -90,6 +100,70 @@ function appliquerPasses(etat, passes, date) {
     else delete vu.suspendue_jusqu;
   }
   return suspendues;
+}
+
+// Verrous du jour : [{ id, poste, cree }]. Gagnant = le plus ancien encore vivant (moins de 6 h).
+const VERROU_MAX_MS = 6 * 3600 * 1000;
+function arbitrer(verrous, maintenant) {
+  const vivants = verrous.filter(v => maintenant - new Date(v.cree).getTime() < VERROU_MAX_MS)
+    .sort((a, b) => new Date(a.cree) - new Date(b.cree) || a.id.localeCompare(b.id));
+  return vivants[0] || null;
+}
+
+const POSTE = (process.env.FT_POSTE || os.hostname()).replace(/[^A-Za-z0-9_-]/g, '');
+const DB = process.env.NOTION_DB_FT || '42ce7fe5dbf88158b7b4c02bc4e866de';
+function jeton() {
+  if (process.env.NOTION_TOKEN_FT) return process.env.NOTION_TOKEN_FT;
+  const m = (lireTexte(path.join(ETAT, 'secrets.env')) || '').match(/^NOTION_TOKEN_FT=(.*)$/m);
+  if (!m) { console.error('ERREUR : NOTION_TOKEN_FT absent (lancer charger-secrets.sh)'); process.exit(1); }
+  return m[1].trim().replace(/^['"]|['"]$/g, '');
+}
+function lireTexte(f) { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } }
+async function notion(method, p, body) {
+  const r = await fetch('https://api.notion.com/v1' + p, {
+    method, headers: { Authorization: 'Bearer ' + jeton(), 'Notion-Version': '2022-06-28', 'content-type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000),
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error('Notion ' + method + ' ' + p + ' -> HTTP ' + r.status + ' ' + t.slice(0, 200));
+  return JSON.parse(t);
+}
+const prefixeVerrou = date => 'TEST-routine-' + date + '-';
+async function verrous(date) {
+  const d = await notion('POST', '/databases/' + DB + '/query', { page_size: 100, filter: { property: 'Requete', rich_text: { starts_with: prefixeVerrou(date) } } });
+  return d.results.map(pg => ({ id: pg.id, cree: pg.created_time, poste: (pg.properties.Requete.rich_text || []).map(t => t.plain_text).join('').slice(prefixeVerrou(date).length) }));
+}
+const archiver = id => notion('PATCH', '/pages/' + id, { archived: true });
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+async function garde(date, cible) {
+  const c = compter(exporter(), date);
+  if (c.entrees >= cible) { console.log('garde : cible deja atteinte (' + c.entrees + ' entrees en campagne le ' + date + '), pas de lot'); return 10; }
+  const maintenant = Date.now();
+  let liste = await verrous(date);
+  for (const v of liste.filter(v => v.poste === POSTE)) await archiver(v.id); // reste d'un lancement plante de ce poste
+  const autre = arbitrer(liste.filter(v => v.poste !== POSTE), maintenant);
+  if (autre) { console.log('garde : un lot tourne deja sur ' + autre.poste + ' (verrou du ' + autre.cree + '), pas de lot ici'); return 11; }
+  const txt = s => [{ type: 'text', text: { content: s } }];
+  const moi = await notion('POST', '/pages', { parent: { database_id: DB }, properties: {
+    Nom: { title: txt('VERROU ROUTINE') }, Requete: { rich_text: txt(prefixeVerrou(date) + POSTE) },
+    Note: { rich_text: txt('Verrou de la routine quotidienne France Travail : un lot tourne sur le poste ' + POSTE + '. Fiche archivee en fin de lot. Ce n est pas un candidat.') },
+  } });
+  await pause(4000);
+  liste = await verrous(date);
+  const gagnant = arbitrer(liste, Date.now());
+  if (!gagnant || gagnant.id !== moi.id) {
+    await archiver(moi.id);
+    console.log('garde : ' + (gagnant ? gagnant.poste : 'un autre poste') + ' est parti avant, pas de lot ici');
+    return 11;
+  }
+  console.log('garde : verrou pris par ' + POSTE + ' (' + c.entrees + ' entrees deja la, cible ' + cible + ')');
+  return 0;
+}
+async function liberer(date) {
+  const miens = (await verrous(date)).filter(v => v.poste === POSTE);
+  for (const v of miens) await archiver(v.id);
+  console.log('verrou libere : ' + miens.length + ' fiche(s) archivee(s)');
 }
 
 function lireRequetes() {
@@ -149,10 +223,14 @@ if (require.main === module) {
       console.log('passes=inconnues (routine-passes.json absent ou illisible : rendements non mis a jour)');
     }
     process.exit(c.entrees >= cible ? 0 : 2);
+  } else if (cmd === 'garde') {
+    garde(dateArg(), option('--cible', 100)).then(code => { process.exitCode = code; }, e => { console.error('ERREUR : ' + e.message); process.exitCode = 1; });
+  } else if (cmd === 'liberer') {
+    liberer(dateArg()).catch(e => { console.error('ERREUR : ' + e.message); process.exitCode = 1; });
   } else {
-    console.error('usage : routine.js choisir|compte|bilan (voir l en-tete)');
+    console.error('usage : routine.js choisir|compte|bilan|garde|liberer (voir l en-tete)');
     process.exit(1);
   }
 }
 
-module.exports = { choisir, compter, appliquerPasses, plusJours };
+module.exports = { choisir, compter, appliquerPasses, plusJours, arbitrer };

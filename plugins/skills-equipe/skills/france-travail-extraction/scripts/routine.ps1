@@ -4,6 +4,7 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File routine.ps1 [-Cible 100] [-Taille 40] [-Voir]
 #
 # 1. charge le jeton Notion ; 2. routine.js choisir : requetes du jour (rotation) ;
+# 2 bis. routine.js garde : rien ne part si la cible du jour est atteinte ou si un autre poste a pris le lot ;
 # 3. lancer-lot.ps1 -SansFil : un lot, passe apres passe, jusqu'a -Cible entrees en campagne ;
 # 4. routine.js bilan : compte du jour, rendement de chaque passe, requetes taries suspendues.
 # -Voir : affiche les requetes choisies et le prompt, ne lance rien.
@@ -71,6 +72,14 @@ $lot = @{
 }
 if ($Voir) { & (Join-Path $scripts 'lancer-lot.ps1') @lot -Voir; exit 0 }
 
+# v11.21 : un seul lot par jour, meme si la tache est installee sur plusieurs postes.
+$ErrorActionPreference = 'Continue'
+& node (Join-Path $scripts 'routine.js') garde $date --cible $Cible 2>&1 | ForEach-Object { Write-Journal "$_" }
+$garde = $LASTEXITCODE
+$ErrorActionPreference = 'Stop'
+if ($garde -eq 10 -or $garde -eq 11) { Remove-Item (Join-Path $etat 'secrets.env') -ErrorAction SilentlyContinue; Write-Journal "pas de lot sur ce poste (garde : code $garde)"; exit 0 }
+if ($garde -ne 0) { Write-Journal "ARRET : routine.js garde, code $garde"; exit 1 }
+
 & (Join-Path $scripts 'lancer-lot.ps1') @lot -SansFil -Journal $journal
 Write-Journal "lot termine, code $LASTEXITCODE"
 
@@ -79,6 +88,7 @@ Write-Journal "lot termine, code $LASTEXITCODE"
 $ErrorActionPreference = 'Continue'
 & node (Join-Path $scripts 'routine.js') bilan $date --cible $Cible 2>&1 | ForEach-Object { Write-Journal "$_" }
 $code = $LASTEXITCODE
+& node (Join-Path $scripts 'routine.js') liberer $date 2>&1 | ForEach-Object { Write-Journal "$_" }
 Remove-Item (Join-Path $etat 'secrets.env') -ErrorAction SilentlyContinue
 Write-Journal "bilan : code $code (0 = cible atteinte, 2 = sous la cible)"
 exit $code

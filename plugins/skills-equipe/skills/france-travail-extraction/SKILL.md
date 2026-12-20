@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.20.1'
+  version: '11.21.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -216,7 +216,14 @@ chaque matin `scripts/routine.ps1`, sans fenêtre de conversation (`lancer-lot.p
   sinon), tient à jour le nombre de lignes en tête de la base et envoie le lundi le rendement de
   la semaine avec les requêtes en attente d'accord.
 
-Installer sur le poste des lots, une fois : `scripts/installer-routine.ps1` (`-Retirer` pour
+- **un seul lot par jour, tous postes confondus (v11.21)** : la tâche peut être installée sur
+  plusieurs postes. Avant de lancer, `routine.js garde` s'arrête si la cible du jour est déjà
+  atteinte, ou si un autre poste a pris le lot. Le verrou est une fiche de la base, `Nom`
+  « VERROU ROUTINE », `Requete` « TEST-routine-<date>-<poste> », sans date ni e-mail, archivée en
+  fin de lot (`routine.js liberer`). **Ce n'est pas un candidat** : ne pas y toucher pendant un
+  lot ; `situer` la montre dans ses comptes, aucun compte de la routine ne la prend.
+
+Installer sur chaque poste qui peut faire tourner les lots, une fois : `scripts/installer-routine.ps1` (`-Retirer` pour
 l'enlever). Essai à blanc : `routine.ps1 -Voir`. Tests : `node --test tests/routine.test.js`.
 
 ---

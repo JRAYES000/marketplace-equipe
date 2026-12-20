@@ -1,5 +1,6 @@
 # Cree (ou remplace) la tache planifiee Windows de la routine quotidienne France Travail
-# (v11.20, Julien 20/12/2026). A lancer une fois, sur le poste qui fera tourner les lots : le
+# (v11.20, Julien 20/12/2026). A lancer une fois, sur chaque poste qui peut faire tourner les lots
+# (v11.21 : routine.js garde ne laisse partir qu'un lot par jour, tous postes confondus) : le
 # navigateur Playwright doit y etre enrole chez France Travail, mot de passe enregistre.
 # Fichier en ASCII.
 #
