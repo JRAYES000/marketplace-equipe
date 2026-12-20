@@ -1,7 +1,7 @@
 // node --test tests/routine.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { choisir, compter, appliquerPasses, plusJours } = require('../scripts/routine.js');
+const { choisir, compter, appliquerPasses, plusJours, arbitrer } = require('../scripts/routine.js');
 
 const R = [
   { requete: 'a', filtre: 'ecole', statut: 'validee', rendement: 0.9 },
@@ -61,4 +61,22 @@ test('appliquerPasses : rendement, suspension d une requete tarie, entree invali
   assert.strictEqual(etat.requetes.b.suspendue_jusqu, '2027-01-11');
   assert.strictEqual(etat.requetes.d, undefined);
   assert.strictEqual(plusJours('2026-12-28', 14), '2027-01-11');
+});
+
+test('compter : un verrou ou une fiche TEST- ne compte pas', () => {
+  const c = compter([
+    { 'Date extraction': '2026-12-28', Requete: 'a', Email: 'x@y.fr', Objet: 'o', Accroche: 'a', Relance: 'r' },
+    { Requete: 'TEST-routine-2026-12-28-PC', Nom: 'VERROU ROUTINE' },
+  ], '2026-12-28');
+  assert.deepStrictEqual([c.total_base, c.fiches, c.entrees], [1, 1, 1]);
+});
+
+test('arbitrer : le verrou le plus ancien gagne, un verrou de plus de 6 h ne bloque plus', () => {
+  const t = Date.parse('2026-12-28T07:00:10Z');
+  const a = { id: 'a', poste: 'FIXE', cree: '2026-12-28T07:00:01.000Z' };
+  const b = { id: 'b', poste: 'LAPTOP', cree: '2026-12-28T07:00:03.000Z' };
+  assert.strictEqual(arbitrer([b, a], t).id, 'a');
+  assert.strictEqual(arbitrer([{ ...b, cree: a.cree }, a], t).id, 'a'); // egalite : plus petit identifiant
+  assert.strictEqual(arbitrer([{ ...a, cree: '2026-12-28T00:30:00.000Z' }, b], t).id, 'b');
+  assert.strictEqual(arbitrer([], t), null);
 });
