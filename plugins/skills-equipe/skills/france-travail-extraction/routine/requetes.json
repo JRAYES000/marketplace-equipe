@@ -1,0 +1,29 @@
+{
+  "_lisezmoi": "Requetes de la routine quotidienne de l'Ecole (v11.20, Julien 20/12/2026). scripts/routine.js choisir ne prend que les requetes au statut validee. statut : validee (dans la rotation), proposee (attend l'accord de Julien, jamais lancee), abandonnee (rendement trop bas, gardee pour ne pas la reproposer). requete = mot-cle exact, tel qu'il est ecrit dans la colonne Requete de la base. filtre = pre-filtre de scripts/filtres.json. rendement = fiches ecrites par CV parcouru au dernier lot mesure (references/annexes.md), null si jamais mesure ; le rendement reel de chaque passe le remplace ensuite dans le dossier d'etat du poste. Une requete proposee ne passe a validee que sur accord explicite de Julien.",
+  "requetes": [
+    { "requete": "professeur de yoga", "filtre": "ecole", "statut": "validee", "rendement": 0.9 },
+    { "requete": "massage bien-être", "filtre": "ecole", "statut": "validee", "rendement": 0.88 },
+    { "requete": "formation réflexologie", "filtre": "ecole", "statut": "validee", "rendement": 0.88 },
+    { "requete": "aromathérapie", "filtre": "ecole", "statut": "validee", "rendement": 0.88 },
+    { "requete": "phytothérapie", "filtre": "ecole", "statut": "validee", "rendement": 0.88 },
+    { "requete": "Formation sophrologie", "filtre": "ecole", "statut": "validee", "rendement": null },
+    { "requete": "énergéticienne", "filtre": "ecole", "statut": "validee", "rendement": 0.55 },
+    { "requete": "Reconversion bien-être", "filtre": "ecole", "statut": "validee", "rendement": null },
+    { "requete": "infirmière reconversion", "filtre": "infirmiere", "statut": "validee", "rendement": null },
+    { "requete": "aide-soignante reconversion", "filtre": "aide-soignante", "statut": "validee", "rendement": null },
+    { "requete": "préparatrice en pharmacie reconversion", "filtre": "preparatrice", "statut": "validee", "rendement": null },
+    { "requete": "formation hypnose", "filtre": "ecole", "statut": "validee", "rendement": 0.32 },
+    { "requete": "Formation naturopathie", "filtre": "ecole", "statut": "validee", "rendement": null },
+    { "requete": "Naturopathie animale", "filtre": "ecole", "statut": "validee", "rendement": null },
+    { "requete": "esthéticienne reconversion", "filtre": "estheticienne", "statut": "validee", "rendement": null },
+    { "requete": "auxiliaire de vie reconversion", "filtre": "auxiliaire-de-vie", "statut": "validee", "rendement": 0.13 },
+    { "requete": "vendeuse magasin bio reconversion", "filtre": "vente-bio", "statut": "validee", "rendement": null },
+    { "requete": "praticienne bien-être", "filtre": "ecole", "statut": "proposee", "rendement": null, "note": "3 478 resultats le 06/12/2026, jamais parcourue" },
+    { "requete": "formation nutrition", "filtre": "ecole", "statut": "proposee", "rendement": null, "note": "9 936 resultats le 06/12/2026, jamais parcourue" },
+    { "requete": "auxiliaire vétérinaire reconversion", "filtre": "ecole", "statut": "proposee", "rendement": null, "note": "270 resultats le 06/12/2026, jamais parcourue" },
+    { "requete": "conseillère parapharmacie reconversion", "filtre": "vente-bio", "statut": "proposee", "rendement": null, "note": "59 resultats le 06/12/2026, jamais parcourue" },
+    { "requete": "médecines douces", "filtre": "ecole", "statut": "abandonnee", "rendement": 0.25, "note": "15 fiches pour 60 CV le 06/12/2026" },
+    { "requete": "auxiliaire de puériculture reconversion", "filtre": "ecole", "statut": "abandonnee", "rendement": 0.03, "note": "2 fiches pour 60 CV le 06/12/2026" },
+    { "requete": "diététicienne reconversion", "filtre": "ecole", "statut": "abandonnee", "rendement": 0.1, "note": "6 fiches pour 60 CV le 06/12/2026" }
+  ]
+}

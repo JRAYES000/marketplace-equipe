@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.19.9'
+  version: '11.20.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -198,6 +198,26 @@ requêtes, de la taille et des filtres ; rien d'autre à ouvrir. Dans un termina
 par des virgules ; il force l'abonnement Claude, met le plugin à jour et lance Claude Sonnet 5.5
 (`-Modele` pour un autre). `-Voir` affiche le prompt sans lancer : collé dans Desktop, il lance le
 même lot.
+
+**Routine quotidienne de l'École (v11.20, Julien 20/12/2026).** Une tâche planifiée Windows lance
+chaque matin `scripts/routine.ps1`, sans fenêtre de conversation (`lancer-lot.ps1 -SansFil`) :
+
+- `routine.js choisir` prend dans `routine/requetes.json` les requêtes au statut `validee`, la
+  mieux rendue d'abord ; une passe sans nouveau CV ou sans fiche suspend la requête 14 jours ;
+- le lot enchaîne les passes (40 CV chacune) jusqu'à **100 entrées en campagne** : fiches du jour
+  avec `Email`, `Objet`, `Accroche` et `Relance`, comptées par `routine.js compte` juste après
+  chaque `publier`, avant `nettoyer-cv.sh` ;
+- en fin de lot, Claude écrit `routine-passes.json` (dossier d'état), et `routine.js bilan` en tire
+  le rendement de chaque requête. Journal : `<dossier d'état>/routine/AAAA-MM-JJ.log` ;
+- le lundi, Claude sonde jusqu'à 3 requêtes nouvelles et les ajoute au statut `proposee`. **Seul
+  Julien valide** : une requête `proposee` n'est jamais lancée, et ne passe à `validee` que sur
+  son accord explicite ;
+- le workflow n8n 119 contrôle chaque jour que le lot est arrivé dans Notion (alerte par e-mail
+  sinon), tient à jour le nombre de lignes en tête de la base et envoie le lundi le rendement de
+  la semaine avec les requêtes en attente d'accord.
+
+Installer sur le poste des lots, une fois : `scripts/installer-routine.ps1` (`-Retirer` pour
+l'enlever). Essai à blanc : `routine.ps1 -Voir`. Tests : `node --test tests/routine.test.js`.
 
 ---
 

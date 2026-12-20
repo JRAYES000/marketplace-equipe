@@ -26,7 +26,11 @@ param(
   [string]$Modele = 'claude-sonnet-5-5',
   [string]$Consignes = '',
   [string]$Dossier = (Get-Location).Path,
-  [switch]$Voir
+  [switch]$Voir,
+  # v11.20 : -SansFil lance le lot sans fenetre de conversation (claude -p), pour la tache
+  # planifiee de scripts/routine.ps1 ; -Journal recoit alors toute la sortie.
+  [switch]$SansFil,
+  [string]$Journal = ''
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -84,4 +88,12 @@ claude plugin marketplace update marketplace-equipe | Out-Null
 claude plugin update skills-equipe@marketplace-equipe | Out-Null
 
 Set-Location $Dossier
+if ($SansFil) {
+  if (-not $Journal) { $Journal = Join-Path $Dossier 'lot.log' }
+  # Sous « Stop », une ligne ecrite sur stderr par la CLI arreterait le script.
+  $ErrorActionPreference = 'Continue'
+  claude -p --permission-mode bypassPermissions --model $Modele $prompt 2>&1 |
+    ForEach-Object { "$_" } | Out-File -FilePath $Journal -Append -Encoding utf8
+  exit $LASTEXITCODE
+}
 claude --permission-mode bypassPermissions --model $Modele $prompt
