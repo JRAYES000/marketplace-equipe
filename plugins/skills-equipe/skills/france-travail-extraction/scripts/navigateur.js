@@ -93,8 +93,15 @@ function relais() {
   const profil = process.env.FT_PROFIL_PLAYWRIGHT || path.join(os.homedir(), '.chromium-claude');
   if (!fs.existsSync(cli)) { journal('ERREUR : serveur MCP Playwright introuvable : ' + cli); process.exit(1); }
 
+  // v11.21.1 : sous Claude Desktop, %LOCALAPPDATA%\ms-playwright est une copie privee de l'appli,
+  // d'ou Chromium ne se lance pas (« spawn UNKNOWN », mesure le 20/12/2026 sur le portable) et que
+  // la tache planifiee ne voit pas. Si ~/Claude/Tools/ms-playwright existe, c'est lui qui sert.
+  const navigateurs = path.join(os.homedir(), 'Claude', 'Tools', 'ms-playwright');
+  const env = { ...process.env };
+  if (!env.PLAYWRIGHT_BROWSERS_PATH && fs.existsSync(navigateurs)) env.PLAYWRIGHT_BROWSERS_PATH = navigateurs;
+
   const serveur = spawn(process.execPath, [cli, '--browser', 'chromium', '--user-data-dir', profil], {
-    cwd: process.cwd(), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,
+    cwd: process.cwd(), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, env,
   });
   let suivant = 1;
   const attentes = new Map();

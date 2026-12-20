@@ -30,6 +30,11 @@ function Write-Journal([string]$t) {
   Add-Content -Path $journal -Value $l -Encoding utf8
 }
 
+# v11.21.1 : navigateurs Playwright dans un dossier reel s'il existe (voir navigateur.js) ; le
+# serveur MCP Playwright de la CLI herite de cette variable.
+$navigateurs = Join-Path $HOME 'Claude\Tools\ms-playwright'
+if (-not $env:PLAYWRIGHT_BROWSERS_PATH -and (Test-Path $navigateurs)) { $env:PLAYWRIGHT_BROWSERS_PATH = $navigateurs }
+
 # Git Bash par son chemin : "bash" seul peut lancer WSL.
 $bash = Join-Path $env:ProgramFiles 'Git\bin\bash.exe'
 if (-not (Test-Path $bash)) { Write-Journal "ARRET : Git Bash introuvable ($bash)"; exit 1 }

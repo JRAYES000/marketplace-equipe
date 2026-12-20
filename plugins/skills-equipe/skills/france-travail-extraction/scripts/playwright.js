@@ -249,7 +249,20 @@ const fichiers = {
       const rempli = await page.locator('input[type="password"]:-webkit-autofill').count();
       if (rempli) { await bouton.click(); clic = 'fait'; } else clic = 'mot de passe non prerempli';
     } catch { if (!connecte()) clic = 'bouton absent'; }
-    while (!connecte() && Date.now() - t0 < 240000) await page.waitForTimeout(1000);
+    // v11.21.1 : apres le clic, France Travail affiche parfois « Fatigue des codes et des mots de
+    // passe ? » (connexion sans mot de passe). Sans geste, la page y reste et la connexion echoue
+    // (mesure le 20/12/2026 : 241 s d'attente). Un seul clic sur « Peut-etre plus tard » ; jamais
+    // « Activer » ni « Ne plus me proposer » : ce choix de compte revient a Julien.
+    let plusTard = false;
+    while (!connecte() && Date.now() - t0 < 240000) {
+      if (!plusTard) {
+        try {
+          const b = page.getByRole('button', { name: /peut-.tre plus tard/i }).first();
+          if (await b.isVisible()) { await b.click(); plusTard = true; }
+        } catch {}
+      }
+      await page.waitForTimeout(1000);
+    }
     attente = Math.round((Date.now() - t0) / 1000);
     if (!connecte()) return { connecte: false, clic, attente_s: attente, page: await page.title() };
     await page.goto('https://pro.francetravail.fr/recherche-profil/recherchessauvegardees');
