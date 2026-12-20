@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.21.0'
+  version: '11.21.1'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -191,6 +191,15 @@ gardés comme avec les outils MCP. Trois règles :
   relais) à la place de `browser_close`, même après un échec. `navigateur.js etat` dit s'il tourne.
 
 Arguments avec apostrophe ou longs : les écrire dans un fichier, puis `@fichier.json`.
+
+**Chromium introuvable ou « spawn UNKNOWN » (v11.21.1)** : sous Claude Desktop,
+`%LOCALAPPDATA%\ms-playwright` est une copie privée de l'appli, d'où Chromium ne se lance pas, et
+que la tâche planifiée ne voit pas. Copier `chromium-<n>`, `ffmpeg-<n>` et `winldd-<n>` dans
+`~/Claude/Tools/ms-playwright` : `navigateur.js` et `routine.ps1` prennent ce dossier dès qu'il existe.
+
+**Écran « Fatigué des codes et des mots de passe ? » (v11.21.1)** : après le clic de connexion,
+`ft-connexion.js` clique « Peut-être plus tard ». Jamais « Activer » ni « Ne plus me proposer ce
+moyen de connexion » : ce choix de compte revient à Julien.
 
 **Lancer un lot.** Dans Claude Desktop : `/skills-equipe:france-travail-extraction` suivi des
 requêtes, de la taille et des filtres ; rien d'autre à ouvrir. Dans un terminal :
