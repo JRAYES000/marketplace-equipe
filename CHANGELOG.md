@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 21/12/2026 (1.94.0)
+
+- veille-fusacq-of 1.1.0 : forme juridique en liste blanche (SAS, SASU, SARL, EURL), sources de la non-transmission de la NDA, de Qualiopi et d'EDOF hors rachat de parts.
+
 ## 21/12/2026 (1.93.2)
 
 - veille-fusacq-of 1.0.1 : limite Firecrawl gratuite (10 requêtes/min), annonces non consultables relues au passage suivant, écriture des dates dans Excel.
