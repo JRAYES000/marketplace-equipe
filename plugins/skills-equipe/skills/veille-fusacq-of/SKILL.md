@@ -3,7 +3,7 @@ name: veille-fusacq-of
 disable-model-invocation: true
 description: >
   Repère sur fusacq.com les organismes de formation à racheter qui tiennent dans le budget de Julien
-  (prix ≤ 50 k€, Qualiopi, accès EDOF ou CPF, société et non fonds de commerce), les identifie
+  (prix ≤ 50 k€, Qualiopi, accès EDOF ou CPF, SAS, SASU, SARL ou EURL), les identifie
   (SIREN, dirigeant, email), tient à jour le tableau RACHAT OF et prépare le premier email au
   déposant. Décrit aussi la routine n8n qui fait la veille tous les 3 jours. Pour « annonces
   Fusacq », « OF à racheter », « mets à jour le fichier Fusacq », « nouvelle annonce Fusacq »,
@@ -23,8 +23,16 @@ Une annonce entre dans le fichier si **toutes** ces conditions tiennent :
 1. Prix de cession souhaité **≤ 50 k€** (budget maximal). Prix non affiché : gardée, signalée.
 2. **Qualiopi** cité dans l'annonce.
 3. **EDOF ou CPF** (Mon Compte Formation) cité.
-4. **Société** (SAS, SASU, SARL…) : ni fonds de commerce, ni entreprise individuelle. Qualiopi, NDA,
-   EDOF et habilitations RS/RNCP sont attachés au SIREN du titulaire et ne suivent pas un fonds.
+4. **Forme juridique SAS, SASU, SARL ou EURL**, et rien d'autre (liste blanche, décision de Julien
+   du 21/12/2026). Seul le rachat des parts garde le SIREN, donc la NDA, Qualiopi, l'accès EDOF et les
+   habilitations RS/RNCP. Écartés : fonds de commerce, entreprise individuelle, micro-entreprise,
+   association, forme « Non communiquée » ou absente.
+   Sources : conditions particulières EDOF V16 (oct. 2026, art. 2 : une cession créant une nouvelle
+   entité refait sa demande de référencement) ; FAQ DREETS Nouvelle-Aquitaine (janv. 2026 : nouveau
+   SIREN = nouveau numéro de déclaration) ; procédure de certification LQS (oct. 2025 : Qualiopi
+   rattachée au SIREN et à la NDA, non transférable automatiquement).
+   La forme affichée par Fusacq se vérifie au SIREN une fois la société identifiée : une annonce
+   « SAS » peut cacher une EI (cas V94032, annoncée en fonds, EI au répertoire SIRENE).
 
 Les lignes déjà présentes qui ne remplissent pas 2 à 4 restent : seules celles > 50 k€ ont été retirées.
 
@@ -104,5 +112,5 @@ risque de passif :
   et URSSAF, certificat Qualiopi, NDA ;
 - accord de principe sur une **garantie d'actif et de passif**.
 
-Entreprise individuelle ou fonds : demander d'abord comment se transmettent Qualiopi, NDA, EDOF et
-habilitation. Après l'envoi, dater la colonne « Contacté ? ».
+Entreprise individuelle ou fonds découverts après coup : décliner poliment en citant les sources
+du critère 4 (modèle : réponse à V94032 du 21/12/2026). Après l'envoi, dater la colonne « Contacté ? ».
