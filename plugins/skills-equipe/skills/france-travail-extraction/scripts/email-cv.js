@@ -138,6 +138,8 @@ function douteux(email, profil, texteCv) {
   if (!local) return [];
   const out = [];
   if (local.replace(/[^A-Za-z0-9]/g, '').length < 3) out.push('email douteux (partie locale de moins de 3 caracteres)');
+  // v11.22 : « @gmail.co » est une adresse coupee ou mal tapee, elle rebondirait (21/12/2026).
+  if (/@(gmail\.(?!com$)|(hotmail|yahoo|outlook|orange|live|free|laposte|icloud)\.(co|cm|con|om|f)$)/i.test(email)) out.push('email douteux (domaine incomplet)');
   const p = profil || {};
   const nom = lettres(p.Nom);
   const porteNom = !p.anonyme && nom.length >= 3 && lettres(texteCv).includes(nom);

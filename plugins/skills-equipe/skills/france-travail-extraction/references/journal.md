@@ -896,3 +896,29 @@ fiches (44 avec email, 35 avec textes, 9 HorsCampagne) ; « formation hypnose »
   n ecrire que celui dont le CV est rattache, avec le nom lu sur le CV.
 • relu=N-1 au premier « publier » d un lot s est encore produit (107/108) ; meme remede.
 v11.19.4 (06/12/2026) : annexes.md, rendement de la deuxieme tranche ; journal. Aucun script change.
+v11.22.0 (21/12/2026) : lot du matin (v11.21.1) = 271 CV pour 141 fiches et 90 completes. Trois causes :
+130 CV telecharges pour des profils hors cible, chaque profil connu rouvert (3 s piece), une passe par
+requete sans retour sur les meilleures. Corrige :
+• Liste jugee sans ouvrir : la carte porte le titre et ~150 caracteres de presentation. 64 des 73
+  profils connus reconnus ainsi ; 10 cartes chargees en 3 s contre 3 s par profil ouvert.
+• Pre-filtre par regles (filtres.json) : rejoue sur les 271 profils du matin, 68 CV inutiles evites sur
+  130, 0 profil garde perdu. Attention, regle sur ces memes donnees.
+• passe.sh : deux commandes par passe. Ne jamais modifier passe.sh pendant qu il tourne : bash lit le
+  fichier au fil de l eau. Pour travailler dessus, lancer une copie.
+• Le mot « introuvable » figure dans le code que navigateur.js recopie apres « ### Ran Playwright code » :
+  3 recherches enregistrees creees en double, supprimees le soir meme.
+• Recherche creee : attendre les mots-cles du formulaire (liste vide lue trop tot), et ecraser les
+  retours a la ligne avant de lire les libelles des filtres.
+• Liste qui cesse de se charger : elle passait pour une fin de liste (20 profils lus sur 9 968). Le script
+  dit « liste bloquee » et reessaie deux fois ; aucun CV lu sur panne = passe annulee, pas notee.
+• PC sature (0,7 a 1 Go de memoire libre sur 15,7, autres sessions ouvertes) : la page se fige, le clic
+  expire a 10 s, puis meme l ordre d arret reste sans reponse et des processus Chromium orphelins gardent le
+  profil verrouille. passe.sh verifie que la page vit et redemarre le navigateur ; l arret tue l arbre entier
+  au bout de 8 s. Fermer les autres sessions avant un lot reste la vraie solution.
+• Un « CV » peut etre un diplome : l e-mail et le telephone lus sont alors ceux de l ecole. Email et
+  Telephone vides dans choix.json (21/12, attestation d une ecole de massage).
+LOT DU 21/12/2026, SOIR (v11.22, 40 CV par passe, entrees hors Microsoft) :
+  massage bien-etre 40 CV, 38 fiches, 28 entrees (+ 4 Microsoft), 608 s
+  professeur de yoga 40, 36, 26 (+ 3), 370 s ; praticienne bien-etre 40, 38, 23 (+ 7), 261 s
+  infirmiere reconversion 40, 4, 4, 183 s ; formation nutrition 15, 5, 4 (+ 1), 299 s, liste bloquee
+  Total 175 CV, 121 fiches, 85 entrees + 15 Microsoft : 49 entrees pour 100 CV, contre 33 le matin.

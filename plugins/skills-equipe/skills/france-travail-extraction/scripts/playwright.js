@@ -5,6 +5,7 @@
 //                                     [--inclure <regex>]... [--exclure <regex>]...
 //         (pre-filtre v11.10 : profils sautes dans la page avant tout CV, voir filtres.json)
 //         node playwright.js recherche "<nom de la recherche enregistree>"
+//         node playwright.js nouvelle "<mot-cle>" "<nom a enregistrer>"   (v11.22, ft-nouvelle.js)
 //
 // recherche : ecrit ft-recherche.js, qui lance la recherche enregistree de ce nom (Phase 2).
 //
@@ -49,6 +50,11 @@ if (cmd === 'recherche') {
   }).catch(() => {});
   await page.locator('.modal.in, .modal.show').first().waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
   const nom = new RegExp(${JSON.stringify(motif)}, 'i');
+  // v11.22 : la page peut etre restee sur une liste de resultats, ou la liste n'etre pas encore
+  // affichee (21/12/2026 : recherche existante declaree « introuvable », recreee en double).
+  if (!page.url().includes('recherchessauvegardees')) await page.goto('https://pro.francetravail.fr/recherche-profil/recherchessauvegardees');
+  await page.getByText(/Lancer la recherche/i).first().waitFor({ timeout: 25000 }).catch(() => {});
+  if (!(await page.getByText(/Lancer la recherche/i).count())) return 'ERREUR : liste des recherches enregistrees non chargee (session expiree ?)';
   const ligne = page.locator('tr, li').filter({ hasText: nom }).filter({ has: page.getByText(/Lancer la recherche/i) }).last();
   if (!(await ligne.count())) return 'ERREUR : recherche enregistree introuvable : ' + nom;
   await ligne.getByText(/Lancer la recherche/i).first().click();
@@ -60,15 +66,109 @@ if (cmd === 'recherche') {
   console.log('fichier Playwright : ' + f.split(path.sep).join('/'));
   process.exit(0);
 }
-if (cmd !== 'preparer' || !connusF || !cibleS) die('usage : node playwright.js preparer <connus.json> <cible> [--filtre <nom|fichier.json>] [--inclure <regex>]... [--exclure <regex>]... | recherche "<nom>"');
+if (cmd === 'nouvelle') {
+  // v11.22 : creation d'une recherche. On part d'une recherche enregistree qui porte deja les deux
+  // filtres, on change son mot-cle, on lance, on enregistre sans abonnement. L'en-tete « N resultats
+  // pour : X » fait foi : s'il ne porte pas le mot-cle demande, rien n'est enregistre. Procedure de la
+  // v11.19 (21 fois sur 21 a la main), aucun antislash dans le fichier ecrit.
+  if (!connusF || !cibleS) die('usage : node playwright.js nouvelle "<mot-cle>" "<nom a enregistrer>"');
+  if (connusF.trim().length < 3 || /[<>]/.test(cibleS)) die('mot-cle trop court, ou nom contenant < ou >');
+  const base = process.argv[5] || 'Reconversion bien-etre dispo immediate maj 3 mois';
+  const dossier = path.join(process.cwd(), '.playwright-mcp');
+  fs.mkdirSync(dossier, { recursive: true });
+  const f = path.join(dossier, 'ft-nouvelle.js');
+  fs.writeFileSync(f, `async (page) => {
+  const requete = ${JSON.stringify(connusF.trim())}, nom = ${JSON.stringify(cibleS.trim())}, base = ${JSON.stringify(base)};
+  const plat = s => s.normalize('NFD').split('').filter(c => c.charCodeAt(0) < 768 || c.charCodeAt(0) > 879).join('').toLowerCase();
+  const chercherCadre = async (sel, ms) => {
+    const fin = Date.now() + ms;
+    while (Date.now() < fin) {
+      for (const c of page.frames()) if (await c.locator(sel).count().catch(() => 0)) return c;
+      await page.waitForTimeout(300);
+    }
+    return null;
+  };
+  await page.goto('https://pro.francetravail.fr/recherche-profil/recherchessauvegardees');
+  const ligne = page.locator('tr, li').filter({ hasText: base }).filter({ has: page.getByText('Lancer la recherche') }).last();
+  await ligne.waitFor({ timeout: 20000 });
+  await ligne.getByText('Lancer la recherche').first().click();
+  await page.getByText('pour :').first().waitFor({ timeout: 30000 });
+  const c = await chercherCadre('#lancerRechercheCv', 15000);
+  if (!c) return 'ERREUR : formulaire de recherche absent';
+  const tagsMots = async () => {
+    const l = [];
+    const t = c.locator('li.tag:has(span.delete)');
+    for (let i = 0; i < await t.count(); i++) l.push((await t.nth(i).innerText()).trim());
+    return l;
+  };
+  const motBase = plat(base.split(' dispo')[0]);
+  let tags = await tagsMots();
+  // Les mots-cles arrivent apres le formulaire (vu le 21/12/2026 : liste vide lue trop tot).
+  for (let k = 0; k < 20 && !tags.some(x => plat(x).includes(motBase)); k++) { await page.waitForTimeout(500); tags = await tagsMots(); }
+  let retires = 0;
+  for (let i = tags.length - 1; i >= 0; i--) {
+    if (plat(tags[i]).includes(motBase)) { await c.locator('li.tag:has(span.delete)').nth(i).locator('span.delete').click(); retires++; await page.waitForTimeout(400); }
+  }
+  if (!retires) return 'ERREUR : mot-cle de base non trouve parmi les tags : ' + JSON.stringify(tags);
+  const champ = c.locator('#token-input-champsMultitagQuoi');
+  await champ.fill(requete.slice(0, -1));
+  await champ.press(requete.slice(-1));
+  const ajout = c.locator('li').filter({ hasText: 'Ajouter :' }).first();
+  await ajout.waitFor({ timeout: 10000 });
+  await ajout.click();
+  await page.waitForTimeout(500);
+  const apres = await tagsMots();
+  await c.locator('#lancerRechercheCv').evaluate(b => b.click());
+  let entete = '';
+  for (let k = 0; k < 60; k++) {
+    await page.waitForTimeout(500);
+    entete = (await page.getByText('pour :').first().innerText().catch(() => '')).split(String.fromCharCode(10)).join(' ').trim();
+    if (plat(entete).includes(plat(requete))) break;
+  }
+  if (!plat(entete).includes(plat(requete))) return 'ERREUR : en-tete inattendu « ' + entete.slice(0, 120) + ' », tags ' + JSON.stringify(apres);
+  if (plat(entete).includes(motBase) && !plat(requete).includes(motBase)) return 'ERREUR : l ancien mot-cle est encore dans la recherche : ' + entete.slice(0, 120);
+  // Les deux filtres de la recherche de base doivent etre encore la.
+  const filtres = (await c.getByRole('button', { name: 'Supprimer le filtre' }).evaluateAll(l => l.map(b => (b.getAttribute('aria-label') || b.title || b.textContent || '').trim()))).join(' ; ').split(String.fromCharCode(10)).join(' ').split(' ').filter(Boolean).join(' ');
+  if (!plat(filtres).includes('disponibilite immediate') || !plat(filtres).includes('moins de 3 mois')) return 'ERREUR : filtres perdus, rien d enregistre : ' + filtres.slice(0, 200);
+  const e = await chercherCadre('#boutonEnregistrerRecherche', 5000);
+  if (!e) return 'ERREUR : bouton d enregistrement absent, recherche lancee : ' + entete.slice(0, 120);
+  await e.locator('#boutonEnregistrerRecherche').evaluate(b => b.click());
+  const p = await chercherCadre('#search-name', 10000);
+  if (!p) return 'ERREUR : fenetre d enregistrement absente, recherche lancee : ' + entete.slice(0, 120);
+  await p.locator('#search-name').fill(nom);
+  const abo = p.locator('#checkbox-pop-1');
+  if (await abo.isChecked().catch(() => false)) await abo.uncheck({ force: true });
+  await p.locator('#submitButtonPopinEnregistrer').click();
+  await page.waitForTimeout(2000);
+  await page.keyboard.press('Escape').catch(() => {});
+  for (const fr of page.frames()) await fr.evaluate(() => {
+    for (const m of document.querySelectorAll('.modal.in, .modal.show')) {
+      const b = m.querySelector('[data-dismiss="modal"], [data-bs-dismiss="modal"]');
+      if (b) b.click();
+    }
+  }).catch(() => {});
+  return entete.slice(0, 150) + ' (recherche enregistree : ' + nom + ')';
+}
+`);
+  console.log('fichier Playwright : ' + f.split(path.sep).join('/'));
+  process.exit(0);
+}
+if (cmd !== 'preparer' || !connusF || !cibleS) die('usage : node playwright.js preparer <connus.json> <cible> [--filtre <nom|fichier.json>] [--inclure <regex>]... [--exclure <regex>]... | recherche "<nom>" | nouvelle "<mot-cle>" "<nom>"');
 const cible = parseInt(cibleS, 10);
 if (!(cible > 0)) die('cible invalide : ' + cibleS);
 let connus;
 try { connus = JSON.parse(fs.readFileSync(connusF, 'utf8')); } catch (e) { die('connus.json illisible : ' + e.message); }
+// v11.22 : profils vus sans CV depuis moins de 30 jours (empreintes seules, ecrites par passe.sh).
+if (!Array.isArray(connus)) {
+  try {
+    const vus = JSON.parse(fs.readFileSync(path.join(require('./secrets-env').DOSSIER, 'sans-cv.json'), 'utf8'));
+    connus.sansCV = Object.keys(vus).filter(h => Date.now() - Date.parse(vus[h]) < 30 * 864e5);
+  } catch { connus.sansCV = []; }
+}
 
 // Pre-filtre (v11.10) : nom d'un filtre de filtres.json, ou fichier { inclure, exclure }, et/ou
 // motifs ajoutes un par un. Chaque motif est compile ici : une regex fausse arrete avant la page.
-const filtre = { inclure: [], exclure: [] };
+const filtre = { inclure: [], exclure: [], regles: [], exiger: [] };
 let nomFiltre = '';
 {
   const extra = process.argv.slice(5);
@@ -81,12 +181,19 @@ let nomFiltre = '';
       if (!f) { try { f = JSON.parse(fs.readFileSync(v, 'utf8')); } catch { die('filtre inconnu : ' + v + ' (connus : ' + Object.keys(ref.filtres).join(', ') + ', ou un fichier JSON)'); } }
       filtre.inclure.push(...(f.inclure || []));
       filtre.exclure.push(...(f.exclure || []), ...(f.exclureNaturopathes ? ref.naturopathes : []));
+      // v11.22 : regles sur titre et presentation, et groupes de motifs partages entre filtres.
+      for (const g of f.regles || []) {
+        const regle = typeof g === 'string' ? ref.regles[g] : g;
+        if (!regle) die('regle inconnue dans filtres.json : ' + g);
+        filtre.regles.push({ nom: typeof g === 'string' ? g : g.nom, ...regle, sauf: (regle.sauf || []).flatMap(s => s.startsWith('@') ? (ref.listes[s.slice(1)] || die('liste inconnue : ' + s)) : [s]) });
+      }
+      filtre.exiger.push(...(f.exiger || []).flatMap(s => s.startsWith('@') ? (ref.listes[s.slice(1)] || die('liste inconnue : ' + s)) : [s]));
       nomFiltre = v;
     } else if (k === '--inclure') filtre.inclure.push(v);
     else if (k === '--exclure') filtre.exclure.push(v);
     else die('option inconnue : ' + k);
   }
-  for (const m of [...filtre.inclure, ...filtre.exclure]) { try { new RegExp(m); } catch (e) { die('regex invalide « ' + m + ' » : ' + e.message); } }
+  for (const m of [...filtre.inclure, ...filtre.exclure, ...filtre.exiger, ...filtre.regles.flatMap(g => [...g.motifs, ...g.sauf])]) { try { new RegExp(m); } catch (e) { die('regex invalide « ' + m + ' » : ' + e.message); } }
 }
 
 // Meme racine que secrets.env et ecartes.json.
@@ -131,7 +238,8 @@ if (!fin.test(script)) die('extraction-profils.js ne finit plus par « await win
 // Lignes de commentaire retirees (v11.5) : le serveur MCP renvoie le code execute dans chaque
 // reponse, et les commentaires en faisaient plus de la moitie (mesure le 26/11/2026).
 script = script.split(/\r?\n/).filter(l => !/^\s*\/\//.test(l)).join('\n');
-script = '(async () => {\n' + script.replace(fin, 'return await window.__run(' + cible + ');') + '\n})()';
+// v11.22 : injection seule (__run(0) lit la signature de la recherche) ; le premier profil a ouvrir est choisi ensuite.
+script = '(async () => {\n' + script.replace(fin, 'return await window.__run(0);') + '\n})()';
 
 // Partage : attend les CV en cours d'enregistrement, exporte le journal (ft-journal.json, ecrase a
 // chaque tour : il est cumulatif), puis resume. Exporter a chaque tour garde les profils deja lus
@@ -150,11 +258,11 @@ const BILAN = `
     const journal = await exporter().catch(e => 'EXPORT EN ECHEC : ' + e.message);
     return { run, cv_enregistres: ctx.__ftN, erreurs: ctx.__ftErreurs, journal };
   };`;
-// v11.12.1 : fenetre de profil restee vide apres « Suivant » (lot du 05/12/2026, passe preparatrice :
-// « panneau absent » au 2e profil, puis page bloquee par la modale vide). On ferme la modale et on
-// rouvre d'un vrai clic le profil qui suit le dernier journalise (pag n = n-ieme titre de la liste,
-// etendue par « Afficher les 10 profils suivants »). Rien n'est fait hors de la page de resultats
-// (session expiree) ni si un profil est deja affiche. Une seule reouverture par tour.
+// v11.12.1 : fenetre de profil restee vide apres « Suivant » (« panneau absent », puis page bloquee par
+// la modale vide). On ferme la modale et on rouvre d'un vrai clic le prochain profil a lire (pag n =
+// n-ieme titre de la liste). Rien n'est fait hors de la page de resultats (session expiree).
+// v11.22 : le meme geste sert a sauter les profils deja juges depuis la liste (`__juger`), par groupes
+// de 10 (« Afficher les 10 profils suivants »), au lieu de les rouvrir un par un.
 const FERMER_MODALE = `
   const fermerModale = async () => {
     await page.keyboard.press('Escape').catch(() => {});
@@ -168,41 +276,64 @@ const FERMER_MODALE = `
   };`;
 const ROUVRIR = FERMER_MODALE + `
   /*rouvrir*/
-  const panneauAbsent = r => /"arret":"panneau absent/.test(typeof r === 'string' ? r : JSON.stringify(r));
-  const rouvrir = async () => {
+  const BUDGET_TOUR = 30000;
+  const depart = Date.now();
+  const arretDe = r => { try { return (typeof r === 'string' ? JSON.parse(r) : r).arret || ''; } catch { return ''; } };
+  const panneau = page.locator('div.modal-body', { hasText: /Profil mis à jour le/ }).first();
+  const surListe = () => page.url().includes('/recherche-profil/rechercheprofil');
+  // Ouvre le prochain profil a lire. Rend '' (ouvert), 'budget', 'fin de liste' ou le motif de l'echec.
+  const sauter = async () => {
     try {
-      if (!/\\/recherche-profil\\/rechercheprofil/.test(page.url())) return null;
-      const panneau = page.locator('div.modal-body', { hasText: /Profil mis à jour le/ }).first();
-      if (await panneau.isVisible().catch(() => false)) return null;
+      if (!surListe()) return 'page de resultats quittee (session expiree ?)';
       await fermerModale();
-      const dernier = await page.evaluate(() => Math.max(0, ...(window.__log || []).map(r => r.pag || 0)));
       const titres = page.locator('button.lienclic-profil.text-entreprise');
-      for (let k = 0; k < 60 && (await titres.count()) <= dernier; k++) {
+      // Avance la liste jusqu'a 12 profils a ouvrir (ou la fin), puis ouvre le premier.
+      let j = await page.evaluate(() => window.__juger()), bout = false, bloque = false;
+      while (j.aOuvrir < 12 && !bout && !bloque && Date.now() - depart < BUDGET_TOUR) {
         const plus = page.getByRole('button', { name: /profils suivants/i }).first();
-        if (!(await plus.isVisible().catch(() => false))) break;
-        await plus.click();
-        await page.waitForTimeout(800);
+        if (!(await plus.isVisible().catch(() => false))) { bout = true; break; }
+        await plus.click({ timeout: 5000 }).catch(() => plus.evaluate(b => b.click()));
+        for (let n = 0; n < 50 && (await titres.count()) <= j.titres; n++) await page.waitForTimeout(200);
+        // Bouton encore la mais rien de plus : le site n'a pas repondu, ce n'est pas la fin (20 profils sur 9 968, 21/12/2026).
+        if ((await titres.count()) <= j.titres) { if (await plus.isVisible().catch(() => false)) bloque = true; else bout = true; }
+        j = await page.evaluate(() => window.__juger());
       }
-      if ((await titres.count()) <= dernier) return 'fin de liste apres le profil ' + dernier;
-      await titres.nth(dernier).click();
+      if (!j.suivant) return bout ? 'fin de liste' : bloque ? 'liste bloquee' : 'budget';
+      await titres.nth(j.suivant - 1).click({ timeout: 10000 });
       await panneau.waitFor({ timeout: 20000 });
-      return 'profil ' + (dernier + 1) + ' rouvert';
+      // Le rang s'affiche apres le panneau : lu trop tot il valait 0, et le profil sortait en double (21/12/2026).
+      for (let n = 0; n < 40; n++) {
+        if ((await page.evaluate(() => window.__rang())) === j.suivant) return '';
+        await page.waitForTimeout(200);
+      }
+      return 'profil ' + j.suivant + ' demande, rang affiche ' + (await page.evaluate(() => window.__rang()));
     } catch (e) { return 'reouverture en echec : ' + e.message.split('\\n')[0]; }
   };
   /*fin rouvrir*/
-  // Relance un tour une fois si le precedent s'est arrete sur une fenetre vide.
-  const tourAvecReprise = async (cible, premier) => {
+  // Un tour : parcours dans la page, sauts par la liste, une reprise si la fenetre reste vide.
+  const tour = async cible => {
     const manque = () => page.evaluate(c => c - window.__log.filter(r => !r.deja).length, cible);
-    const rouvert = [];
-    let r = await premier();
-    if (panneauAbsent(r)) {
-      const x = await rouvrir();
-      if (x) rouvert.push(x);
-      const reste = await manque();
-      if (x && /rouvert$/.test(x) && reste > 0) r = await page.evaluate(n => window.__run(n), reste);
+    let sauts = 0, reprises = 0, r = JSON.stringify({ arret: 'budget' });
+    if (!(await panneau.isVisible().catch(() => false))) {
+      const x = await sauter();
+      if (x) return { r: await etat(x), sauts, reprises };
     }
-    return { r, rouvert };
-  };`;
+    for (;;) {
+      const reste = await manque();
+      if (reste <= 0) return { r: await etat('batch atteint'), sauts, reprises };
+      r = await page.evaluate(([n, b]) => window.__run(n, b), [reste, Math.max(4000, BUDGET_TOUR - (Date.now() - depart))]);
+      const a = arretDe(r), vide = a.startsWith('panneau absent');
+      if (a !== 'saut' && !(vide && !reprises)) return { r, sauts, reprises };
+      if (vide) reprises++; else sauts++;
+      if (Date.now() - depart > BUDGET_TOUR) return { r: await etat('budget'), sauts, reprises };
+      const x = await sauter();
+      if (x) return { r: await etat(x), sauts, reprises };
+    }
+  };
+  const etat = arret => page.evaluate(a => ({
+    total: window.__log.length, nouveauxTotal: window.__log.filter(r => !r.deja).length,
+    liste: window.__log.filter(r => r.liste).length, sansCV: window.__log.filter(r => r.sansCV).length,
+    filtres: window.__log.filter(r => r.filtre).length, arret: a }), arret);`;
 const GARDE = `
   const ctx = page.context();
   if (!ctx.__ftHook) return 'ERREUR : ecouteur de telechargements absent (navigateur relance ?) : relancer ft-connexion.js';`;
@@ -273,32 +404,21 @@ const fichiers = {
 }
 `,
   'ft-extraction.js': `async (page) => {${GARDE}${BILAN}${ROUVRIR}
-  // Premier profil ouvert d'un vrai clic : un .click() JavaScript ne l'ouvre pas.
-  const panneau = page.locator('div.modal-body', { hasText: /Profil mis à jour le/ }).first();
-  if (!(await panneau.isVisible().catch(() => false))) {
-    await fermerModale();
-    const titre = page.locator('button.lienclic-profil.text-entreprise').first();
-    if (!(await titre.count())) return 'ERREUR : aucune liste de resultats a l ecran : lancer la recherche (Phase 2)';
-    await titre.click();
-    await panneau.waitFor({ timeout: 20000 });
-  }
+  if (!(await page.locator('button.lienclic-profil.text-entreprise').count())) return 'ERREUR : aucune liste de resultats a l ecran : lancer la recherche (Phase 2)';
   await page.evaluate(([c, f]) => { window.__connusBruts = c; window.__filtre = f; }, [${JSON.stringify(connus)}, ${JSON.stringify(filtre)}]);
-  const { r, rouvert } = await tourAvecReprise(${cible}, () => page.evaluate(${JSON.stringify(script)}));
+  await page.evaluate(${JSON.stringify(script)});
+  const { r, sauts, reprises } = await tour(${cible});
   const res = await bilan(ctx, r);
-  if (rouvert.length) res.rouvert = rouvert;
-  res.connus = await page.evaluate(() => ({ noms: window.__connus.size, ecartes: window.__ecartes.size }));
+  res.sauts = sauts; if (reprises) res.reprises = reprises;
+  res.connus = await page.evaluate(() => ({ noms: window.__connus.size, ecartes: window.__ecartes.size, sansCV: window.__sansCV.size }));
   return res;
 }
 `,
   'ft-suite.js': `async (page) => {${GARDE}${BILAN}${ROUVRIR}
-  const reste = ${cible} - await page.evaluate(() => window.__log.filter(r => !r.deja).length);
-  if (reste <= 0) return { run: 'cible de ${cible} atteinte', cv_enregistres: ctx.__ftN };
-  // Fenetre vide laissee par le tour precedent : on rouvre avant de repartir.
-  const avant = await rouvrir();
-  const { r, rouvert } = await tourAvecReprise(${cible}, () => page.evaluate(n => window.__run(n), reste));
+  if (!(await page.evaluate(() => typeof window.__run === 'function'))) return 'ERREUR : script de parcours absent de la page (session expiree ?) : relancer ft-connexion.js puis la recherche';
+  const { r, sauts, reprises } = await tour(${cible});
   const res = await bilan(ctx, r);
-  if (avant) rouvert.unshift(avant);
-  if (rouvert.length) res.rouvert = rouvert;
+  res.sauts = sauts; if (reprises) res.reprises = reprises;
   return res;
 }
 `,
@@ -309,7 +429,8 @@ const fichiers = {
 };
 for (const [n, c] of Object.entries(fichiers)) fs.writeFileSync(path.join(sortie, n), c);
 console.log('telechargements du lot : ' + dl);
-console.log('pre-filtre : ' + (filtre.inclure.length || filtre.exclure.length
-  ? (nomFiltre || 'motifs') + ', ' + filtre.inclure.length + ' motif(s) a inclure, ' + filtre.exclure.length + ' a exclure'
+console.log('pre-filtre : ' + (filtre.inclure.length || filtre.exclure.length || filtre.regles.length
+  ? (nomFiltre || 'motifs') + ', ' + filtre.inclure.length + ' motif(s) a inclure, ' + filtre.exclure.length + ' a exclure, ' +
+    filtre.regles.length + ' regle(s), ' + (filtre.exiger.length ? 'depart du metier exige' : 'rien d exige')
   : 'aucun'));
 console.log('fichiers Playwright : ' + Object.keys(fichiers).map(n => path.join(sortie, n).split(path.sep).join('/')).join(' '));

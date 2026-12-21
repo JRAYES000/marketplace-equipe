@@ -97,7 +97,14 @@ test('v11.6 : un texte de presentation court ne fait jamais sauter un profil', a
 
 // v11.10 : pre-filtre dans la page, avant tout CV.
 const REF = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'filtres.json'), 'utf8'));
-const filtreDe = nom => { const f = REF.filtres[nom]; return { inclure: f.inclure, exclure: [...(f.exclure || []), ...(f.exclureNaturopathes ? REF.naturopathes : [])] }; };
+const dev = l => (l || []).flatMap(m => m.startsWith('@') ? REF.listes[m.slice(1)] : [m]);
+const filtreDe = nom => {
+  const f = REF.filtres[nom];
+  return {
+    inclure: f.inclure, exclure: [...(f.exclure || []), ...(f.exclureNaturopathes ? REF.naturopathes : [])],
+    regles: (f.regles || []).map(n => ({ nom: n, ...REF.regles[n], sauf: dev(REF.regles[n].sauf) })), exiger: dev(f.exiger),
+  };
+};
 const SOIN = [
   { nom: 'Alice INFIRMIERE', titre: 'Infirmière diplômée', cv: true, pres: 'Infirmière en reconversion, je veux devenir naturopathe certifiée.' },
   { nom: 'Bruno VENDEUR', titre: 'Vendeur', cv: true, pres: 'Vendeur en magasin, reconversion envisagée.' },
@@ -144,4 +151,44 @@ test('v11.11 : les filtres metier sautent les aspirants au metier', async () => 
   assert.strictEqual(as.run.filtresExclus, 2);
   const pp = await lancer(5, null, filtreDe('preparatrice'), P);
   assert.deepStrictEqual(pp.telecharges, []);
+});
+
+// v11.22 : regles sur le titre, depart du metier exige.
+test('v11.22 : le filtre ecole saute ingenieurs, administratif et naturopathes en titre, garde la cible', async () => {
+  const P = [
+    { nom: 'Ali THERMIQUE', titre: 'Ingénieur efficacité énergétique', cv: true, pres: 'Audit énergétique de bâtiments tertiaires.' },
+    { nom: 'Bea SECRETAIRE', titre: 'Secrétaire de direction', cv: true, pres: 'Gestion des agendas et des déplacements.' },
+    { nom: 'Cleo SOIN', titre: 'Énergéticienne', cv: true, pres: 'Soins énergétiques et magnétisme en cabinet.' },
+    { nom: 'Dora BUREAU', titre: 'Assistante administrative', cv: true, pres: 'En reconversion vers le bien-être après 20 ans de bureau.' },
+    { nom: 'Elsa NATURO', titre: 'Naturopathe, conseillère en magasin', cv: true, pres: 'Je cherche un poste de vendeuse conseil.' },
+    { nom: 'Fred FUTUR', titre: 'Vendeur, projet de devenir naturopathe', cv: true, pres: 'Vendeur en magasin de sport.' },
+  ];
+  const { run, journal, telecharges } = await lancer(10, null, filtreDe('ecole'), P);
+  assert.deepStrictEqual(telecharges, ['Cleo SOIN', 'Dora BUREAU', 'Fred FUTUR']);
+  assert.strictEqual(run.filtresHorsCible + run.filtresExclus, 3);
+  assert.ok(journal.filter(r => r.filtre).every(r => r.regle && r.titre), 'la regle et le titre sont au journal');
+});
+
+test('v11.22 : une requete metier exige que le depart soit dit, presentation vide gardee', async () => {
+  const P = [
+    { nom: 'Gina RESTE', titre: 'Infirmière', cv: true, pres: 'Infirmière diplômée, je recherche un poste en EHPAD.' },
+    { nom: 'Hana PART', titre: 'Infirmière', cv: true, pres: 'Infirmière, je souhaite me réorienter vers la prévention.' },
+  ];
+  const { run, telecharges } = await lancer(10, null, filtreDe('infirmiere'), P);
+  assert.deepStrictEqual(telecharges, ['Hana PART']);
+  assert.strictEqual(run.filtresHorsMetier, 1);
+});
+
+test('v11.22 : filtre metier, projet hors cible et entree dans le metier sautes, bien-etre et animal gardes', async () => {
+  const P = [
+    { nom: 'Ida BANQUE', titre: 'Infirmière en reconversion', cv: true, pres: 'Je souhaite me reconvertir vers le secteur bancaire.' },
+    { nom: 'Jade SECRETARIAT', titre: 'Infirmière en reconversion', cv: true, pres: 'Projet de reconversion dans le secrétariat médical.' },
+    { nom: 'Kim ENTRE', titre: 'Commerciale en reconversion infirmière', cv: true, pres: 'Après la vente, je me tourne vers le soin.' },
+    { nom: 'Lou REVIENT', titre: 'Infirmière', cv: true, pres: 'Après une reconversion dans la création, je souhaite retrouver un poste d infirmière.' },
+    { nom: 'Mia BIENETRE', titre: 'Infirmière en reconversion', cv: true, pres: 'Dix ans de soins, un passage dans la vente, je me forme au massage.' },
+    { nom: 'Nour ANIMAL', titre: 'Infirmière en reconversion', cv: true, pres: 'Je m oriente vers les métiers du soin animalier.' },
+    { nom: 'Ona LIBRE', titre: 'Infirmière en reconversion', cv: true, pres: 'Je souhaite changer de voie, je reste ouverte aux propositions.' },
+  ];
+  const { telecharges } = await lancer(10, null, filtreDe('infirmiere'), P);
+  assert.deepStrictEqual(telecharges, ['Mia BIENETRE', 'Nour ANIMAL', 'Ona LIBRE']);
 });
