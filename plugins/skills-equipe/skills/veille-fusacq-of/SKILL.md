@@ -35,7 +35,7 @@ Cloudflare bloque `curl`, `lire-page.py`, WebFetch et le VPS (403 « Just a mome
 | Route | Résultat (21/12/2026) |
 |---|---|
 | Composio MCP `FIRECRAWL_SCRAPE`, `location.country: "FR"`, `formats: ["markdown"]` | passe à chaque fois, 1 crédit par page |
-| API Firecrawl directe (`api.firecrawl.dev/v2/scrape`) | route de la routine n8n |
+| API Firecrawl directe (`api.firecrawl.dev/v2/scrape`) | route de la routine n8n ; compte gratuit limité à 10 requêtes par minute (1 requête toutes les 7 s) |
 | Composio par API REST (projet de n8n) | refusé : pas de compte Firecrawl connecté |
 | Bright Data `mcp_unlocker` | 1 succès sur 6 (captcha, proxy) : inutilisable |
 | Apify | jeton refusé (401) |
@@ -62,7 +62,8 @@ faut lire chaque annonce `…/vente-entreprise-<slug>,<réf>_fr_`. Dans le markd
    fermé : l'ouvre en arrière-plan, enregistre, referme. Journal : `n8n/fusacq_vers_excel.log`.
 3. Sources du workflow : `n8n/construire.py` (republie, `FIRECRAWL_CRED_ID` requis pour l'activer),
    `extraire.js`, `analyser.js`, `email.js`. Une annonce mal lue n'est pas enregistrée : relue au
-   passage suivant. Coût : ~7 crédits par passage + 1 par nouvelle annonce.
+   passage suivant, de même qu'une annonce qui renvoie vers l'accueil de Fusacq (pas encore consultable, sans `Réf. :`).
+   Les titres sont en `#` ou `##` selon la route. Coût : ~7 crédits par passage + 1 par nouvelle annonce.
 
 ## Identifier la société d'une annonce
 
@@ -86,7 +87,7 @@ dans l'API Annuaire.
   jamais régénérer. Fichier ouvert → PowerShell 5 (`powershell.exe`),
   `[Runtime.InteropServices.Marshal]::BindToMoniker("<chemin>")`, écrire, `$wb.Save()`.
   Écrire une ligne d'un bloc (`$listRow.Range.Value2 = object[,]`) : cellule par cellule, des chaînes
-  lèvent « cast non valide ». Date : `FormulaLocal = "21/12/2026"` ou numéro de série.
+  lèvent « cast non valide ». Date : `FormulaLocal = "21/12/2026"` (un numéro de série s'affiche en nombre et `NumberFormat` est refusé).
 - Copie de sauvegarde dans `data/` avant toute suppression de lignes.
 
 ## Premier email au déposant
