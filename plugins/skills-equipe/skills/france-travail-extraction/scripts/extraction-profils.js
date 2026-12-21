@@ -87,6 +87,7 @@ window.__logArchive = window.__logArchive || [];
 // Vide `__log` sans le reassigner ; ce qu'il contenait reste dans `__logArchive`.
 window.__reset = (motif = 'a la main') => {
   const n = window.__log.length;
+  window.__jugesJusqu = 0;
   window.__logArchive.push(...window.__log.splice(0));
   return 'journal remis a zero (' + motif + ') : ' + n + ' ligne(s) archivee(s)';
 };
@@ -121,6 +122,71 @@ window.__presConnues = window.__presConnues || new Set();
 window.__empreinte = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(window.__cle(s))))]
   .map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
 
+// v11.22 : tri d'un profil avant tout CV. `texte` = panneau entier ; `titre` = nom affiche + titre ;
+// `pres` = texte ecrit par le candidat. Rend '' (garde), ou { motif, regle }.
+//   F.exclure / F.inclure : motifs sur le panneau entier (v11.10) ;
+//   F.regles : [{ nom, champ: 'titre' | 'profil', motifs, sauf }] : saute si un motif est trouve et
+//     aucun « sauf » (toujours cherche dans titre + presentation, ou le titre si sauf_champ = titre) ;
+//   F.exiger : au moins un motif dans titre + presentation (« en reconversion » sur une requete metier).
+// Presentation vide : `exiger` se lit sur le panneau entier, pour ne pas sauter a l'aveugle.
+window.__trier = (texte, titre, pres, F) => {
+  if (!F) return '';
+  const tx = window.__cle(texte), ti = window.__cle(titre), pr = ti + ' ' + window.__cle(pres);
+  const un = (l, s) => (l || []).some(m => new RegExp(m).test(s));
+  if (un(F.exclure, tx)) return { motif: 'exclu', regle: 'naturopathe ou aspirant' };
+  if ((F.inclure || []).length && !un(F.inclure, tx)) return { motif: 'hors-metier', regle: 'metier absent' };
+  for (const g of F.regles || []) {
+    if (un(g.motifs, g.champ === 'titre' ? ti : pr) && !un(g.sauf, g.sauf_champ === 'titre' ? ti : pr)) return { motif: 'hors-cible', regle: g.nom };
+  }
+  if ((F.exiger || []).length && !un(F.exiger, window.__cle(pres) ? pr : tx)) return { motif: 'hors-metier', regle: 'depart du metier non dit' };
+  return '';
+};
+
+// v11.22 : juge les profils depuis la liste de resultats, sans les ouvrir. Chaque carte porte le titre et
+// les ~150 premiers caracteres de la presentation : assez pour reconnaitre une fiche deja en base (meme
+// empreinte de 120 caracteres que le panneau), un profil vu sans CV depuis moins de 30 jours, ou un titre
+// hors cible. Mesure du 21/12/2026 : 64 des 73 profils connus reconnus, 3 s pour 10 cartes au lieu de 3 s
+// par profil ouvert. Le n-ieme titre de la liste est le profil n du panneau. Un doute = le profil est ouvert.
+// Rend { suivant: rang du premier profil a ouvrir (0 si aucun), aOuvrir, titres }.
+window.__sansCV = window.__sansCV || new Set();
+(Array.isArray(__bruts) ? [] : (__bruts.sansCV || [])).forEach(h => window.__sansCV.add(h));
+window.__lireCarte = brut => {
+  const L = (brut || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const d = L.findIndex(s => /^Disponibilit/i.test(s));
+  if (d < 1) return null;
+  const f = L.findIndex((s, i) => i > d && /^Points forts/i.test(s));
+  const pres = L.slice(d + 1, f < 0 ? undefined : f).join(' ');
+  return { titre: L.slice(0, d).join(' '), pres, coupee: /(\.\.\.|…)$/.test(pres) || pres.length >= 145 };
+};
+window.__juger = async () => {
+  window.__sauts = true;
+  const titres = [...document.querySelectorAll('button.lienclic-profil.text-entreprise')];
+  const faits = new Set(window.__log.map(r => r.pag)), F = window.__filtre;
+  let premier = 0, aOuvrir = 0;
+  for (let i = 0; i < titres.length; i++) {
+    const pag = i + 1;
+    if (faits.has(pag)) continue;
+    const bloc = titres[i].closest('.media-body'), c = bloc && window.__lireCarte(bloc.innerText);
+    let e = null;
+    if (c) {
+      const k = window.__cle(c.pres).slice(0, 120);
+      const h = k.length >= 40 ? await window.__empreinte(k) : '';
+      if (h && window.__presConnues.has(h)) e = { dejaPres: true };
+      else if (h && window.__sansCV.has(h)) e = { sansCV: true };
+      else if (F) {
+        // Presentation coupee : seules les regles qui se lisent en entier dans le titre s'appliquent.
+        const G = { exclure: F.exclure, regles: (F.regles || []).filter(g => g.champ === 'titre' && (g.sauf_champ === 'titre' || !c.coupee)) };
+        const tri = window.__trier(c.titre + ' ' + c.pres, c.titre, c.pres, G);
+        if (tri) e = { filtre: tri.motif, regle: tri.regle, titre: c.titre, presentation: c.pres };
+      }
+    }
+    if (e) window.__log.push({ pag, nom: '', deja: true, liste: true, ...e, recherche: window.__recherche || null });
+    else { aOuvrir++; if (!premier) premier = pag; }
+  }
+  window.__jugesJusqu = titres.length;
+  return { suivant: premier, aOuvrir, titres: titres.length };
+};
+
 // BATCH = nombre de NOUVEAUX profils voulus. BUDGET_MS = duree max d'un appel :
 // un profil deja connu coute ~0,3 s, un nouveau ~2-3 s, et un tour peut aller a ~9 s
 // (1,6 + 1,5 + 6) ; 28 s + 9 s reste sous le timeout CDP de 45 s. Relancer `__run`
@@ -131,6 +197,13 @@ window.__run = async (BATCH = 8, BUDGET_MS = 28000) => {
   });
   window.__enCours = Date.now();
   try { return await window.__corps(BATCH, BUDGET_MS); } finally { window.__enCours = 0; }
+};
+
+// Rang affiche par la fenetre de profil (« 12 / 5029 »), pour verifier qu'un clic a ouvert le bon.
+window.__rang = () => {
+  const p = [...document.querySelectorAll('div.modal-body')].find(e => (e.textContent || '').includes('Profil mis à jour le'));
+  const m = p && (p.closest('.modal') || p).innerText.match(/(\d+)\s*\/\s*\d+/);
+  return m ? +m[1] : null;
 };
 
 window.__corps = async (BATCH, BUDGET_MS) => {
@@ -168,12 +241,28 @@ window.__corps = async (BATCH, BUDGET_MS) => {
     return pag();
   };
 
+  // Passe au profil suivant. v11.22 : quand la liste a deja juge les suivants (`__juger`), le trou se
+  // saute d'un coup : `arret: saut`, et playwright.js ouvre d'un vrai clic le prochain a lire.
+  const avancer = async courant => {
+    if (window.__sauts) {
+      const faits = new Set(window.__log.map(r => r.pag));
+      let k = courant + 1;
+      while (faits.has(k)) k++;
+      // Trou de deux profils ou plus, ou carte pas encore jugee : on repasse par la liste.
+      if (k > courant + 2 || k > (window.__jugesJusqu || 0)) return 'saut';
+    }
+    const nx = suivant();
+    if (!nx) return 'suivant introuvable';
+    nx.click();
+    return await attendre(courant) === courant ? 'pagination bloquee a ' + courant : '';
+  };
+
   // Texte de presentation du panneau, coupe avant « Adresse » (un candidat y avait colle la sienne).
   const presDe = t => norm((t.match(/\nDisponibilit[^\n]*\n([\s\S]*?)(?:\n\s*(?:Points forts|Pour des raisons de s|Adresse\b)|$)/) || [])[1] || '');
 
   const lot = [];
   let arret = 'batch atteint';
-  let sautes = 0, sautesEcartes = 0, sansCV = 0, sautesPres = 0, filtresExclus = 0, filtresHorsMetier = 0;
+  let sautes = 0, sautesEcartes = 0, sansCV = 0, sautesPres = 0, filtresExclus = 0, filtresHorsMetier = 0, filtresHorsCible = 0;
 
   for (let i = 0; lot.length < BATCH; i++) {
     if (Date.now() - debut > BUDGET_MS) { arret = 'budget'; break; }
@@ -183,9 +272,9 @@ window.__corps = async (BATCH, BUDGET_MS) => {
 
     // Reprise après interruption : on saute ce qui est déjà journalisé.
     if (window.__log.some(r => r.pag === courant)) {
-      const nx0 = suivant();
-      if (!nx0) { arret = 'deja vu, pas de suivant'; break; }
-      nx0.click(); await attendre(courant); continue;
+      const a = await avancer(courant);
+      if (a) { arret = a; break; }
+      continue;
     }
 
     // Deja en base ? On le sait avant tout clic : le nom est dans le panneau.
@@ -201,10 +290,8 @@ window.__corps = async (BATCH, BUDGET_MS) => {
       window.__log.push({ pag: courant, nom: nom0, deja: true, ...(ecarte ? { ecarte: true } : {}), recherche: window.__recherche || null });
       sautes++;
       if (ecarte) sautesEcartes++;
-      const nxd = suivant();
-      if (!nxd) { arret = 'suivant introuvable'; break; }
-      nxd.click();
-      if (await attendre(courant) === courant) { arret = 'pagination bloquee a ' + courant; break; }
+      const a = await avancer(courant);
+      if (a) { arret = a; break; }
       continue;
     }
 
@@ -220,10 +307,8 @@ window.__corps = async (BATCH, BUDGET_MS) => {
       window.__log.push({ pag: courant, nom: nom0, deja: true, dejaPres: true, recherche: window.__recherche || null });
       sautes++;
       sautesPres++;
-      const nxp = suivant();
-      if (!nxp) { arret = 'suivant introuvable'; break; }
-      nxp.click();
-      if (await attendre(courant) === courant) { arret = 'pagination bloquee a ' + courant; break; }
+      const a = await avancer(courant);
+      if (a) { arret = a; break; }
       continue;
     }
 
@@ -232,17 +317,17 @@ window.__corps = async (BATCH, BUDGET_MS) => {
     // (__cle) de tout le panneau. Profil refuse = saute sans CV ni OCR, ne compte pas dans la
     // cible, ne laisse aucune empreinte : un lot sans filtre ou avec un autre filtre le reverra.
     const F = window.__filtre;
-    if (F && ((F.inclure || []).length || (F.exclure || []).length)) {
-      const tx = window.__cle(t0);
-      const exclu = (F.exclure || []).find(m => new RegExp(m).test(tx));
-      const horsMetier = !exclu && (F.inclure || []).length > 0 && !F.inclure.some(m => new RegExp(m).test(tx));
-      if (exclu || horsMetier) {
-        window.__log.push({ pag: courant, nom: nom0, deja: true, filtre: exclu ? 'exclu' : 'hors-metier', recherche: window.__recherche || null });
-        if (exclu) filtresExclus++; else filtresHorsMetier++;
-        const nxf = suivant();
-        if (!nxf) { arret = 'suivant introuvable'; break; }
-        nxf.click();
-        if (await attendre(courant) === courant) { arret = 'pagination bloquee a ' + courant; break; }
+    if (F) {
+      const bloc0 = ((t0.match(/Profil mis à jour le [^\n]+\n([\s\S]*?)\nDisponibilit/) || [])[1] || '').split('\n').map(s => s.trim()).filter(Boolean);
+      const titre0 = bloc0.length > 1 ? bloc0[1] : (bloc0[0] || nom0);
+      const pres0 = presDe(t0);
+      const tri = window.__trier(t0, titre0, pres0, F);
+      if (tri) {
+        // Titre et debut du texte gardes au journal : « assembler.js filtres » les relit pour controler le filtre.
+        window.__log.push({ pag: courant, nom: nom0, deja: true, filtre: tri.motif, regle: tri.regle, titre: titre0, presentation: pres0.slice(0, 160), recherche: window.__recherche || null });
+        if (tri.motif === 'exclu') filtresExclus++; else if (tri.motif === 'hors-metier') filtresHorsMetier++; else filtresHorsCible++;
+        const a = await avancer(courant);
+        if (a) { arret = a; break; }
         continue;
       }
     }
@@ -255,12 +340,12 @@ window.__corps = async (BATCH, BUDGET_MS) => {
     // Sans CV, pas d'email. Il ne compte pas dans les nouveaux, n'est pas ecrit, et ne laisse
     // aucune empreinte : s'il depose un CV plus tard, un lot suivant le prendra.
     if (!aCV) {
-      window.__log.push({ pag: courant, nom: nom0, deja: true, sansCV: true, recherche: window.__recherche || null });
+      // v11.22 : empreinte de sa presentation notee (passe.sh la garde 30 jours) : il est alors saute
+      // depuis la liste, sans etre rouvert a chaque passe.
+      window.__log.push({ pag: courant, nom: nom0, deja: true, sansCV: true, ...(clePres.length >= 40 ? { emp: await window.__empreinte(clePres) } : {}), recherche: window.__recherche || null });
       sansCV++;
-      const nxs = suivant();
-      if (!nxs) { arret = 'suivant introuvable'; break; }
-      nxs.click();
-      if (await attendre(courant) === courant) { arret = 'pagination bloquee a ' + courant; break; }
+      const a = await avancer(courant);
+      if (a) { arret = a; break; }
       continue;
     }
 
@@ -310,16 +395,13 @@ window.__corps = async (BATCH, BUDGET_MS) => {
     window.__log.push(rec);
     lot.push(rec);
 
-    const nx = suivant();
-    if (!nx) { arret = 'suivant introuvable'; break; }
-    nx.click();
-    const np = await attendre(courant);
-    if (np === courant) { arret = 'pagination bloquee a ' + courant; break; }
+    const a = await avancer(courant);
+    if (a) { arret = a; break; }
   }
 
   // Compact : le pont coupe vers 1 000 caracteres. Le detail se lit par `__exporter()`.
   return JSON.stringify({
-    nouveaux: lot.length, sautes, sautesEcartes, sautesPres, sansCV, filtresExclus, filtresHorsMetier, total: window.__log.length,
+    nouveaux: lot.length, sautes, sautesEcartes, sautesPres, sansCV, filtresExclus, filtresHorsMetier, filtresHorsCible, total: window.__log.length,
     nouveauxTotal: window.__log.filter(r => !r.deja).length,
     telecharges: window.__log.filter(r => r.telecharge).length,
     arret, secondes: Math.round((Date.now() - debut) / 1000),

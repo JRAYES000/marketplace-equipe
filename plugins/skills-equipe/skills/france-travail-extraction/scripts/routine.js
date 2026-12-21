@@ -7,6 +7,14 @@
 //   node routine.js bilan [AAAA-MM-JJ] [--cible 100]       compte + rendement de chaque passe ; code 2 sous la cible
 //   node routine.js garde [AAAA-MM-JJ] [--cible 100]       un seul lot par jour, tous postes confondus (v11.21)
 //   node routine.js liberer [AAAA-MM-JJ]                   retire le verrou de ce poste
+//   node routine.js suivante [--cible 100] [--taille 40] [--parmi "a;b;c"]   prochaine passe (v11.22)
+//   node routine.js pause AAAA-MM-JJ                       ce jour-la, pas de lot (v11.22)
+//   node routine.js passe '<json>'                         ajoute une passe faite a routine-passes.json
+//
+// suivante (v11.22, 21/12/2026) : une seule passe par requete s'arretait a 90 entrees sur 100. La passe
+// suivante se choisit maintenant apres chaque passe, sur les entrees en campagne par CV mesurees :
+// une requete qui rend bien repasse (la suite de la liste, les profils connus sont sautes), une
+// requete tarie sort. « fini: true » = cible atteinte, ou plus rien d'utile a lancer.
 //
 // Garde (v11.21, Julien 20/12/2026) : la tache planifiee peut etre installee sur plusieurs postes.
 // Code 10 : la cible du jour est deja atteinte. Code 11 : un lot tourne sur un autre poste.
@@ -36,14 +44,49 @@ const F_SECOURS = path.join(ETAT, 'routine-requetes.json');
 const F_ETAT = path.join(ETAT, 'routine-etat.json');
 const F_JOUR = path.join(ETAT, 'routine-jour.json');
 const F_PASSES = path.join(ETAT, 'routine-passes.json');
+const F_PAUSES = path.join(ETAT, 'routine-pauses.json');
 const SUSPENSION_JOURS = 14;
-const PART_EMAIL = 0.7; // part des fiches qui entrent en campagne : 299 sur 414 au lot du 06/12/2026 (0,72)
+const PART_EMAIL = 0.65; // part des fiches qui entrent en campagne : 0,72 au lot du 06/12/2026, 0,65 (90 sur 138) le 21/12
 const MARGE = 1.5;
 const PASSES_MAX = 8;
+const PASSES_JOUR = 14;         // plafond de « suivante », toutes requetes confondues
+const PASSES_PAR_REQUETE = 4;
+const DECLIN = 0.85;            // rendement attendu d'une passe de plus sur la meme requete le meme jour
+const PLANCHER = 0.08;          // moins de 3 entrees pour 40 CV : la requete sort pour la journee
 
 const jour = d => { const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
 const plusJours = (j, n) => { const d = new Date(j + 'T12:00:00'); d.setDate(d.getDate() + n); return jour(d); };
 const lireJson = (f, defaut) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return defaut; } };
+
+// Entrees en campagne attendues par CV : mesure de la derniere passe, sinon fiches x PART_EMAIL.
+function parCv(r, vu) {
+  if (typeof (vu || {}).entrees_par_cv === 'number') return vu.entrees_par_cv;
+  const fiches = typeof (vu || {}).rendement === 'number' ? vu.rendement : (typeof r.rendement === 'number' ? r.rendement : 0.5);
+  return fiches * PART_EMAIL;
+}
+
+// Prochaine passe du jour. `faites` = routine-passes.json : [{ requete, cv, fiches, entrees }], dans l'ordre.
+function suivante(requetes, etat, faites, aujourdhui, { cible = 100, taille = 40, parmi = null } = {}) {
+  const acquis = faites.reduce((s, p) => s + (p.entrees || 0), 0);
+  const base = { acquis, cible, passes: faites.length };
+  if (acquis >= cible) return { fini: true, raison: 'cible atteinte', ...base };
+  if (faites.length >= PASSES_JOUR) return { fini: true, raison: PASSES_JOUR + ' passes faites', ...base };
+  const e = etat.requetes || {};
+  const candidates = requetes.filter(r => r.statut === 'validee' && r.requete && r.filtre && (!parmi || parmi.includes(r.requete)))
+    .filter(r => !(e[r.requete] && e[r.requete].suspendue_jusqu && e[r.requete].suspendue_jusqu > aujourdhui))
+    .map(r => {
+      const deja = faites.filter(p => p.requete === r.requete), der = deja[deja.length - 1];
+      if (!der) return { requete: r.requete, filtre: r.filtre, attendu: parCv(r, e[r.requete]) };
+      // Moins de la moitie des CV demandes : la liste est au bout.
+      if (deja.length >= PASSES_PAR_REQUETE || der.cv < taille / 2) return null;
+      return { requete: r.requete, filtre: r.filtre, attendu: (der.entrees || 0) / der.cv * DECLIN, reprise: deja.length };
+    })
+    .filter(c => c && c.attendu >= PLANCHER)
+    .sort((a, b) => b.attendu - a.attendu);
+  if (!candidates.length) return { fini: true, raison: 'requetes epuisees', ...base };
+  const c = candidates[0];
+  return { fini: false, ...c, attendu: Math.round(c.attendu * 100) / 100, ...base, reste: cible - acquis };
+}
 
 // Requetes validees, par rendement decroissant ; a egalite, la moins recemment passee d'abord.
 function choisir(requetes, etat, aujourdhui, { cible = 100, taille = 40 } = {}) {
@@ -67,11 +110,18 @@ function choisir(requetes, etat, aujourdhui, { cible = 100, taille = 40 } = {}) 
 }
 
 // Fiches du jour : total, avec e-mail, entrees en campagne, et detail par requete.
-function compter(fiches, date) {
+// Une fiche entre en campagne avec Email et les trois textes, sauf messagerie en attente (v11.22) :
+// « messageries_en_attente » de requetes.json, debuts de domaine. Le 21/12/2026, 4 mails d'essai sur 6
+// tombaient en indesirable chez Hotmail et n8n 43 garde ces adresses hors campagne : les compter
+// ferait croire la cible atteinte. Liste vide = plus aucune messagerie en attente.
+const plein = v => typeof v === 'string' && v.trim() !== '';
+const complete = f => plein(f.Email) && plein(f.Objet) && plein(f.Accroche) && plein(f.Relance);
+const enAttente = (f, attente) => (attente || []).includes(String(f.Email || '').trim().toLowerCase().split('@').pop().split('.')[0]);
+
+function compter(fiches, date, attente = []) {
   fiches = fiches.filter(f => !String(f.Requete || '').startsWith('TEST-')); // verrous et fiches d'essai
   const duJour = fiches.filter(f => String(f['Date extraction'] || '').slice(0, 10) === date);
-  const plein = v => typeof v === 'string' && v.trim() !== '';
-  const entree = f => plein(f.Email) && plein(f.Objet) && plein(f.Accroche) && plein(f.Relance);
+  const entree = f => complete(f) && !enAttente(f, attente);
   const parRequete = {};
   for (const f of duJour) {
     const k = f.Requete || '(vide)';
@@ -83,7 +133,7 @@ function compter(fiches, date) {
   return {
     date, total_base: fiches.length, fiches: duJour.length,
     avec_email: duJour.filter(f => plein(f.Email)).length,
-    entrees: duJour.filter(entree).length, parRequete,
+    entrees: duJour.filter(entree).length, en_attente: duJour.filter(f => complete(f) && enAttente(f, attente)).length, parRequete,
   };
 }
 
@@ -96,6 +146,7 @@ function appliquerPasses(etat, passes, date) {
     const vu = e[p.requete] || (e[p.requete] = {});
     vu.dernier = date; vu.cv = p.cv; vu.fiches = p.fiches;
     if (p.cv > 0) vu.rendement = Math.round((p.fiches / p.cv) * 100) / 100;
+    if (p.cv > 0 && Number.isFinite(p.entrees)) { vu.entrees = p.entrees; vu.entrees_par_cv = Math.round((p.entrees / p.cv) * 100) / 100; }
     if (p.cv === 0 || p.fiches === 0) { vu.suspendue_jusqu = plusJours(date, SUSPENSION_JOURS); suspendues.push(p.requete); }
     else delete vu.suspendue_jusqu;
   }
@@ -137,7 +188,8 @@ const archiver = id => notion('PATCH', '/pages/' + id, { archived: true });
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
 async function garde(date, cible) {
-  const c = compter(exporter(), date);
+  if (lireJson(F_PAUSES, []).includes(date)) { console.log('garde : jour en pause (' + date + ', routine-pauses.json), pas de lot'); return 10; }
+  const c = compter(exporter(), date, attente());
   if (c.entrees >= cible) { console.log('garde : cible deja atteinte (' + c.entrees + ' entrees en campagne le ' + date + '), pas de lot'); return 10; }
   const maintenant = Date.now();
   let liste = await verrous(date);
@@ -182,6 +234,8 @@ function lireRequetes() {
   process.exit(1);
 }
 
+const attente = () => (lireJson(F_REQUETES, {}).messageries_en_attente || []);
+
 function exporter() {
   const f = path.join(os.tmpdir(), 'ft-routine-export-' + process.pid + '.json');
   try {
@@ -192,7 +246,7 @@ function exporter() {
 
 const option = (nom, defaut) => { const i = process.argv.indexOf(nom); return i > -1 ? Number(process.argv[i + 1]) : defaut; };
 const dateArg = () => process.argv.slice(3).find(a => /^\d{4}-\d{2}-\d{2}$/.test(a)) || jour(new Date());
-const ligne = c => 'fiches=' + c.fiches + ' avec_email=' + c.avec_email + ' entrees=' + c.entrees + ' total_base=' + c.total_base;
+const ligne = c => 'fiches=' + c.fiches + ' avec_email=' + c.avec_email + ' entrees=' + c.entrees + ' messagerie_en_attente=' + c.en_attente + ' total_base=' + c.total_base;
 
 if (require.main === module) {
   const cmd = process.argv[2];
@@ -204,13 +258,13 @@ if (require.main === module) {
     try { fs.unlinkSync(F_PASSES); } catch {}
     console.log(JSON.stringify(r));
   } else if (cmd === 'compte') {
-    const c = compter(exporter(), dateArg());
+    const c = compter(exporter(), dateArg(), attente());
     console.log(ligne(c));
     for (const [k, v] of Object.entries(c.parRequete)) console.log('  ' + v.fiches + '\t' + v.avec_email + '\t' + v.entrees + '\t' + k);
   } else if (cmd === 'bilan') {
     const date = dateArg();
     const cible = option('--cible', 100);
-    const c = compter(exporter(), date);
+    const c = compter(exporter(), date, attente());
     console.log(ligne(c) + ' cible=' + cible);
     for (const [k, v] of Object.entries(c.parRequete)) console.log('  ' + v.fiches + '\t' + v.avec_email + '\t' + v.entrees + '\t' + k);
     const passes = lireJson(F_PASSES, null);
@@ -223,14 +277,34 @@ if (require.main === module) {
       console.log('passes=inconnues (routine-passes.json absent ou illisible : rendements non mis a jour)');
     }
     process.exit(c.entrees >= cible ? 0 : 2);
+  } else if (cmd === 'suivante') {
+    const i = process.argv.indexOf('--parmi');
+    const parmi = i > -1 ? process.argv[i + 1].split(';').map(s => s.trim()).filter(Boolean) : null;
+    const toutes = lireRequetes();
+    const inconnues = (parmi || []).filter(q => !toutes.some(r => r.requete === q && r.statut === 'validee'));
+    if (inconnues.length) { console.error('ERREUR : requete(s) absente(s) ou non validee(s) : ' + inconnues.join(' ; ')); process.exit(1); }
+    console.log(JSON.stringify(suivante(toutes, lireJson(F_ETAT, {}), lireJson(F_PASSES, []).filter(p => !p.date || p.date === dateArg()), dateArg(), { cible: option('--cible', 100), taille: option('--taille', 40), parmi })));
+  } else if (cmd === 'passe') {
+    const p = JSON.parse(process.argv[3]);
+    if (typeof p.requete !== 'string' || !Number.isFinite(p.cv) || !Number.isFinite(p.fiches)) { console.error('ERREUR : passe invalide (requete, cv, fiches)'); process.exit(1); }
+    fs.mkdirSync(ETAT, { recursive: true });
+    fs.writeFileSync(F_PASSES, JSON.stringify([...lireJson(F_PASSES, []).filter(q => !q.date || !p.date || q.date === p.date), p], null, 1));
+    console.log('passe notee : ' + JSON.stringify(p));
+  } else if (cmd === 'pause') {
+    const d = process.argv[3];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) { console.error('ERREUR : date AAAA-MM-JJ attendue'); process.exit(1); }
+    const l = [...new Set([...lireJson(F_PAUSES, []), d])].filter(x => x >= jour(new Date())).sort();
+    fs.mkdirSync(ETAT, { recursive: true });
+    fs.writeFileSync(F_PAUSES, JSON.stringify(l));
+    console.log('jours en pause : ' + l.join(', '));
   } else if (cmd === 'garde') {
     garde(dateArg(), option('--cible', 100)).then(code => { process.exitCode = code; }, e => { console.error('ERREUR : ' + e.message); process.exitCode = 1; });
   } else if (cmd === 'liberer') {
     liberer(dateArg()).catch(e => { console.error('ERREUR : ' + e.message); process.exitCode = 1; });
   } else {
-    console.error('usage : routine.js choisir|compte|bilan|garde|liberer (voir l en-tete)');
+    console.error('usage : routine.js choisir|suivante|passe|pause|compte|bilan|garde|liberer (voir l en-tete)');
     process.exit(1);
   }
 }
 
-module.exports = { choisir, compter, appliquerPasses, plusJours, arbitrer };
+module.exports = { complete, enAttente, attente, choisir, suivante, compter, appliquerPasses, plusJours, arbitrer };

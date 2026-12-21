@@ -99,6 +99,7 @@ emails_du_fichier() {
   # 1) couche texte : instantane quand le CV en a une
   pdftotext "$base.pdf" "$base.couche" 2>/dev/null
   email=$([ -f "$base.couche" ] && emails_du_fichier "$base.couche")
+  source_email=""; [ -n "$email" ] && source_email="couche"   # v11.22 : aucune lettre mal lue possible
   tel=$([ -f "$base.couche" ] && grep -oE "$RE_TEL" "$base.couche" 2>/dev/null | head -1)
 
   # 2) OCR de la page 1 : seule voie pour les CV scannes, qui sont la majorite.
@@ -111,7 +112,7 @@ emails_du_fichier() {
     page=$(ls "$base"-*.png 2>/dev/null | head -1)
     if [ -n "$page" ]; then
       tesseract "$page" "$base" -l "$LANGUE" 2>/dev/null
-      [ -z "$email" ] && email=$(emails_du_fichier "$base.txt")
+      [ -z "$email" ] && { email=$(emails_du_fichier "$base.txt"); [ -n "$email" ] && source_email="ocr"; }
       [ -z "$tel" ] && tel=$(grep -oE "$RE_TEL" "$base.txt" 2>/dev/null | head -1)
     fi
   fi
@@ -127,7 +128,7 @@ emails_du_fichier() {
   printf '%s\t%s\t%s\t%s\n' "$rang" "$nomf" "$email" "$tel"
   if [ -n "$SORTIE" ]; then
     texte=$(cat "$base.couche" "$base.txt" 2>/dev/null | tr '\t\r\n' '   ' | tr -s ' ' | cut -c1-6000)
-    printf '%s\t%s\t%s\t%s\t%s\n' "$rang" "$nomf" "$email" "$tel" "$texte" >> "$SORTIE"
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$rang" "$nomf" "$email" "$tel" "$texte" "$source_email" >> "$SORTIE"
   fi
 done <<EOF
 $(find "$SOURCE" -maxdepth 1 -iname "Document*.pdf" -mmin "-$MINUTES" -print 2>/dev/null \

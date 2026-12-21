@@ -25,7 +25,7 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const { pathToFileURL } = require('url');
 
 const dossier = path.join(process.cwd(), '.playwright-mcp');
@@ -164,9 +164,15 @@ function relais() {
         if (c.action === 'outils') return repondre({ ok: true, resultat: await appeler('tools/list', {}) });
         if (c.action === 'arreter') {
           let fermeture = 'navigateur ferme';
-          try { await appeler('tools/call', { name: 'browser_close', arguments: {} }); } catch (e) { fermeture = 'browser_close : ' + e.message; }
+          // Page figee : browser_close ne rend jamais la main (21/12/2026). Au bout de 8 s on tue le serveur, Chromium se ferme avec lui.
+          try { await Promise.race([appeler('tools/call', { name: 'browser_close', arguments: {} }), new Promise((_, non) => setTimeout(() => non(new Error('page figee, serveur tue')), 8000))]); } catch (e) { fermeture = 'browser_close : ' + e.message; }
           repondre({ ok: true, resultat: fermeture });
-          setTimeout(() => { try { serveur.kill(); } catch {} finir(0); }, 200);
+          setTimeout(() => {
+            // Page figee : l'arbre entier, sinon les processus orphelins de Chromium gardent le profil verrouille.
+            if (process.platform === 'win32' && fermeture !== 'navigateur ferme') { try { spawnSync('taskkill', ['/T', '/F', '/PID', String(serveur.pid)], { windowsHide: true }); } catch {} }
+            try { serveur.kill(); } catch {}
+            finir(0);
+          }, 200);
           return;
         }
         if (c.action === 'appel') return repondre({ ok: true, resultat: await appeler('tools/call', { name: c.name, arguments: c.arguments || {} }) });

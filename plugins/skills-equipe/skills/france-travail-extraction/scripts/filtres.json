@@ -1,119 +1,300 @@
 {
-  "_lisezmoi": "Pre-filtres de playwright.js preparer --filtre <nom> (v11.10). Regex JavaScript testees sur le texte normalise de tout le panneau du profil (minuscules, sans accents, ponctuation remplacee par une espace). inclure : au moins un motif doit se trouver, sinon profil saute (hors-metier). exclure : un seul motif suffit a sauter le profil. Les prefiltres de l'Ecole excluent tous les naturopathes deja formes ou en formation (regle 11.9) ; les motifs ecartent les tournures « devenir naturopathe ». Un profil saute ne laisse aucune empreinte. La Phase 4 reste le vrai tri : le filtre n'enleve que l'evident. v11.11 : exclure de chaque filtre metier = les aspirants a ce metier (« aspirante », « future », « devenir », « reconversion vers le metier de ») : l'Ecole vise celles qui l'exercent ou l'ont exerce. v11.14 (Julien 05/12/2026) : trois filtres de plus, estheticienne (et socio-estheticienne), auxiliaire-de-vie (AES, AMP, ADVF, aide a domicile) et vente-bio (magasin bio, herboristerie, parapharmacie, dietetique).",
-  "naturopathes": [
-    "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe (certifiee?|diplomee?|praticienne?|independante?|liberale?|installee?|en exercice|en activite)",
-    "(?<!devenir )(?<!etre )praticienne? (en |de )?naturopathie",
-    "cabinet (de |en )?naturopathie",
-    "en formation (de |en )?naturopathie",
-    "formation (de |en )?naturopath\\w* en cours",
-    "naturopath\\w* en cours de formation",
-    "(?<!devenir )(?<!etre )(conseill(er|ere)|therapeute|consultante?) (en |de )?naturopathie",
-    "en qualite de naturopathe",
-    "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe humain",
-    "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe en (cabinet|liberal)",
-    "(?<!un )(?<!le )(?<!du )(?<!ce )(?<!de )(diplomee?|certifiee?) (en|de) naturopath",
-    "(fini\\w*|termine\\w*|acheve\\w*|valide\\w*) (ma |une |la )?(formation|certification) (de |en )?naturopath",
-    "(?<!devenir )(?<!etre )(?<!future )(?<!futur )(?<!aspirante )(?<!aspirant )(?<!reconversion )(?<!formation )(?<!projet )naturopathe disponibilit",
-    "(realise|effectue|poursuis|suis|fais) (actuellement |en ce moment )?(une |ma |la )formation (de |en )naturopath",
-    "profil mis a jour le [0-9 ]{10} naturopathe\\b"
+ "_lisezmoi": "Pre-filtres de playwright.js preparer --filtre <nom> (v11.10). Regex JavaScript testees sur le texte normalise de tout le panneau du profil (minuscules, sans accents, ponctuation remplacee par une espace). inclure : au moins un motif doit se trouver, sinon profil saute (hors-metier). exclure : un seul motif suffit a sauter le profil. Les prefiltres de l'Ecole excluent tous les naturopathes deja formes ou en formation (regle 11.9) ; les motifs ecartent les tournures « devenir naturopathe ». Un profil saute ne laisse aucune empreinte. La Phase 4 reste le vrai tri : le filtre n'enleve que l'evident. v11.11 : exclure de chaque filtre metier = les aspirants a ce metier (« aspirante », « future », « devenir », « reconversion vers le metier de ») : l'Ecole vise celles qui l'exercent ou l'ont exerce. v11.14 (Julien 05/12/2026) : trois filtres de plus, estheticienne (et socio-estheticienne), auxiliaire-de-vie (AES, AMP, ADVF, aide a domicile) et vente-bio (magasin bio, herboristerie, parapharmacie, dietetique). v11.22 (21/12/2026) : regles (sur le titre, ou titre + presentation, avec des mots « sauf » qui gardent le profil), listes partagees (@nom) et exiger (un des mots doit etre dans titre + presentation). Calibrees sur les 271 CV du lot du 21/12 : 0 profil garde perdu. Avant de changer une regle : « bash scripts/passe.sh » garde le titre des profils sautes, « assembler.js filtres » les montre.",
+ "naturopathes": [
+  "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe (certifiee?|diplomee?|praticienne?|independante?|liberale?|installee?|en exercice|en activite)",
+  "(?<!devenir )(?<!etre )praticienne? (en |de )?naturopathie",
+  "cabinet (de |en )?naturopathie",
+  "en formation (de |en )?naturopathie",
+  "formation (de |en )?naturopath\\w* en cours",
+  "naturopath\\w* en cours de formation",
+  "(?<!devenir )(?<!etre )(conseill(er|ere)|therapeute|consultante?) (en |de )?naturopathie",
+  "en qualite de naturopathe",
+  "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe humain",
+  "(?<!devenir )(?<!etre )(?<!future )(?<!futur )naturopathe en (cabinet|liberal)",
+  "(?<!un )(?<!le )(?<!du )(?<!ce )(?<!de )(diplomee?|certifiee?) (en|de) naturopath",
+  "(fini\\w*|termine\\w*|acheve\\w*|valide\\w*) (ma |une |la )?(formation|certification) (de |en )?naturopath",
+  "(?<!devenir )(?<!etre )(?<!future )(?<!futur )(?<!aspirante )(?<!aspirant )(?<!reconversion )(?<!formation )(?<!projet )naturopathe disponibilit",
+  "(realise|effectue|poursuis|suis|fais) (actuellement |en ce moment )?(une |ma |la )formation (de |en )naturopath",
+  "profil mis a jour le [0-9 ]{10} naturopathe\\b"
+ ],
+ "listes": {
+  "bienetre": [
+   "bien etre",
+   "naturopath",
+   "sophro",
+   "yoga",
+   "massage",
+   "\\bmasseu",
+   "reflexo",
+   "phytotherap",
+   "aromatherap",
+   "herbor",
+   "micronutri",
+   "homeopath",
+   "holisti",
+   "medecines? (douces?|naturelles?|alternatives?|chinoise)",
+   "\\breiki",
+   "magnetis",
+   "hypno",
+   "therapeut",
+   "soins? energetique",
+   "sante naturelle"
   ],
-  "filtres": {
-    "ecole": {
-      "inclure": [],
-      "exclureNaturopathes": true
-    },
-    "infirmiere": {
-      "inclure": [
-        "infirmi"
-      ],
-      "exclure": [
-        "(aspirante?|futur|future) infirmi",
-        "devenir infirmi",
-        "vers (le metier|la profession) d(e|) ?infirmi"
-      ],
-      "exclureNaturopathes": true
-    },
-    "preparatrice": {
-      "inclure": [
-        "preparat\\w* (en |de )?pharmac",
-        "pharmacie"
-      ],
-      "exclure": [
-        "(aspirante?|futur|future) prepara",
-        "devenir prepara",
-        "vers (le metier|la profession) d(e|) ?prepara",
-        "(preparer|effectuer|faire|integrer) (le |un |une )?(deust|bp|brevet professionnel)"
-      ],
-      "exclureNaturopathes": true
-    },
-    "aide-soignante": {
-      "inclure": [
-        "aide soignant"
-      ],
-      "exclure": [
-        "(aspirante?|futur|future) aide soignant",
-        "devenir aide soignant",
-        "vers (le metier|la profession) d(e|) ?aide soignant"
-      ],
-      "exclureNaturopathes": true
-    },
-    "estheticienne": {
-      "inclure": [
-        "estheticien",
-        "socio esthetic",
-        "soins? esthetiques?",
-        "institut de beaute",
-        "prothesiste ongul"
-      ],
-      "exclure": [
-        "(aspirante?|futur|future) (socio )?estheticien",
-        "devenir (socio )?estheticien",
-        "vers (le metier|la profession) d(e|) ?(socio )?estheticien",
-        "(preparer|effectuer|faire|integrer) (le |un |une )?(cap|bp|bts) (esthetique|estheticien)"
-      ],
-      "exclureNaturopathes": true
-    },
-    "auxiliaire-de-vie": {
-      "inclure": [
-        "auxiliaire de vie",
-        "assistante? de vie",
-        "\\baes\\b",
-        "\\bavs\\b",
-        "\\bamp\\b",
-        "accompagnante? educati\\w* et social",
-        "aide medico psycholog",
-        "aide a domicile"
-      ],
-      "exclure": [
-        "(aspirante?|futur|future) (auxiliaire de vie|assistante? de vie|aes|amp)",
-        "devenir (auxiliaire de vie|assistante? de vie|aes|accompagnante? educati)",
-        "vers (le metier|la profession) d(e|) ?(auxiliaire de vie|assistante? de vie|aes|accompagnante? educati)",
-        "(preparer|effectuer|faire|integrer) (le |un |une )?(deaes|titre professionnel advf|advf)"
-      ],
-      "exclureNaturopathes": true
-    },
-    "vente-bio": {
-      "inclure": [
-        "magasin bio",
-        "boutique bio",
-        "epicerie bio",
-        "biocoop",
-        "naturalia",
-        "la vie claire",
-        "bio c bon",
-        "satoriz",
-        "eau vive",
-        "herboris",
-        "parapharmac",
-        "dietetique",
-        "complements alimentaires",
-        "produits (bio|naturels)"
-      ],
-      "exclure": [
-        "(aspirante?|futur|future) herboriste",
-        "devenir herboriste"
-      ],
-      "exclureNaturopathes": true
-    }
+  "depart": [
+   "\\breconver(?!sion professionnelle et developpement)",
+   "reorient",
+   "chang\\w+ (de |d |totalement de |completement de )?(voie|metier|domaine|secteur|vie|carriere|orientation|cap|profession)",
+   "nouvelles? (orientation|voie|carriere|aventure|page|vie|profession|opportunites? (hors|en dehors))",
+   "(nouveau|nouvel|nouveaux) (depart|metier|projet|horizon|horizons|souffle|domaine|secteur|elan|tournant)",
+   "\\bquitt",
+   "me former",
+   "autres? (metiers?|voies?|domaines?|horizons?)",
+   "en transition",
+   "tourner la page",
+   "(sortir|en dehors|hors) (du |de la |de l )?(soin|hopital|milieu medical|domaine medical|officine|pharmacie)",
+   "m orienter",
+   "me diriger vers",
+   "mon projet",
+   "ancienne? (infirmi|aide soignant|preparat)",
+   "apres \\w+ (ans|annees)"
+  ]
+ },
+ "regles": {
+  "naturopathe en titre": {
+   "champ": "titre",
+   "sauf_champ": "titre",
+   "motifs": [
+    "\\bnaturopathes?\\b",
+    "praticienne? (en |de )?naturopath",
+    "naturopathie et praticienne?", "\\b(praticienne?|therapeute|conseillere?|diplomee?|certifiee?)\\b.{0,30}\\bnaturopathie"
+   ],
+   "sauf": [
+    "devenir",
+    "\\bfuture?\\b",
+    "aspirante?",
+    "reconversion",
+    "projet",
+    "\\bformation",
+    "souhait",
+    "etudiante?",
+    "\\banimal"
+   ]
+  },
+  "ingenieur ou technicien de l energie": {
+   "champ": "profil",
+   "motifs": [
+    "\\beco energetic",
+    "\\b(ingenieure?|technicienne?)\\b.{0,40}\\b(energetic|energetique|energie|thermi)",
+    "\\bthermicienne?\\b",
+    "(efficacite|performance|audit|renovation|transition|optimisation) (de l )?energetique",
+    "energies? renouvelables?",
+    "genie (thermique|energetique|climatique)"
+   ],
+   "sauf": [
+    "\\breconver",
+    "bien etre",
+    "\\breiki",
+    "magnetis",
+    "therapeut",
+    "soins? energetique",
+    "massage",
+    "yoga"
+   ]
+  },
+  "veut entrer dans le metier": {"champ": "profil", "motifs": ["\\b(au|vers|sur|pour) (le )?(metier|secteur|profession) (d |de l |des |de )?(infirmi|aide soignant|preparat)", "(entree en|integrer|preparer) .{0,20}(ecole|ifsi|ifas|formation) (d |de )?(infirmi|aide soignant|preparat)", "(orienter|former) vers (le |la |une |l )?(metier|formation|ecole|profession) (d |de )?(infirmi|aide soignant|preparat)", "(future?|candidate?|candidat a la formation|candidate? a l entree).{0,20}(etudiante? |ifsi |ifas |ecole |formation )(d )?(infirmi|aide soignant|preparat)", "(?<!infirmiere |infirmier |soignante |soignant |preparatrice |preparateur )en reconversion (professionnelle? )?(infirmi|aide soignant|preparat)", "me former et exercer (ce|le) metier"], "sauf": []},
+  "reste dans le metier": {"champ": "profil", "motifs": ["(retrouver|recherche|reprendre) (d |de |a )?(un |une )?(poste|emploi) (d |de )?(infirmi|aide soignant|preparat)"], "sauf": ["reconversion vers", "@bienetre"]},
+  "projet hors cible": {"champ": "profil", "motifs": ["\\b(reconver\\w*|reorient\\w*|orient\\w*|projet\\w*|poste|emploi|diriger|evoluer|projette|former)\\b.{0,45}\\b(vers|dans|en|comme|sur|pour|a la|d) (le |la |les |l |un |une |des |du |de )?(metiers? |secteurs? |postes? |domaines? |fonctions? |emploi )?(plus )?(d |de |du |de l |de la )?(administrati\\w+|secretari\\w+|secretaires?|(agent )?immobilier|bancaire|banque|assurances?|comptab\\w+|assistante? dentaire|assistanat dentaire|batiment|vente|commercialisation|logistique|informatique|medecine esthetique|technicienne? de laboratoire)\\b", "(emploi|poste) dans l accueil", "reconversion assistante? dentaire", "^(\\w+ ){0,4}(secretaire|assistante?) (administrative|medicale)"], "sauf": ["@bienetre", "medecines? douces?", "\\banima(l|ux)", "petite enfance", "nutrition"]},
+  "vente et encadrement du secteur": {
+   "champ": "titre",
+   "motifs": [
+    "\\bdeleguee? (medicale?|commerciale?|pharmaceutique)",
+    "\\b(directeur|directrice|responsable|cheffe?) (commerciale?|general|generale|des ventes|de (gamme|produit|projet|secteur|marche))\\b",
+    "^commerciale? ",
+    "\\bqualite iso\\b"
+   ],
+   "sauf": [
+    "\\breconver",
+    "\\byoga", "\\bmasseu", "sophrologue", "reflexologue", "praticienne? (en |de )?(massage|reflexo|bien etre)", "devenir (naturopath|therapeut|praticien)"
+   ]
+  },
+  "administratif, rh, formation, encadrement": {
+   "champ": "titre",
+   "motifs": [
+    "\\b(directeur|directrice|manager|gestionnaire|comptable|recruteuse|recruteur)\\b",
+    "\\b(assistante?|agent|attachee?) (de direction|de formation|administratif|administrative|commerciale?|polyvalente?|d accueil|de maitrise|medicale?|rh)\\b",
+    "\\bsecretaire\\b",
+    "\\b(ressources humaines|insertion professionnelle)\\b",
+    "\\b(responsable|coordinat\\w+|developpement|professionnelle?|chargee?) (de |de la |en |pedagogique |rh et )?(formation|accompagnement professionnel|recrutement|rh)\\b",
+    "\\bformat(rice|eur) (professionnelle?|pour adultes|d adultes|fpa|en bureautique|comedienne)",
+    "accompagnatrice en reconversion"
+   ],
+   "sauf": [
+    "@bienetre",
+    "@depart",
+    "\\bspa\\b",
+    "nutrition"
+   ]
+  },
+  "autre metier sans rapport": {
+   "champ": "titre",
+   "motifs": [
+    "\\bpharmacienn?e?\\b",
+    "docteure? en pharmacie",
+    "remplacements? en pharmacie",
+    "\\bmedecin\\b",
+    "\\b(cuisiniere?|commis|serveu\\w+|barman|barmaid|boulanger\\w*|patissi\\w+|(second|chef|cheffe) de cuisine)\\b",
+    "\\b(caissiere?|magasiniere?|manutentionnaire|preparat\\w+ de commandes?|chauffeure?|conduct\\w+)\\b",
+    "\\b(developpeu\\w+|informatic\\w+|comptabilite|juriste|avocate?)\\b",
+    "\\b(ingenieure?|technicienne?)\\b",
+    "\\b(agroalimentaire|agro alimentaire)\\b",
+    "\\bdietetic\\w+"
+   ],
+   "sauf": [
+    "@bienetre",
+    "@depart"
+   ]
   }
+ },
+ "filtres": {
+  "ecole": {
+   "inclure": [],
+   "exclureNaturopathes": true,
+   "regles": [
+    "naturopathe en titre",
+    "ingenieur ou technicien de l energie",
+    "vente et encadrement du secteur",
+    "administratif, rh, formation, encadrement",
+    "autre metier sans rapport"
+   ]
+  },
+  "infirmiere": {
+   "inclure": [
+    "infirmi"
+   ],
+   "exclure": [
+    "(aspirante?|futur|future) infirmi",
+    "devenir infirmi",
+    "vers (le metier|la profession) d(e|) ?infirmi"
+   ],
+   "exclureNaturopathes": true,
+   "regles": ["naturopathe en titre", "veut entrer dans le metier", "reste dans le metier", "projet hors cible"],
+   "exiger": [
+    "@depart",
+    "@bienetre"
+   ]
+  },
+  "preparatrice": {
+   "inclure": [
+    "preparat\\w* (en |de )?pharmac",
+    "pharmacie"
+   ],
+   "exclure": [
+    "(aspirante?|futur|future) prepara",
+    "devenir prepara",
+    "vers (le metier|la profession) d(e|) ?prepara",
+    "(preparer|effectuer|faire|integrer) (le |un |une )?(deust|bp|brevet professionnel)"
+   ],
+   "exclureNaturopathes": true,
+   "regles": ["naturopathe en titre", "veut entrer dans le metier", "reste dans le metier", "projet hors cible"],
+   "exiger": [
+    "@depart",
+    "@bienetre"
+   ]
+  },
+  "aide-soignante": {
+   "inclure": [
+    "aide soignant"
+   ],
+   "exclure": [
+    "(aspirante?|futur|future) aide soignant",
+    "devenir aide soignant",
+    "vers (le metier|la profession) d(e|) ?aide soignant"
+   ],
+   "exclureNaturopathes": true,
+   "regles": ["naturopathe en titre", "veut entrer dans le metier", "reste dans le metier", "projet hors cible"],
+   "exiger": [
+    "@depart",
+    "@bienetre"
+   ]
+  },
+  "estheticienne": {
+   "inclure": [
+    "estheticien",
+    "socio esthetic",
+    "soins? esthetiques?",
+    "institut de beaute",
+    "prothesiste ongul"
+   ],
+   "exclure": [
+    "(aspirante?|futur|future) (socio )?estheticien",
+    "devenir (socio )?estheticien",
+    "vers (le metier|la profession) d(e|) ?(socio )?estheticien",
+    "(preparer|effectuer|faire|integrer) (le |un |une )?(cap|bp|bts) (esthetique|estheticien)"
+   ],
+   "exclureNaturopathes": true,
+   "regles": [
+    "naturopathe en titre"
+   ],
+   "exiger": [
+    "@depart",
+    "@bienetre"
+   ]
+  },
+  "auxiliaire-de-vie": {
+   "inclure": [
+    "auxiliaire de vie",
+    "assistante? de vie",
+    "\\baes\\b",
+    "\\bavs\\b",
+    "\\bamp\\b",
+    "accompagnante? educati\\w* et social",
+    "aide medico psycholog",
+    "aide a domicile"
+   ],
+   "exclure": [
+    "(aspirante?|futur|future) (auxiliaire de vie|assistante? de vie|aes|amp)",
+    "devenir (auxiliaire de vie|assistante? de vie|aes|accompagnante? educati)",
+    "vers (le metier|la profession) d(e|) ?(auxiliaire de vie|assistante? de vie|aes|accompagnante? educati)",
+    "(preparer|effectuer|faire|integrer) (le |un |une )?(deaes|titre professionnel advf|advf)"
+   ],
+   "exclureNaturopathes": true,
+   "regles": [
+    "naturopathe en titre"
+   ],
+   "exiger": [
+    "@depart",
+    "@bienetre"
+   ]
+  },
+  "vente-bio": {
+   "inclure": [
+    "magasin bio",
+    "boutique bio",
+    "epicerie bio",
+    "biocoop",
+    "naturalia",
+    "la vie claire",
+    "bio c bon",
+    "satoriz",
+    "eau vive",
+    "herboris",
+    "parapharmac",
+    "dietetique",
+    "complements alimentaires",
+    "produits (bio|naturels)"
+   ],
+   "exclure": [
+    "(aspirante?|futur|future) herboriste",
+    "devenir herboriste"
+   ],
+   "exclureNaturopathes": true,
+   "regles": [
+    "naturopathe en titre"
+   ],
+   "exiger": [
+    "@depart",
+    "@bienetre"
+   ]
+  }
+ }
 }

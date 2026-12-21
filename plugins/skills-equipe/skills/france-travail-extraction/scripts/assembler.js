@@ -126,7 +126,7 @@ function cvs() {
       if (m) { tour = +m[1]; continue; }
       const c = l.split('\t');
       if (c.length < 4 || !/^\d+$/.test(c[0])) continue;
-      out.push({ tour, rang: +c[0], fichier: c[1], email: c[2] || '', tel: c[3] || '', texte: c[4] || '' });
+      out.push({ tour, rang: +c[0], fichier: c[1], email: c[2] || '', tel: c[3] || '', texte: c[4] || '', source: c[5] || '' });
     }
   }
   return out.sort((a, b) => a.tour - b.tour || a.rang - b.rang);
@@ -195,6 +195,26 @@ function emailAuNom(p, cv) {
   return tous.find(porte) || '';
 }
 
+// v11.22 : « rien du nom du candidat » ne suffit pas a douter quand le CV est bien le sien et que
+// l'adresse n'a pas pu etre mal lue : CV rattache par nom (nom ET prenom dans le texte), adresse
+// prise dans la couche texte du PDF (pas d'OCR), et seule adresse du CV. C'est la relecture a l'oeil
+// que demandait la v10.3, faite par le script. Un seul critere manque : le doute reste.
+// Mesure du 21/12/2026 : 18 fiches avec email laissees hors campagne pour ce seul motif.
+function emailConfirme(p, a, email) {
+  if (p.anonyme || a.mode !== 'nom' || a.cv.source !== 'couche' || /\[/.test(a.cv.email)) return false;
+  const t = norm(a.cv.texte), nom = norm(p.Nom), pre = norm(p.Prenom.split(/[\s-]/)[0]);
+  if (nom.trim().length < 3 || pre.trim().length < 2 || !t.includes(nom) || !t.includes(pre)) return false;
+  // Comparaison sans l'extension : « x@gmail.comA » est la meme adresse, collee au mot suivant.
+  const sansExt = e => e.toLowerCase().replace(/^([^@]+@[^.]+)\..*$/, '$1');
+  const tous = new Set((a.cv.texte.match(RE_EMAIL) || []).map(e => sansExt(nettoyer(e))));
+  tous.add(sansExt(email));
+  return tous.size === 1;
+}
+
+const METIER_COURT = { A: 'Autre soin ou bien-etre', I: 'Infirmiere', S: 'Aide-soignante', P: 'Preparatrice en pharmacie', E: 'Estheticienne', V: 'Auxiliaire de vie', B: 'Vente bio ou parapharmacie' };
+const accroche = t => /France Travail/.test(t) ? t : t.trim().replace(/[.\s]+$/, '') + " : c'est ce que j'ai lu sur votre profil France Travail. Il y a des métiers où ces compétences font l'essentiel du travail.";
+const relance = t => /^Je vous ai /.test(t) ? t : 'Je vous ai écrit la semaine dernière à propos de ' + t.trim().replace(/[.\s]+$/, '') + '.';
+
 function construire() {
   const profils = journal().map(r => ({ ...r, ...identite(r.nom) }));
   const liste = cvs();
@@ -217,7 +237,10 @@ function construire() {
       }
       if (!email) motifs.push(a.cv.texte.trim() ? 'email non trouve' : 'PDF illisible');
       // v10.3 : partie locale trop courte, sans rien du nom, ou « 1 » lu « l » (email-cv.js).
-      else motifs.push(...douteux(email, p, a.cv.texte));
+      else {
+        const d = douteux(email, p, a.cv.texte);
+        motifs.push(...(emailConfirme(p, a, email) ? d.filter(m => !/rien du nom/.test(m)) : d));
+      }
     }
     if (p.anonyme) motifs.push('profil anonyme');
     return { p, a, email, tel: formatTel(telCv || p.tel || ''), motifs };
@@ -287,13 +310,22 @@ if (cmd === 'revue') {
   for (const x of r) {
     const aRelire = x.motifs.filter(m => /^email (douteux|recolle|reconstruit)/.test(m));
     const cv = (!x.p.aCV ? 'pas de CV' : x.a.cv ? (x.email || '(sans email)') + ' [' + x.a.mode + ' ' + x.a.cv.fichier + ']' : x.a.mode) +
-      (aRelire.length ? ' A RELIRE SUR LE CV : ' + aRelire.join(', ') : '');
-    console.log([x.p.pag, x.p.nom, x.p.titre, cv, (x.p.presentation || '').slice(0, 90)].join(' | '));
+      (aRelire.length ? ' A RELIRE SUR LE CV : ' + aRelire.join(', ') : '') +
+      // Profil anonyme : le nom est presque toujours en tete du CV, inutile de rouvrir le fichier.
+      (x.a.cv && x.motifs.includes('profil anonyme') ? ' debut du CV : ' + String(x.a.cv.texte || '').replace(/\s+/g, ' ').trim().slice(0, 90) : '');
+    console.log([x.p.pag, x.p.nom, x.p.titre, cv, (x.p.presentation || '').slice(0, 240)].join(' | '));
   }
   const n = m => r.filter(x => x.a.mode === m).length;
   console.log('--- ' + r.length + ' nouveaux profils ; CV rattaches par nom ' + n('nom') + ', par ordre ' + n('ordre') +
     ', incertains ' + n('incertain') + ', non recus ' + n('non recu') + ', sans CV ' + r.filter(x => !x.p.aCV).length +
     ' ; CV lus ' + cvs().length);
+} else if (cmd === 'filtres') {
+  // v11.22 : profils sautes avant tout CV par une regle, pour controler le filtre a l'oeil.
+  const dl = dossiersDL()[0], f = opt.journal || path.join(dl, 'ft-journal.json');
+  const j = JSON.parse(fs.readFileSync(f, 'utf8')).filter(r => r.filtre);
+  const c = {}; for (const r of j) c[r.regle || r.filtre] = (c[r.regle || r.filtre] || 0) + 1;
+  console.log(j.length + ' profil(s) sautes : ' + Object.entries(c).map(([k, n]) => k + ' ' + n).join(' ; '));
+  for (const r of j) console.log([r.pag, r.regle || r.filtre, (r.titre || r.nom || '').slice(0, 80), (r.presentation || '').slice(0, 110)].join(' | '));
 } else if (cmd === 'lot') {
   for (const k of ['choix', 'requete', 'date', 'sortie']) if (!opt[k]) die('--' + k + ' manquant');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(opt.date)) die('--date au format AAAA-MM-JJ');
@@ -307,7 +339,16 @@ if (cmd === 'revue') {
   const dec = -maintenant.getTimezoneOffset();
   const dateExtraction = heure ? opt.date + 'T' + heure + ':00' + (dec >= 0 ? '+' : '-') +
     deux(Math.floor(Math.abs(dec) / 60)) + ':' + deux(Math.abs(dec) % 60) : opt.date;
-  const choix = JSON.parse(fs.readFileSync(opt.choix, 'utf8'));
+  // v11.22 : forme courte acceptee, une ligne par profil, moins de jetons a ecrire :
+  //   [Fonction, Metier, Objet, Accroche, Relance] | [Fonction, Metier, "!motif hors campagne"] | [Fonction, Metier]
+  // Metier : le nom entier, ou sa lettre (METIER_COURT). Accroche : le fait lu suffit, la phrase de fin
+  // est ajoutee. Relance : « a propos de … » suffit. Un texte deja complet est pris tel quel.
+  const choix = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(opt.choix, 'utf8'))).map(([k, v]) => {
+    if (!Array.isArray(v)) return [k, v];
+    const [Fonction, m0, a, b, c] = v, Metier = METIER_COURT[m0] || m0;
+    if (![2, 3, 5].includes(v.length) || (v.length === 3 && !/^!/.test(a))) die('pag ' + k + ' : forme courte attendue avec 2, 3 (« !motif ») ou 5 valeurs');
+    return [k, v.length === 5 ? { Fonction, Metier, Objet: a, Accroche: accroche(b), Relance: relance(c) } : v.length === 3 ? { Fonction, Metier, HorsCampagne: a.slice(1).trim() } : { Fonction, Metier }];
+  }));
   const r = construire();
   const parPag = new Map(r.map(x => [String(x.p.pag), x]));
   const inconnus = Object.keys(choix).filter(k => !parPag.has(k));

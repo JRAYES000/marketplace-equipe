@@ -307,14 +307,23 @@ const sec = drapeau('--sec');
       const [date, requete] = k.split('\u0000');
       const parRequete = { property: 'Requete', rich_text: { equals: requete } };
       // Jour filtre ici, pas par Notion : une fiche avec heure et une fiche sans heure se comparent pareil.
-      const relus = (await toutes(parRequete)).filter(x => !date || x['Date extraction'] === date);
+      let relus = [];
+      // v11.22 : Notion rend parfois une fiche de moins juste apres l'ecriture (3 lots sur 7 le
+      // 21/12/2026). On relit jusqu'a 4 fois, a 4 s d'intervalle, avant de conclure a un ecart.
+      const voulu = date ? base.filter(b => b['Date extraction'] === date && b.Requete === requete).length + n : 0;
+      for (let essai = 0; essai < 4; essai++) {
+        if (essai) await new Promise(r => setTimeout(r, 4000));
+        relus = (await toutes(parRequete)).filter(x => !date || x['Date extraction'] === date);
+        if (relus.length >= voulu) break;
+      }
       const vides = relus.filter(x => !x.Note || !x.Note.trim()).length;
       // Sans date, le filtre ramene toute la requete : pas de compte attendu fiable.
       const attendu = date ? base.filter(b => b['Date extraction'] === date && b.Requete === requete).length + n : null;
       console.log('relecture ' + (date || '(sans date)') + ' « ' + requete + ' » : relu=' + relus.length + (attendu === null ? '' : ' attendu=' + attendu) + ' notes_vides=' + vides);
       if ((attendu !== null && relus.length !== attendu) || vides) code = code || 2;
     }
-    process.exit(code);
+    // Pas de process.exit ici : sous Windows il coupait fetch en vol (« Assertion failed … async.c »).
+    process.exitCode = code;
   } else if (cmd === 'resume') {
     resumeDe(await toutes());
   } else if (cmd === 'connus') {
@@ -344,7 +353,7 @@ const sec = drapeau('--sec');
     const vides = rows.filter(r => !r.Note || !r.Note.trim());
     console.log('compte=' + rows.length + ' notes_vides=' + vides.length + ' file_attente=' + lireFile().length);
     vides.forEach(r => console.log('NOTE VIDE : ' + r.Prenom + ' ' + r.Nom));
-    process.exit(vides.length ? 2 : 0);
+    process.exitCode = vides.length ? 2 : 0;
   } else if (cmd === 'export') {
     const f = process.argv[3];
     if (!f) die('usage : export <fichier.json>');

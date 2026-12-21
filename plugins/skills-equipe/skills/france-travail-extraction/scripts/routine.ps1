@@ -5,8 +5,10 @@
 #
 # 1. charge le jeton Notion ; 2. routine.js choisir : requetes du jour (rotation) ;
 # 2 bis. routine.js garde : rien ne part si la cible du jour est atteinte ou si un autre poste a pris le lot ;
-# 3. lancer-lot.ps1 -SansFil : un lot, passe apres passe, jusqu'a -Cible entrees en campagne ;
+# 3. lancer-lot.ps1 -SansFil : passe.sh, passe apres passe, jusqu'a -Cible entrees en campagne ; la requete
+#    suivante est choisie apres chaque passe (routine.js suivante, v11.22) ;
 # 4. routine.js bilan : compte du jour, rendement de chaque passe, requetes taries suspendues.
+# Sauter un jour : node routine.js pause AAAA-MM-JJ (le lendemain repart seul).
 # -Voir : affiche les requetes choisies et le prompt, ne lance rien.
 # Journal : <dossier d'etat>\routine\AAAA-MM-JJ.log. Code 0 : cible atteinte ; 2 : sous la cible ;
 # 1 : lot non lance. Le workflow n8n 119 alerte par e-mail si la base n'a pas recu le lot.
@@ -48,10 +50,8 @@ if ($LASTEXITCODE -ne 0) { Write-Journal "ARRET : routine.js choisir, code $LAST
 $choix = ($choixJson -join "`n") | ConvertFrom-Json
 $requetes = @($choix.passes | ForEach-Object { $_.requete })
 $filtres = @($choix.passes | ForEach-Object { $_.filtre })
-Write-Journal ("requetes du jour : " + ($requetes -join ' ; '))
+Write-Journal ("premieres requetes : " + ($requetes -join ' ; '))
 
-$routineJs = (Join-Path $scripts 'routine.js') -replace '\\', '/'
-$passesJson = (Join-Path $etat 'routine-passes.json') -replace '\\', '/'
 # Le lundi, Claude propose de nouvelles requetes ; elles attendent l'accord de Julien (statut proposee).
 $fichierRequetes = (Join-Path (Split-Path $scripts -Parent) 'routine\requetes.json') -replace '\\', '/'
 $propositions = if ((Get-Date).DayOfWeek -eq 'Monday') {
@@ -61,16 +61,14 @@ $propositions = if ((Get-Date).DayOfWeek -eq 'Monday') {
 }
 $consignes = @"
 - ROUTINE QUOTIDIENNE, personne devant l'ecran : aucune question, aucune attente d'une reponse.
-- Objectif du jour : $Cible entrees en campagne (fiches ecrites aujourd'hui avec Email, Objet, Accroche et Relance). Juste apres le ``publier`` de chaque passe, AVANT ``nettoyer-cv.sh`` (il supprime le jeton Notion), lance ``node "$routineJs" compte`` et lis ``entrees=N``. N >= $Cible : arrete les passes, meme s'il reste des requetes. Sinon passe a la requete suivante. Requetes epuisees avant $Cible : termine et dis-le.
-- Une requete qui ne donne aucun nouveau profil avec CV : note ``cv`` = 0 et passe a la suivante, sans insister.
-- Avant le compte rendu, ecris le fichier ``$passesJson`` : un tableau JSON, une entree par passe faite, ``[{"requete":"<mot-cle exact>","cv":<nouveaux profils avec CV parcourus>,"fiches":<fiches ecrites>}]``. Rien d'autre dans ce fichier.
-- Ne lance aucune requete hors de la liste ci-dessus.
+- Objectif du jour : $Cible entrees en campagne (fiches ecrites aujourd'hui avec Email, Objet, Accroche et Relance, hors messageries en attente). ``cloturer --cible $Cible --taille $Taille`` rend la ligne ``suivante`` : ``fini: true`` = arrete ; sinon lance la requete et le filtre qu'elle donne, meme si la requete est deja passee aujourd'hui (la suite de sa liste). Une meme requete revient tant qu'elle rend mieux que les autres.
+- Requetes possibles, choisies par ``suivante`` seulement : $($requetes -join ' ; '), puis les autres requetes validees.
 $propositions
 "@
 
 $lot = @{
-  Requete   = $requetes
-  Filtre    = $filtres
+  Requete   = $requetes[0]
+  Filtre    = $filtres[0]
   Taille    = $Taille
   Consignes = $consignes
   Dossier   = $session

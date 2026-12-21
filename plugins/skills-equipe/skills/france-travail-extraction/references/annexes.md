@@ -137,6 +137,14 @@ Quand aucune recherche enregistrée ne convient (Phase 2, étape 4) :
 
 Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistrée) :
 
+**Créées par le script (v11.22)** : `passe.sh` lance la recherche enregistrée qui porte la requête, ou la
+crée avec les deux filtres, abonnement décoché (`playwright.js nouvelle`). Le nom vient de la requête en
+ASCII, ou du champ `recherche` de `routine/requetes.json` quand il diffère. Piège du 21/12/2026 : la sortie
+de `navigateur.js` recopie, après « ### Ran Playwright code », le script exécuté ; y chercher un mot comme
+« introuvable » donne un faux positif (3 recherches créées en double, supprimées). Ne lire que ce qui précède.
+
+- « Praticienne bien-etre dispo immediate maj 3 mois » (créée le 21/12/2026, 3 476 résultats, filtre `ecole`) ;
+- « Formation nutrition dispo immediate maj 3 mois » (créée le 21/12/2026, 9 968 résultats, filtre `ecole`) ;
 - « Formation naturopathie dispo immediate maj 3 mois » (créée le 29/09/2026) ;
 - « Reconversion bien-etre dispo immediate maj 3 mois » (créée le 04/10/2026) ;
 - « Naturopathie animale dispo immediate maj 3 mois » (présente dans l'espace, notée le 04/12/2026) ;

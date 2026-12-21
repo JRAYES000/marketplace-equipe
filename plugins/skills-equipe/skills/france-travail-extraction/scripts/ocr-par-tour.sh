@@ -43,6 +43,12 @@ if [ "$TOUR" = "0" ]; then
   echo "lot demarre : seuls les CV telecharges a partir de maintenant seront pris" >&2; exit 0
 fi
 
+if [ "${3:-}" = "--lire" ]; then
+  [ -d "$BASE/Downloads" ] || exit 0
+  FT_SOURCE="$BASE/Downloads" HOME="$BASE" bash "$SKILL/scripts/emails-depuis-cv.sh" 600 "$SORTIE" >/dev/null 2>>"$SORTIE.err"
+  exit $?
+fi
+
 # Telechargements en cours : 20 s au plus, puis on continue en le signalant.
 for _ in $(seq 1 20); do
   ls "$DL"/*.crdownload >/dev/null 2>&1 || break
@@ -62,5 +68,8 @@ if [ "${#cvs[@]}" -eq 0 ]; then echo "TOUR $TOUR : aucun CV neuf" >&2; exit 0; f
 mkdir -p "$BASE/Downloads"
 mv "${cvs[@]}" "$BASE/Downloads"/
 echo "=== TOUR $TOUR ===" >> "$SORTIE"
+# v11.22 : --isoler s'arrete ici ; passe.sh lance la lecture du tour en arriere-plan pendant que le tour
+# suivant telecharge (--lire). Un fichier cv par tour : deux lectures ne se melangent jamais.
+if [ "${3:-}" = "--isoler" ]; then echo "TOUR $TOUR : ${#cvs[@]} CV isoles" >&2; exit 0; fi
 FT_SOURCE="$BASE/Downloads" HOME="$BASE" bash "$SKILL/scripts/emails-depuis-cv.sh" 600 "$SORTIE" >/dev/null 2>>"$SORTIE.err"
 echo "TOUR $TOUR : ${#cvs[@]} CV isoles et analyses" >&2

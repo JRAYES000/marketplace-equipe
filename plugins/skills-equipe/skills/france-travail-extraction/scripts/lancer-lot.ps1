@@ -38,36 +38,33 @@ $ErrorActionPreference = 'Stop'
 $Requete = @($Requete | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $Filtre = @($Filtre | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
-function ConvertTo-Ascii([string]$s) {
-  $d = $s.Normalize([Text.NormalizationForm]::FormD)
-  -join ($d.ToCharArray() | Where-Object { [Globalization.CharUnicodeInfo]::GetUnicodeCategory($_) -ne 'NonSpacingMark' })
-}
-
+$passe = (Join-Path $PSScriptRoot 'passe.sh') -replace '\\', '/'
+$navigateur = (Join-Path $PSScriptRoot 'navigateur.js') -replace '\\', '/'
 $date = Get-Date -Format 'dd/MM/yyyy'
 $passes = for ($i = 0; $i -lt $Requete.Count; $i++) {
   $r = $Requete[$i]
-  $a = ConvertTo-Ascii $r
-  $nom = $a.Substring(0, 1).ToUpper() + $a.Substring(1) + ' dispo immediate maj 3 mois'
-  $f = if ($i -lt $Filtre.Count) { $Filtre[$i] } else { '' }
-  $tf = if ($f -and $f -ne 'aucun') { "``--filtre $f`` a ``preparer``" } else { 'sans pre-filtre' }
-  "$($i + 1). « $r » : recherche enregistree « $nom » (ou l'equivalente deja listee dans references/annexes.md ; sinon la creer, case d'abonnement decochee), $tf."
+  $f = if ($i -lt $Filtre.Count -and $Filtre[$i]) { $Filtre[$i] } else { 'aucun' }
+  "$($i + 1). ``bash $passe extraire `"$r`" $f $Taille``"
 }
 $cible = if ($Profil) { "profil $Profil" } else { 'Ecole Naturo (sans profil)' }
 
 $prompt = @"
 /skills-equipe:france-travail-extraction
 
-Lot France Travail, $cible, lance par scripts/lancer-lot.ps1 le $date. Reponses de la Phase 0, donnees par Julien : ne lui pose aucune question. Une passe par requete, apres une seule connexion ; chaque passe deroule les phases 1 a 6 telles qu'ecrites, avec les scripts ; ne ferme le navigateur qu'apres la derniere passe.
+Lot France Travail, $cible, lance par scripts/lancer-lot.ps1 le $date. Reponses de la Phase 0, donnees par Julien : ne lui pose aucune question.
 
-Requetes, dans cet ordre (``--requete`` = le mot-cle exact ; verifie les tags avant de taper, le champ garde la requete precedente) :
+Chaque passe tient en trois gestes, depuis le dossier de travail courant (skill, « Une passe ») :
+a. ``extraire`` (commandes ci-dessous), avec un delai de 600000 ms ; delai depasse : ``bash $passe reprendre`` ;
+b. lis la revue, trie (Phase 4) et ecris ``choix.json`` en forme courte ;
+c. ``bash $passe cloturer``.
+
+Passes, dans cet ordre :
 $($passes -join "`n")
 
-- Taille : $Taille NOUVEAUX profils avec CV par requete (cible de ``preparer`` = $Taille).
-- Filtres de la recherche : « Disponibilite immediate » + « Profil mis a jour depuis moins de 3 mois », sans lieu.
 - Cible : celle de la skill (Phase 4), stricte. Doute -> ecarte.
-- Connexion : apres ``preparer`` de la passe 1, lance ``ft-connexion.js`` : il clique lui-meme « Se connecter » si le mot de passe est prerempli (retour ``clic: fait``). Aucune notification Windows ni sonnerie. Si le retour dit ``connecte: false`` : relance ``ft-connexion.js`` une fois ; encore ``false`` : arrete le lot et dis-le dans le compte rendu. Ne tape jamais d'identifiant ni de mot de passe.
+- Connexion : le script clique seul si le mot de passe est prerempli. Code 4 : relance ``extraire`` une fois ; encore 4 : arrete le lot et dis-le dans le compte rendu. Ne tape jamais d'identifiant ni de mot de passe.
 - Aucun envoi, aucun outil d'envoi.
-- Fin : ``browser_close`` (ou ``navigateur.js arreter`` si le lot passe par ce script) ; si une recherche enregistree differe de references/annexes.md, mets-le a jour dans le clone de la skill, commit et push sur main. Puis compte rendu, une section par requete : profils parcourus, filtres (hors-metier, naturopathes), sans CV, retenus, ecartes, fiches ecrites avec et sans email, CV deposes, ligne ``relu=N attendu=N``. Puis le total.
+- Fin : ``node $navigateur arreter``. Puis compte rendu : une ligne par passe (parcourus, sans CV, filtres, CV, fiches, entrees en campagne) et le total. Si le script dit avoir cree une recherche enregistree, ajoute-la a references/annexes.md dans le clone de la skill, commit et push sur main.
 $Consignes
 "@
 
