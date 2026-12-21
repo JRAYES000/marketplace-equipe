@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 21/12/2026 (1.93.2)
+
+- veille-fusacq-of 1.0.1 : limite Firecrawl gratuite (10 requêtes/min), annonces non consultables relues au passage suivant, écriture des dates dans Excel.
+
 ## 21/12/2026 (1.93.0)
 
 - veille-fusacq-of 1.0.0 : nouvelle skill. Critères de rachat d'un OF sur Fusacq (≤ 50 k€, Qualiopi, EDOF ou CPF, pas de fonds), routes de lecture mesurées (Firecrawl seul fiable), routine n8n tous les 3 jours et tâche Excel locale, identification de la société, email au déposant sur le passif.
