@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 21/12/2026 (1.93.0)
+
+- veille-fusacq-of 1.0.0 : nouvelle skill. Critères de rachat d'un OF sur Fusacq (≤ 50 k€, Qualiopi, EDOF ou CPF, pas de fonds), routes de lecture mesurées (Firecrawl seul fiable), routine n8n tous les 3 jours et tâche Excel locale, identification de la société, email au déposant sur le passif.
+
 ## 18/12/2026 (1.89.4)
 
 - prospection-domaines-achetes 1.7.0 : variante D en deux phrases, sans post-scriptum (« votre site n'apparaît ni dans Google ni dans ChatGPT, je vous envoie les deux captures ? »), réservée aux lignes où les deux recherches ont été faites et notées (`verif_d`) ; un contact qui change de variante est supprimé puis recréé tant que le lot est en brouillon.
