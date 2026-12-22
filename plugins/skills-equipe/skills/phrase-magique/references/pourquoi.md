@@ -1,6 +1,26 @@
 # Pourquoi ces règles — preuves et sources
 
-Sommaire : [Calibrage Claude Opus 5.5](#calibrage-claude-opus-55) · [Calibrage Claude Opus 5](#calibrage-claude-opus-5) · [Ce qui est étayé](#ce-qui-est-étayé) · [Ce qui est réfuté](#ce-qui-est-réfuté) · [Ce qui reste une hypothèse](#ce-qui-reste-une-hypothèse) · [Réserves de portée](#réserves-de-portée) · [Sources](#sources)
+Sommaire : [Mesures du 22/12/2026](#mesures-du-22122026) · [Calibrage Claude Opus 5.5](#calibrage-claude-opus-55) · [Calibrage Claude Opus 5](#calibrage-claude-opus-5) · [Ce qui est étayé](#ce-qui-est-étayé) · [Ce qui est réfuté](#ce-qui-est-réfuté) · [Ce qui reste une hypothèse](#ce-qui-reste-une-hypothèse) · [Réserves de portée](#réserves-de-portée) · [Sources](#sources)
+
+## Mesures du 22/12/2026
+
+Sessions réelles de deux postes, du 22/10 au 22/12/2026, lues par script (`mesuré`, sauf mention contraire).
+
+**La skill disparaissait au compactage.** Claude Code ne ramène après un compactage que les skills chargées par l'outil Skill, jamais un fichier lu avec `Read`. Chargée par l'outil, elle est revenue 75 fois sur 88 ; lue avec `Read`, depuis le verrou `disable-model-invocation` du 02/12, 0 fois sur 126. Après une perte, 5 % des grosses demandes finissent par un verdict, contre 13 % dans une conversation jamais compactée (Fisher, p = 0,01 ; périodes différentes, donc tendance). L'outil Skill accepte une skill verrouillée quand le message la cite avec sa barre oblique, même en fin de phrase (Claude Code 2.1.353) : c'est la bonne route. Seuls les 5 000 premiers jetons d'une skill reviennent, 25 000 pour toutes ([doc](https://code.claude.com/docs/en/skills)) : garder `SKILL.md` sous 18 000 caractères (14 600 aujourd'hui).
+
+**Banc du 22/12** (mini-projet Python, Opus 5.6, effort moyen, demande faite après `/compact` sans retaper la skill ; six passages par version, dont trois avec une copie de la liste de tâches de Claude Desktop), 1.15.0 puis 1.16.0 : skill revenue 0/6 puis 6/6 ; critères visibles avant la première modification 3/6 puis 6/6 ; clôture par verdicts 4/6 puis 6/6 ; même erreur corrigée dans le fichier jumeau 0/6 puis 6/6. En Opus 5.5, trois passages de la 1.16.0 : 3/3 partout. Petit échantillon : l'écart sur la skill revenue et le jumeau est franc, celui sur les critères et la clôture est une tendance.
+
+**« L'utilisateur ne voit que tes messages et ce plan ».** Au tour où la skill vient d'être chargée, aucun message d'Opus 5.6 ne montre les critères avant la fin (0 sur 15), même avec la consigne en tête du fichier : ils restent dans sa réflexion, là où elle se lit. Ce qui passe par un outil sort toujours : liste de tâches de Claude Desktop (9 sur 9, lignes « Vérifier : … », Opus 5.6 et 5.5) et fichier de bord (3 sur 3 sur un gros chantier). D'où les deux endroits.
+
+**Fichier de bord à nom exact.** « Un fichier du projet », sans nom : écrit dans 40 gros travaux sur 344 (`estimé`, repéré au nom du fichier). `fonce`, qui impose `.fonce.md` : 8 sur 8. 41 résumés de compactage sur 133 ne citaient plus aucun critère, et le plan de l'application garde l'état des étapes, pas leur texte. Un fichier par session, parce que 59 % des sessions d'un poste tournaient en même temps qu'une autre dans le même dossier. Au banc, sur un chantier de huit étapes coupé par un compactage, le fichier est écrit puis relu en premier 3 fois sur 3 ; l'ancienne consigne donnait un `PLAN.md` à la racine, visible dans le projet et prêt à partir dans un commit.
+
+**Suites directes.** 234 questions de fin « je fais X ? » relues une à une : 42 portaient sur du réversible, gratuit et interne, et ont reçu un oui (`estimé`, tri à la main). La règle « se propose, ne s'exécute pas » les provoquait. Les guides d'Opus 5.6 et de Fable 5.2 décrivent ce travers ; celui de Fable 5.2 conseille de nommer les gestes permis un par un, parce que « agis plus librement » est trop vague. D'où une liste fermée et trois conditions.
+
+**Cible de longueur retirée.** Écrite dans 14 cas sur 92, et une seule remarque sur la longueur en 730 suites : une règle sans effet. « Dans le doute : plus court » reste.
+
+**Opus 5.6 et Fable 5.2, guides lus le 22/12/2026.** Rien d'autre à changer : la phrase avant le premier outil, l'absence de sous-agent pour se relire et l'interdit de recopier son raisonnement y sont confirmés. [Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) · [Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)
+
+**Laissé tel quel.** Les verdicts `FAIT` : aucun démenti repéré sur 123 clôtures. L'hypothèse à écrire quand aucune question n'est posée : aucune reprise repérée sur 80 cas.
 
 ## Calibrage Claude Opus 5.5
 
@@ -110,7 +130,7 @@ Le corps garde la règle ; la raison est ici.
 - **Premier jet dans le message de cadrage** : personne ne repart les mains vides d'un tour de cadrage.
 - **4 à 12 questions** : 12 est un plafond, pas une cible ; une question creuse ajoutée pour remplir coûte plus qu'une option de plus dans une question existante. `multiSelect` : une seule case récupère ce que trois questions demandaient. `preview` : deux extraits à comparer tranchent mieux qu'une question sur le format posée dans le vide. Une option de plus coûte une ligne ; une question de plus coûte un axe.
 - **Critères écrits avant** : ils dirigent la production ; écrits après, ils ne font que la justifier. Un critère posé avant de produire et jamais relu à la fin n'a servi qu'à décorer le cadrage.
-- **Plan dans un fichier** : une conversation se vide, et c'est même ce qu'il faut faire quand elle s'allonge. Sans fichier, chaque nettoyage de contexte oblige à recadrer depuis zéro, et l'équipe finit par ne plus nettoyer.
+- **Fichier de bord** : une conversation se vide, et c'est même ce qu'il faut faire quand elle s'allonge. Sans fichier, chaque nettoyage de contexte oblige à recadrer depuis zéro, et l'équipe finit par ne plus nettoyer.
 - **Deux tentatives puis arrêt** : varier légèrement une commande qui échoue est une boucle, et elle se paie en quota.
 - **Fichier sur disque** : c'est un axe distinct, la règle de longueur de la réponse ne s'y applique pas toute seule.
 - **Pas de sous-agent pour se vérifier** : ce modèle relit déjà ce qu'il produit, un vérificateur délégué n'ajoute que du coût.

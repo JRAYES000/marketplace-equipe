@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 22/12/2026 (1.95.6)
+
+- phrase-magique 1.16.0 : tient mieux après un compactage. Fichier de bord à nom exact (`.phrase-magique/<sujet>.md`, hors git), relu en premier à la reprise ; critères en tête du premier message, là où l'utilisateur les voit ; suites directes faites sans demander (défaut du livrable, même erreur dans le fichier jumeau, lecture qui lève un `NON VÉRIFIÉ`) ; cible de longueur retirée. Deuxième demande après un compactage, six passages par version : critères visibles avant la première modification 6 fois sur 6 contre 3, clôture 6 contre 4, fichier jumeau corrigé 6 contre 0.
+
 ## 22/12/2026 (1.95.4)
 
 - phrase-magique 1.15.0 : le protocole repart à chaque nouvelle demande de la session, critères écrits avant la première modification, option conseillée marquée « (Recommandé) », verdict `NON VÉRIFIÉ`. Comparée en aveugle à la 1.14.0 : 14 points sur 14 contre 13.
