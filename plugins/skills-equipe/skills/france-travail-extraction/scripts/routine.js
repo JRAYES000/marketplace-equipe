@@ -142,6 +142,7 @@ function appliquerPasses(etat, passes, date) {
   const e = etat.requetes || (etat.requetes = {});
   const suspendues = [];
   for (const p of passes) {
+    if (p && p.date && p.date !== date) continue;   // passe d'un autre jour : son bilan a elle
     if (!p || typeof p.requete !== 'string' || !Number.isFinite(p.cv) || !Number.isFinite(p.fiches)) continue;
     const vu = e[p.requete] || (e[p.requete] = {});
     vu.dernier = date; vu.cv = p.cv; vu.fiches = p.fiches;
@@ -272,7 +273,7 @@ if (require.main === module) {
       const etat = lireJson(F_ETAT, {});
       const s = appliquerPasses(etat, passes, date);
       fs.writeFileSync(F_ETAT, JSON.stringify(etat, null, 1));
-      console.log('passes=' + passes.length + ' suspendues=' + (s.length ? s.join(' ; ') : 'aucune'));
+      console.log('passes=' + passes.filter(p => !p.date || p.date === date).length + ' suspendues=' + (s.length ? s.join(' ; ') : 'aucune'));
     } else {
       console.log('passes=inconnues (routine-passes.json absent ou illisible : rendements non mis a jour)');
     }
@@ -288,7 +289,8 @@ if (require.main === module) {
     const p = JSON.parse(process.argv[3]);
     if (typeof p.requete !== 'string' || !Number.isFinite(p.cv) || !Number.isFinite(p.fiches)) { console.error('ERREUR : passe invalide (requete, cv, fiches)'); process.exit(1); }
     fs.mkdirSync(ETAT, { recursive: true });
-    fs.writeFileSync(F_PASSES, JSON.stringify([...lireJson(F_PASSES, []).filter(q => !q.date || !p.date || q.date === p.date), p], null, 1));
+    // La veille reste jusqu'au bilan : un lot qui passe minuit perdait ses rendements (22/12/2026).
+    fs.writeFileSync(F_PASSES, JSON.stringify([...lireJson(F_PASSES, []).filter(q => !q.date || !p.date || q.date >= plusJours(p.date, -3)), p], null, 1));
     console.log('passe notee : ' + JSON.stringify(p));
   } else if (cmd === 'pause') {
     const d = process.argv[3];

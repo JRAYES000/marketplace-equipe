@@ -108,10 +108,12 @@ emails_du_fichier() {
   #    On y passe des qu il MANQUE l un des deux : le telephone compte autant
   #    que l email, et il est souvent le seul present.
   if [ -z "$email" ] || [ -z "$tel" ]; then
-    pdftoppm -r 200 -png -f 1 -l 1 "$base.pdf" "$base" 2>/dev/null
+    # Grand cote plafonne a 2340 px, soit une page A4 a 200 dpi : un CV de 1414 x 2000 points donnait une image
+    # de 3928 x 5555 et bloquait la passe plus de 5 min (22/12/2026). Delais : un CV illisible n arrete pas les autres.
+    timeout 120 pdftoppm -scale-to 2340 -png -f 1 -l 1 "$base.pdf" "$base" 2>/dev/null
     page=$(ls "$base"-*.png 2>/dev/null | head -1)
     if [ -n "$page" ]; then
-      tesseract "$page" "$base" -l "$LANGUE" 2>/dev/null
+      timeout 120 tesseract "$page" "$base" -l "$LANGUE" 2>/dev/null
       [ -z "$email" ] && { email=$(emails_du_fichier "$base.txt"); [ -n "$email" ] && source_email="ocr"; }
       [ -z "$tel" ] && tel=$(grep -oE "$RE_TEL" "$base.txt" 2>/dev/null | head -1)
     fi

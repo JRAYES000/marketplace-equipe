@@ -2,9 +2,13 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
-## 22/12/2026 (1.95.1)
+## 22/12/2026 (1.95.2)
 
 - creation-page-web 1.0.4 : trois consignes précisées après un essai (11 images fabriquées en 3D, relecture sautée, 51 minutes). 3 images au plus en comptant les séries, produites par le générateur d'images et non par un rendu maison ; relecture `impeccable` `critique` obligatoire, avec ses constats cités à la livraison.
+
+## 22/12/2026 (1.95.1)
+
+- france-travail-extraction 11.22.1 : image de CV plafonnée à 2 340 px et délai par CV (une page géante bloquait la passe plus de 6 minutes) ; un lot qui passe minuit garde les rendements de la veille ; adresse coupée en fin de ligne à relire sur le CV.
 
 ## 21/12/2026 (1.95.0)
 
