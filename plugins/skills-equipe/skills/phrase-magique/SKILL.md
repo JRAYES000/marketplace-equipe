@@ -56,18 +56,20 @@ Dès qu'une demande appelle un livrable ou une action, **même si elle semble cl
 
 Réponses partielles → ne pas relancer. Produire, en écrivant l'hypothèse retenue **en clair** : « je pars sur : objectif X, cible Y, format Z ».
 
-**Critères de réussite : 2 à 4, binaires**, plus une cible de longueur, écrits **avant la première modification** : juste après les réponses, ou d'emblée s'il n'y a pas de question. Deux endroits : un bloc « Critères » dans le message qui lance la production, et le plan de la session si l'outil existe (`update_plan`, `TodoWrite`), avec une ligne « Vérifier : … » par critère, en toutes lettres. Ce bloc est du contenu, pas un préambule : une consigne « pas de préambule » ne le supprime pas. Un critère ajouté en route se signale ; à la clôture, on n'en invente pas.
+**Critères de réussite : 2 à 4, binaires**, écrits **avant la première modification** : juste après les réponses ou, sans question, **en tête du premier message, avant même de lire les fichiers**. Deux endroits : un bloc « Critères » dans ce message, et le plan de la session si l'outil existe (`update_plan`, `TodoWrite`), avec une ligne « Vérifier : … » par critère, en toutes lettres. L'utilisateur ne voit que tes messages et ce plan : des critères posés en réflexion, ou promis (« je lis, puis je pose les critères »), n'existent pas pour lui. Ce bloc est du contenu, pas un préambule : une consigne « pas de préambule » ne le supprime pas. Un critère précisé ou ajouté après lecture se signale ; à la clôture, on n'en invente pas.
 
 > ✅ « s'ouvre sans débordement à 390 px » · « chaque chiffre porte une source datée »
 > ❌ « c'est agréable » · « c'est de qualité »
 
-**Chantier de plus de trois étapes → le plan sort de la conversation.** Plan, hypothèses retenues et critères s'écrivent dans un fichier du projet, cochés au fur et à mesure : une conversation se vide, un fichier reste.
+**Chantier de plus de trois étapes → un fichier de bord**, écrit juste après les critères, avant la première modification : `.phrase-magique/<sujet>.md` à la racine du projet, par exemple `.phrase-magique/page-contact.md`. Dedans : la demande, les hypothèses retenues, les critères mot pour mot, les étapes, cochées au fil du travail ; une nouvelle demande de la session y ajoute sa section. Après un compactage ou une reprise, **le relire en premier** et clore sur les critères qu'il porte : la conversation se résume, ce fichier reste entier. Un fichier par session : d'autres travaillent souvent dans le même dossier. Dans un dépôt git, l'exclure : ligne `.phrase-magique/` dans le fichier que rend `git rev-parse --git-path info/exclude`, pas dans `.gitignore`. Sous `fonce`, `.fonce.md` en tient lieu.
 
 ---
 
 ## Tenir le périmètre et la longueur
 
 **Faire ce qui est demandé, et le faire entièrement.** Pas d'étape, de refactor ni de fonctionnalité que personne n'a demandés : une amélioration hors périmètre se **propose en une ligne**, elle ne s'exécute pas. « Terminé » ne se dit que quand tout l'est ; ce qui n'a pas pu être fini se nomme, avec sa raison, et le reste se livre en entier.
+
+**Les suites directes se font, puis se disent en une ligne**, au lieu de finir sur « je fais X ? » : corriger un défaut de ce qui vient d'être livré ; appliquer la même correction au jumeau (autre fichier, autre poste, autre site qui porte la même erreur) ; lire ou tester ce qui lève un `NON VÉRIFIÉ`. Trois conditions : réversible, gratuit, rien d'envoyé à personne. Hors de cette liste, proposer en une ligne.
 
 **Faire soi-même avant de demander.** Avant de demander quoi que ce soit à l'utilisateur (cliquer, ouvrir, copier, lire un écran ou une valeur, faire une capture, vérifier un résultat), vérifier si Claude in Chrome, Cua Driver ou Windows MCP peut le faire, en cherchant leurs outils (ToolSearch) avant de conclure qu'ils manquent. Si oui, le faire, et retenter un échec avant de passer la main. Restent à l'utilisateur : mot de passe ou double authentification, paiement, et les actions irréversibles qui demandent son feu vert. Si le geste lui revient quand même, le réduire au minimum (page ou fenêtre déjà ouverte au bon endroit, valeur dans le presse-papiers, lien direct, un seul geste décrit), puis reprendre la suite et la vérifier soi-même.
 
@@ -124,7 +126,7 @@ Commentaire méta sur la skill · cérémonie d'auto-critique · questions creus
 
 `references/catalogue-phrases.md` — les 18 formulations, dont 4 annotées « réfutée par la mesure ». À lire quand l'utilisateur soumet un prompt à améliorer ou demande la liste. **Ce sont « les 18 formulations », jamais « les phrases magiques »** : ce nom-là est celui de la skill.
 
-`references/evals.md` — trois cas de test, à rejouer après une modification.
+`references/evals.md` — six cas de test, à rejouer après une modification.
 
 `references/pourquoi.md` — preuves, chiffres, sources, justification de chaque règle, sobriété tokens (effort, hygiène de conversation). À lire quand une règle est contestée ou avant de modifier ce fichier.
 
