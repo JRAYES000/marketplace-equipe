@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 22/12/2026 (1.95.1)
+
+- creation-page-web 1.0.4 : trois consignes précisées après un essai (11 images fabriquées en 3D, relecture sautée, 51 minutes). 3 images au plus en comptant les séries, produites par le générateur d'images et non par un rendu maison ; relecture `impeccable` `critique` obligatoire, avec ses constats cités à la livraison.
+
 ## 21/12/2026 (1.95.0)
 
 - france-travail-extraction 11.22.0 : une passe tient en deux commandes (`passe.sh extraire`, puis `cloturer` après le tri). Les profils connus, sans CV ou hors cible sont jugés depuis la liste de résultats, sans être ouverts ; le pré-filtre écarte aussi l'administratif, la vente et les métiers sans rapport. Après chaque passe, `routine.js suivante` choisit la recherche la plus rentable et repasse sur les meilleures jusqu'à la cible. Les adresses Microsoft sont écrites mais ne comptent plus dans la cible (`messageries_en_attente`). `routine.js pause` saute un jour. `choix.json` accepte une forme courte. SKILL.md passe de 54 à 12 Ko : profils, routine, pas à pas et tri détaillé partent dans `references/`.
