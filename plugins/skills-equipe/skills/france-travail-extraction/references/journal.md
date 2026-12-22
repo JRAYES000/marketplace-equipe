@@ -921,4 +921,11 @@ LOT DU 21/12/2026, SOIR (v11.22, 40 CV par passe, entrees hors Microsoft) :
   massage bien-etre 40 CV, 38 fiches, 28 entrees (+ 4 Microsoft), 608 s
   professeur de yoga 40, 36, 26 (+ 3), 370 s ; praticienne bien-etre 40, 38, 23 (+ 7), 261 s
   infirmiere reconversion 40, 4, 4, 183 s ; formation nutrition 15, 5, 4 (+ 1), 299 s, liste bloquee
-  Total 175 CV, 121 fiches, 85 entrees + 15 Microsoft : 49 entrees pour 100 CV, contre 33 le matin.
+  praticienne bien-etre, 2e tranche apres minuit : 40, 40, 29 (+ 8), 1 719 s, PC sature ; 207 profils
+  parcourus, dont 137 juges sur la liste
+  Total 215 CV, 161 fiches, 114 entrees + 23 Microsoft : 53 entrees pour 100 CV, contre 33 le matin.
+  Apres Emailit, environ une entree sur huit est refusee (catch_all, invalid, role) : viser 115 pour 100.
+v11.22.1 (22/12/2026) : page de CV de 1 414 x 2 000 points, image de 3 928 x 5 555 : plus de 6 min pour un
+seul CV. Grand cote plafonne a 2 340 px (A4 a 200 dpi), delai de 120 s par etape. La lecture optique avait
+lu « evrine… » pour « cvrine… » : quand le debut de l adresse ressemble au nom a une ou deux lettres pres, relire
+le CV. « routine-passes.json » garde trois jours : apres minuit, la premiere passe effacait la veille.

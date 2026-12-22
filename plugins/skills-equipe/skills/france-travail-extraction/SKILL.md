@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.22.0'
+  version: '11.22.1'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -98,6 +98,8 @@ CV sur Drive, écriture et relecture Notion, passe notée, fichiers à la corbei
 `suivante` : `fini: true` = arrêter, sinon la requête à lancer ensuite. `lot` refusé (code 2) : rien
 n'est écrit, corriger `choix.json` et relancer. Code 3 : Notion en panne, fiches gardées en file
 d'attente ; le dire en première ligne, une seule reprise (`notion.js reprendre`) après quelques minutes.
+Avant de clôturer, relire sur le CV toute adresse marquée « A RELIRE » ou presque égale au nom à une lettre
+près (`Email` corrigé dans `choix.json`, forme longue) : la lecture optique se trompe d'une lettre.
 **Ne jamais annoncer un lot écrit sans la ligne `relu=N attendu=N`.**
 
 **Fin du lot**, même après un échec : `node "<skill>/scripts/navigateur.js" arreter`.
