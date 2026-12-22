@@ -2,10 +2,14 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
-## 22/12/2026 (1.95.2)
+## 22/12/2026 (1.95.4)
 
 - phrase-magique 1.15.0 : le protocole repart à chaque nouvelle demande de la session, critères écrits avant la première modification, option conseillée marquée « (Recommandé) », verdict `NON VÉRIFIÉ`. Comparée en aveugle à la 1.14.0 : 14 points sur 14 contre 13.
-- creation-page-web 1.1.0 : parcours page neuve d'`impeccable` jusqu'à la relecture, essai réel sur téléphone à trois tailles, pages sœurs, page qui vend, images. Comparée à la 1.0.3 sur trois cas : 17 points sur 17 contre 13.
+- creation-page-web 1.1.0 : s'ajoute à la 1.0.4 le parcours page neuve d'`impeccable`, l'essai réel sur téléphone à trois tailles, les pages sœurs, la page qui vend. Comparée à la 1.0.3 sur trois cas : 17 points sur 17 contre 13.
+
+## 22/12/2026 (1.95.2)
+
+- creation-page-web 1.0.4 : trois consignes précisées après un essai (11 images fabriquées en 3D, relecture sautée, 51 minutes). 3 images au plus en comptant les séries, produites par le générateur d'images et non par un rendu maison ; relecture `impeccable` `critique` obligatoire, avec ses constats cités à la livraison.
 
 ## 22/12/2026 (1.95.1)
 

@@ -4,7 +4,7 @@ disable-model-invocation: true
 description: >
   Consignes par défaut d'une page web à créer ou refaire (landing, page de site, page HTML,
   artifact, maquette) : design non générique (impeccable si disponible), textes humanisés, gras
-  sur l'essentiel, 2 ou 3 images WebP générées, un seul appel à l'action, bases SEO, contrôle
+  sur l'essentiel, 3 images WebP générées au plus, un seul appel à l'action, bases SEO, contrôle
   à 375 px. Pour « /creation-page-web », « applique les consignes page web ». Pas pour un
   article de blog seul, un e-mail ni un post. Activation manuelle : sur demande explicite
   uniquement, même face à une demande de page web.
@@ -38,11 +38,17 @@ skills métier, elles ne les remplacent pas.
   même projet qui ont le même bloc ; les corriger dans la même passe et les lister. Demande limitée
   (« uniquement », « le reste non », passage ou page cités) : ne toucher à rien d'autre, et citer en une
   ligne les autres pages qui ont le même bloc.
-- **2 ou 3 images d'illustration** générées (`generation-images-sites` si disponible, sinon
-  l'outil de génération d'images présent), en WebP compressé, texte alternatif descriptif.
-  Chacune montre le sujet de sa section et la personne visée (âge, métier, situation). Pas de
-  légende « image virtuelle » sous une illustration décorative ; jamais une personne générée
-  présentée comme un vrai client, un vrai avis ou un vrai membre de l'équipe.
+- **3 images d'illustration au plus**, sur toute la page, en WebP compressé, texte alternatif
+  descriptif.
+  - Compter chaque visuel affiché, séries et vignettes comprises. Une photo fournie, un logo ou un
+    pictogramme SVG ne comptent pas.
+  - Les produire avec `generation-images-sites` si disponible, sinon avec l'outil de génération
+    d'images présent, et les ranger dans le dossier de la page. Un rendu 3D ou canvas fait maison
+    ne remplace pas le générateur (essai du 22/12/2026 : 11 visuels, environ 30 minutes).
+  - Aucun générateur utilisable : livrer sans image et le dire.
+  - Chacune montre le sujet de sa section et la personne visée (âge, métier, situation). Pas de légende
+    « image virtuelle » sous une illustration décorative ; jamais une personne générée présentée comme un
+    vrai client, un vrai avis ou un vrai membre de l'équipe.
 - **Un seul appel à l'action**, visible sans faire défiler.
 - **Page qui vend** (offre, abonnement, inscription, rendez-vous) : ce que la personne obtient passe
   avant les fonctions ; formulaire réduit aux champs indispensables ; aucune mise en garde ajoutée de
@@ -61,10 +67,12 @@ skills métier, elles ne les remplacent pas.
 
 ## Avant de livrer
 
-- **Relecture du design**, avant publication, pour toute page neuve ou refaite : `impeccable`
-  `critique` sur la page rendue. Corriger directement les constats P0 à P2 sans poser ses questions de
-  fin ; seul un choix commercial (offre, prix, promesse) se demande, en une question à la fin. Puis
-  `bolder` si la page reste trop sage. Sans impeccable, relire contre le crible ci-dessus.
+- **Relecture du design, obligatoire pour toute page neuve ou refaite**, avant publication : lancer
+  `impeccable` `critique` sur la page rendue. Corriger directement ses constats P0 à P2 sans poser ses
+  questions de fin ; seul un choix commercial (offre, prix, promesse) se demande, en une question à la
+  fin. Puis `bolder` si la page reste trop sage. Sans impeccable, relire contre le crible ci-dessus.
+  Faite quand le message de livraison cite les constats de la critique et ce qui a été corrigé ;
+  vérifier soi-même ses captures ne la remplace pas.
 - **Contrôle sur téléphone**, page rendue :
   - Captures : `impeccable shot <page> --viewport 320x640,375x812,414x896 --full`. Un PNG plus large
     que l'écran demandé = défilement horizontal à corriger.
