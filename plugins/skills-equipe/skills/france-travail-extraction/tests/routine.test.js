@@ -139,3 +139,10 @@ test('v11.22 compter : une messagerie en attente ne compte pas comme entree', ()
   assert.deepStrictEqual([c.fiches, c.entrees, c.en_attente], [3, 2, 1]);
   assert.strictEqual(compter([f('x@hotmail.fr')], J).entrees, 1);
 });
+
+test('v11.22.1 appliquerPasses : une passe d un autre jour ne compte pas dans ce bilan', () => {
+  const etat = {};
+  appliquerPasses(etat, [{ date: '2026-12-21', requete: 'a', cv: 40, fiches: 30, entrees: 20 }, { date: '2026-12-22', requete: 'b', cv: 40, fiches: 40, entrees: 29 }], '2026-12-22');
+  assert.deepStrictEqual(Object.keys(etat.requetes), ['b']);
+  assert.strictEqual(etat.requetes.b.entrees_par_cv, 0.73);
+});

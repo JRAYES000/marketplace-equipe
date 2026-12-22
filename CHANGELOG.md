@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 22/12/2026 (1.95.1)
+
+- france-travail-extraction 11.22.1 : image de CV plafonnée à 2 340 px et délai par CV (une page géante bloquait la passe plus de 6 minutes) ; un lot qui passe minuit garde les rendements de la veille ; adresse coupée en fin de ligne à relire sur le CV.
+
 ## 21/12/2026 (1.95.0)
 
 - france-travail-extraction 11.22.0 : une passe tient en deux commandes (`passe.sh extraire`, puis `cloturer` après le tri). Les profils connus, sans CV ou hors cible sont jugés depuis la liste de résultats, sans être ouverts ; le pré-filtre écarte aussi l'administratif, la vente et les métiers sans rapport. Après chaque passe, `routine.js suivante` choisit la recherche la plus rentable et repasse sur les meilleures jusqu'à la cible. Les adresses Microsoft sont écrites mais ne comptent plus dans la cible (`messageries_en_attente`). `routine.js pause` saute un jour. `choix.json` accepte une forme courte. SKILL.md passe de 54 à 12 Ko : profils, routine, pas à pas et tri détaillé partent dans `references/`.
