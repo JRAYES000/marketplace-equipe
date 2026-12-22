@@ -18,15 +18,36 @@ skills métier, elles ne les remplacent pas.
 ## Avant d'écrire
 
 - **Design** : charger la skill `impeccable` si elle est disponible, avant d'écrire la page.
-  Sinon, appliquer le crible anti-IA ci-dessous dès la première version.
+  - Page neuve ou refaite : suivre son `reference/new-work.md` jusqu'à la relecture finale, pas
+    seulement `craft-floor.md`. Garder la marque du site. Choisir soi-même la structure et la dire en
+    une ligne : pas de page de décision, pas de question dont la réponse est dans le dépôt.
+  - Retouche d'une page en place : `layout.md`, `polish.md` ou `typeset.md`, sans tout refaire. Quelques
+    mots ou un gras à poser : aucun de ces fichiers, faire la retouche et vérifier la page en ligne.
+  - Dépôt sans PRODUCT.md : l'écrire d'abord (`init.md`) d'après le code et le site en ligne ; signaler
+    en fin de travail les points supposés.
+
+  Sans impeccable, appliquer le crible anti-IA ci-dessous dès la première version.
 - **Textes** : les passer par `humanizer` (si disponible) avant la mise en page.
 
 ## Dans la page
 
 - **Gras** sur les mots et phrases clés : quelques-uns par section, pas plus.
+- **Lisible d'un coup d'œil** : ni pavé (3 lignes par paragraphe sur ordinateur), ni colonne ou
+  hauteur vide. L'information cherchée (prix, date, adresse, téléphone) se voit sans lire le texte.
+- **Pages sœurs** : une correction demandée sur un bloc sans limite précise vaut pour les pages du
+  même projet qui ont le même bloc ; les corriger dans la même passe et les lister. Demande limitée
+  (« uniquement », « le reste non », passage ou page cités) : ne toucher à rien d'autre, et citer en une
+  ligne les autres pages qui ont le même bloc.
 - **2 ou 3 images d'illustration** générées (`generation-images-sites` si disponible, sinon
   l'outil de génération d'images présent), en WebP compressé, texte alternatif descriptif.
+  Chacune montre le sujet de sa section et la personne visée (âge, métier, situation). Pas de
+  légende « image virtuelle » sous une illustration décorative ; jamais une personne générée
+  présentée comme un vrai client, un vrai avis ou un vrai membre de l'équipe.
 - **Un seul appel à l'action**, visible sans faire défiler.
+- **Page qui vend** (offre, abonnement, inscription, rendez-vous) : ce que la personne obtient passe
+  avant les fonctions ; formulaire réduit aux champs indispensables ; aucune mise en garde ajoutée de
+  soi-même dans le corps. Ne jamais retirer une mention légale en place (bandeau, pied de page) ; si
+  une mention paraît obligatoire, le signaler en fin de travail.
 - **Bases SEO** : title, meta description, un seul H1, `alt` sur chaque image.
 
 ## Crible anti-IA (sans impeccable)
@@ -40,11 +61,20 @@ skills métier, elles ne les remplacent pas.
 
 ## Avant de livrer
 
-- **Relecture du design** : `impeccable` `critique`, puis `bolder` si la page reste trop sage ;
-  sans impeccable, relire contre le crible ci-dessus.
-- **Contrôle mobile** : rendu à 375 px vérifié par capture avant de livrer, sans défilement
-  horizontal.
-  - Piège : Chrome headless ne descend pas sous 500 px de large (`--window-size=375` rend à
+- **Relecture du design**, avant publication, pour toute page neuve ou refaite : `impeccable`
+  `critique` sur la page rendue. Corriger directement les constats P0 à P2 sans poser ses questions de
+  fin ; seul un choix commercial (offre, prix, promesse) se demande, en une question à la fin. Puis
+  `bolder` si la page reste trop sage. Sans impeccable, relire contre le crible ci-dessus.
+- **Contrôle sur téléphone**, page rendue :
+  - Captures : `impeccable shot <page> --viewport 320x640,375x812,414x896 --full`. Un PNG plus large
+    que l'écran demandé = défilement horizontal à corriger.
+  - Essai réel à 375 px, une image ne suffit pas : bouton fixe visible pendant le défilement, menu
+    ouvert, zones à toucher de 44 px au moins, formulaire rempli. L'envoyer une fois si le projet a un mode
+    de test ; sinon s'arrêter avant l'envoi et le dire.
+  - Page de vente ou visée par une publicité : Lighthouse mobile ; performance sous 90, alléger d'abord
+    les scripts tiers (avis, suivi, vidéo) et les images. Page visée par une publicité : voir partir
+    l'événement de conversion, ou écrire « non vérifié ».
+  - Piège sans impeccable : Chrome headless ne descend pas sous 500 px de large (`--window-size=375` rend à
     500 px, la capture paraît cassée alors que la page est saine). Afficher la page dans un
     `iframe` de 375 px de large et capturer ce cadre.
   - Dans ce cadre, une image en chargement différé peut rester vide : ce n'est pas un défaut de
