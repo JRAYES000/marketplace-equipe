@@ -2,6 +2,11 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 22/12/2026 (1.95.2)
+
+- phrase-magique 1.15.0 : le protocole repart à chaque nouvelle demande de la session, critères écrits avant la première modification, option conseillée marquée « (Recommandé) », verdict `NON VÉRIFIÉ`. Comparée en aveugle à la 1.14.0 : 14 points sur 14 contre 13.
+- creation-page-web 1.1.0 : parcours page neuve d'`impeccable` jusqu'à la relecture, essai réel sur téléphone à trois tailles, pages sœurs, page qui vend, images. Comparée à la 1.0.3 sur trois cas : 17 points sur 17 contre 13.
+
 ## 22/12/2026 (1.95.1)
 
 - france-travail-extraction 11.22.1 : image de CV plafonnée à 2 340 px et délai par CV (une page géante bloquait la passe plus de 6 minutes) ; un lot qui passe minuit garde les rendements de la veille ; adresse coupée en fin de ligne à relire sur le CV.

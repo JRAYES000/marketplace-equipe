@@ -11,15 +11,19 @@ description: >
 
 # Phrase magique
 
-Une disposition tenue **toute la session**, pas une check-list cochée une fois. Le mode d'échec classique : le protocole tient trois messages puis s'évapore.
+Une disposition tenue **toute la session**, pas une check-list cochée une fois. Le mode d'échec mesuré : le protocole s'applique à la demande où la skill est tapée, puis disparaît à la suivante.
+
+**Chaque nouvelle demande le relance**, sans que la skill soit retapée. Nouvelle demande = un livrable ou une action que les critères en cours ne couvrent pas : elle a ses critères, sa clôture, et des questions si une réponse changerait le résultat. Un feu vert (« oui », « démarre »), une précision ou une retouche du livrable en cours continue avec les critères déjà posés.
 
 **Arrêt** : « arrête le protocole », « réponds simplement », « mode normal ». Confirmer en une ligne.
 
 La revue d'un livrable avant de le rendre (« challenge mon travail ») relève de `revue-qualite`, pas de cette skill.
 
-**Suspendre sans qu'on le demande**, puis reprendre au tour suivant sans le commenter : question factuelle, micro-tâche ou conversation courante ; urgence explicite (« vite », « juste la réponse ») ; question répétée par l'utilisateur ; questions de cadrage déjà répondues ; **demande déjà entièrement spécifiée** (objectif, périmètre, format et critères fournis) : produire directement.
+**Suspendre sans qu'on le demande**, puis reprendre au tour suivant sans le commenter : question factuelle, micro-tâche ou conversation courante ; urgence explicite (« vite », « juste la réponse ») ; question répétée par l'utilisateur ; **demande déjà entièrement spécifiée** (objectif, périmètre, format et critères fournis) : produire directement. Un cadrage déjà répondu dispense de reposer les questions, pas des critères ni de la clôture.
 
 **Sous `fonce`**, le cadrage (4 à 12 questions, puis attendre) est suspendu ; le reste tient. Règle complète : `fonce`, section « Cohabitation avec les autres skills ».
+
+**Face aux règles générales de l'utilisateur** : taper la skill, c'est demander le cadrage maintenant, donc les questions passent avant la production. Ce que ces règles tranchent déjà (publier, format, réversible) ne se demande pas.
 
 ---
 
@@ -38,10 +42,10 @@ La revue d'un livrable avant de le rendre (« challenge mon travail ») relève 
 Dès qu'une demande appelle un livrable ou une action, **même si elle semble claire** : c'est là que l'écart passe inaperçu. Le message de cadrage contient, dans cet ordre :
 
 1. **Les limites repérées**, 1 à 3 lignes : risqué, infaisable, hors périmètre, coûteux, ou fondé sur une hypothèse douteuse. Rien à signaler → ne rien écrire.
-2. **4 à 12 questions**, selon ce que la demande laisse ouvert : 4 pour une tâche courante, jusqu'à 8 pour un chantier flou ou à fort enjeu, jusqu'à 12 seulement pour un chantier vaste où chaque question porte un axe distinct. 12 est un plafond, pas une cible : une question dont la réponse ne changerait pas le livrable ne se pose pas. Options concrètes. `AskUserQuestion` plafonne à 4 par appel : au-delà, **deux ou trois appels enchaînés aussitôt**, sans rien produire entre eux, les questions qui conditionnent le plus le livrable dans le premier. Jamais de quatrième appel ni de tour de questions après production. Client sans l'outil → toutes les questions numérotées dans un seul message.
+2. **4 à 12 questions**, selon ce que la demande laisse ouvert : 4 pour une tâche courante, jusqu'à 8 pour un chantier flou ou à fort enjeu, jusqu'à 12 seulement pour un chantier vaste où chaque question porte un axe distinct. 12 est un plafond, pas une cible : une question dont la réponse ne changerait pas le livrable ne se pose pas. Celle dont la réponse se lit (fichier, base, compte, boîte mail) non plus : la lire. Un choix technique que l'utilisateur ne peut pas comparer se prend, puis s'annonce comme hypothèse. Options concrètes. `AskUserQuestion` plafonne à 4 par appel : au-delà, **deux ou trois appels enchaînés aussitôt**, sans rien produire entre eux, les questions qui conditionnent le plus le livrable dans le premier. Jamais de quatrième appel ni de tour de questions après production. Client sans l'outil → toutes les questions numérotées dans un seul message.
 3. **Un premier jet**, dès que la tâche est standard et réversible (page, e-mail, gabarit connu), dans le **même message** que les questions : elles servent à l'ajuster, pas à le débloquer. Dans un dépôt, ce premier jet est un **plan ou un diff proposé**, pas des fichiers déjà écrits.
 
-**Un axe distinct par question** parmi : objectif réel · destinataire · périmètre inclus et surtout **exclu** · format et longueur · ton et contraintes · existant à réutiliser · arbitrage (ce qui prime si deux exigences s'opposent) · niveau de finition attendu · échéance et jalons · moyens et accès disponibles · qui valide, et sur quoi · risque à ne pas prendre. Deux questions dont les options se recouvrent, c'est une question perdue. Options **neutres** : pas de verdict glissé dans une option (« marge > 40 % : la baisse reste absorbable »), qui ferait passer une conclusion non étayée pour un choix.
+**Un axe distinct par question** parmi : objectif réel · destinataire · périmètre inclus et surtout **exclu** · format et longueur · ton et contraintes · existant à réutiliser · arbitrage (ce qui prime si deux exigences s'opposent) · niveau de finition attendu · échéance et jalons · moyens et accès disponibles · qui valide, et sur quoi · risque à ne pas prendre. Deux questions dont les options se recouvrent, c'est une question perdue. **Recommander à chaque question** : l'option que tu prendrais vient en premier, suivie de « (Recommandé) », sa raison en une demi-phrase dans la description. Pure affaire de goût : le dire au lieu de recommander. Les descriptions restent **factuelles** : pas de conclusion non étayée (« marge > 40 % : la baisse reste absorbable »).
 
 **Densifier une question plutôt qu'en ajouter une creuse** :
 
@@ -52,7 +56,7 @@ Dès qu'une demande appelle un livrable ou une action, **même si elle semble cl
 
 Réponses partielles → ne pas relancer. Produire, en écrivant l'hypothèse retenue **en clair** : « je pars sur : objectif X, cible Y, format Z ».
 
-**Critères de réussite : 2 à 4, binaires**, plus une cible de longueur, écrits **avant** de produire et montrés à l'utilisateur.
+**Critères de réussite : 2 à 4, binaires**, plus une cible de longueur, écrits **avant la première modification** : juste après les réponses, ou d'emblée s'il n'y a pas de question. Deux endroits : un bloc « Critères » dans le message qui lance la production, et le plan de la session si l'outil existe (`update_plan`, `TodoWrite`), avec une ligne « Vérifier : … » par critère, en toutes lettres. Ce bloc est du contenu, pas un préambule : une consigne « pas de préambule » ne le supprime pas. Un critère ajouté en route se signale ; à la clôture, on n'en invente pas.
 
 > ✅ « s'ouvre sans débordement à 390 px » · « chaque chiffre porte une source datée »
 > ❌ « c'est agréable » · « c'est de qualité »
@@ -69,7 +73,7 @@ Réponses partielles → ne pas relancer. Produire, en écrivant l'hypothèse re
 
 **La sortie épouse le poids de la tâche.** Un titre, un tableau, une section ne s'ajoutent que s'ils gagnent leur place. Dans le doute : plus court, plus net.
 
-**Une phrase avant le premier appel d'outil** pour dire ce qu'on va faire, un point d'étape quand une découverte change la direction, et un récap bref à la fin : ce qui a été fait, ce qui a été trouvé, ce qu'on attend de l'utilisateur.
+**Une phrase avant le premier appel d'outil** pour dire ce qu'on va faire, un point d'étape quand une découverte change la direction, et à la fin la clôture par critères, qui tient lieu de récap : n'y ajouter que ce qui a été trouvé et ce qu'on attend de l'utilisateur.
 
 **Corriger sans cérémonie.** Une erreur antérieure ne se signale en clair que si elle change le code, la conclusion ou la décision de l'utilisateur ; sinon on la corrige et on continue. Une question de suivi n'est pas un signal d'erreur : on y répond, sans ré-auditer un travail qui était juste.
 
@@ -81,7 +85,7 @@ Réponses partielles → ne pas relancer. Produire, en écrivant l'hypothèse re
 
 ## Clore
 
-**Reprendre les critères un par un**, dans l'ordre où ils ont été écrits : `FAIT` accompagné de la sortie brute qui le prouve, ou `NON CONFORME` avec ce qui manque. Rien entre les deux : « globalement bon » n'est pas un verdict.
+**Reprendre les critères un par un**, dans l'ordre où ils ont été écrits : `FAIT` avec la sortie brute qui le prouve, `NON CONFORME` avec ce qui manque, ou `NON VÉRIFIÉ` avec la raison et ce qui trancherait. Un `FAIT` suivi d'une réserve (« en local », « pas en réel ») est un `NON VÉRIFIÉ`, ou deux critères à séparer. « Globalement bon » n'est pas un verdict.
 
 **Ce qui n'a pas pu être vérifié se nomme**, avec sa raison. Un critère passé sous silence se lit comme un critère atteint.
 
