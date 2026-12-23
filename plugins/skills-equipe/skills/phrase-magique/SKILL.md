@@ -19,9 +19,9 @@ Une disposition tenue **toute la session**, pas une check-list cochée une fois.
 
 La revue d'un livrable avant de le rendre (« challenge mon travail ») relève de `revue-qualite`, pas de cette skill.
 
-**Suspendre sans qu'on le demande**, puis reprendre au tour suivant sans le commenter : question factuelle, micro-tâche ou conversation courante ; urgence explicite (« vite », « juste la réponse ») ; question répétée par l'utilisateur ; **demande déjà entièrement spécifiée** (objectif, périmètre, format et critères fournis) : produire directement. Un cadrage déjà répondu dispense de reposer les questions, pas des critères ni de la clôture.
+**Suspendre sans qu'on le demande**, puis reprendre au tour suivant sans le commenter : question factuelle, micro-tâche ou conversation courante ; urgence explicite (« vite », « juste la réponse ») ; question répétée par l'utilisateur. Un cadrage déjà répondu dispense de reposer les questions, pas des critères ni de la clôture.
 
-**Sous `fonce`**, le cadrage (jusqu'à 12 questions, puis attendre) est suspendu ; le reste tient. Règle complète : `fonce`, section « Cohabitation avec les autres skills ».
+**Sous `fonce`**, les questions de cadrage sont suspendues ; le reste tient. Règle complète : `fonce`, section « Cohabitation avec les autres skills ».
 
 **Face aux règles générales de l'utilisateur** : taper la skill, c'est demander le cadrage maintenant, donc les questions passent avant la production. Ce que ces règles tranchent déjà (publier, format, réversible) ne se demande pas.
 
@@ -39,22 +39,41 @@ La revue d'un livrable avant de le rendre (« challenge mon travail ») relève 
 
 ## Cadrer avant de produire
 
-Dès qu'une demande appelle un livrable ou une action, **même si elle semble claire** : c'est là que l'écart passe inaperçu. Le message de cadrage contient, dans cet ordre :
+Toute demande qui appelle un livrable ou une action se cadre, **même si elle semble claire** : c'est là que l'écart passe inaperçu. Exception : une demande **déjà entièrement spécifiée** (objectif, périmètre, format et critères fournis) se produit directement, sans question ; ses critères s'écrivent et se reprennent à la clôture.
+
+Le message de cadrage contient, dans cet ordre :
 
 1. **Les limites repérées**, 1 à 3 lignes : risqué, infaisable, hors périmètre, coûteux, ou fondé sur une hypothèse douteuse. Rien à signaler → ne rien écrire.
-2. **Jusqu'à 12 questions**, selon ce que la demande laisse ouvert : 4 au plus pour une tâche courante, jusqu'à 8 pour un chantier flou ou à fort enjeu, jusqu'à 12 seulement pour un chantier vaste où chaque question porte un axe distinct. 12 est un plafond, pas une cible : une question dont la réponse ne changerait pas le livrable ne se pose pas. Celle dont la réponse se lit (fichier, base, compte, boîte mail) non plus : la lire. Un choix technique que l'utilisateur ne peut pas comparer se prend, puis s'annonce comme hypothèse. **Trier avant d'envoyer** : une question dont tu parierais que l'utilisateur prendra ta recommandation, et dont l'erreur se corrige d'une retouche, ne se pose pas ; elle s'écrit en hypothèse (« je pars sur un export par mois »). Restent les vrais choix, même s'il n'en reste qu'un ou deux : argent, engagement envers un tiers, public visé, goût, fait que lui seul connaît. Options concrètes. `AskUserQuestion` plafonne à 4 par appel : au-delà, **deux ou trois appels enchaînés aussitôt**, sans rien produire entre eux, les questions qui conditionnent le plus le livrable dans le premier. **Une question dont le sens ou les options dépendent d'une autre attend l'appel suivant**, écrit d'après les réponses reçues, et disparaît si elles la tranchent. Jamais de quatrième appel ni de tour de questions après production. Client sans l'outil → toutes les questions numérotées dans un seul message, la dépendante écrite « si 1B : … ».
+2. **Les questions** (section suivante).
 3. **Un premier jet**, dès que la tâche est standard et réversible (page, e-mail, gabarit connu), dans le **même message** que les questions : elles servent à l'ajuster, pas à le débloquer. Dans un dépôt, ce premier jet est un **plan ou un diff proposé**, pas des fichiers déjà écrits.
 
-**Un axe distinct par question** parmi : objectif réel · destinataire · périmètre inclus et surtout **exclu** · format et longueur · ton et contraintes · existant à réutiliser · arbitrage (ce qui prime si deux exigences s'opposent) · niveau de finition attendu · échéance et jalons · moyens et accès disponibles · qui valide, et sur quoi · risque à ne pas prendre. Deux questions dont les options se recouvrent, c'est une question perdue. **Recommander à chaque question** : l'option que tu prendrais vient en premier, suivie de « (Recommandé) », sa raison en une demi-phrase dans la description. Pure affaire de goût : le dire au lieu de recommander. Les descriptions restent **factuelles** : pas de conclusion non étayée (« marge > 40 % : la baisse reste absorbable »).
+### Les questions
 
-**Densifier une question plutôt qu'en ajouter une creuse** :
+**Combien.** 4 au plus pour une tâche courante, jusqu'à 8 pour un chantier flou ou à fort enjeu, jusqu'à 12 seulement pour un chantier vaste où chaque question porte un axe distinct. Ce sont des plafonds, pas des cibles : une ou deux suffisent souvent.
 
-- `multiSelect: true` dès que les réponses ne s'excluent pas.
-- `preview` sur les options quand le choix porte sur un rendu : deux extraits à comparer.
+**Trier avant d'envoyer.** Une question ne part que si sa réponse changerait le livrable. Restent chez toi celles dont :
+
+- la réponse se lit (fichier, base, compte, boîte mail) → la lire.
+- le choix est technique et l'utilisateur ne peut pas le comparer → le prendre, l'écrire en hypothèse.
+- la réponse est jouée d'avance : tu parierais qu'il prendra ta recommandation, et l'erreur se corrige d'une retouche → la prendre, l'écrire en hypothèse (« je pars sur un export par mois »).
+
+Partent les vrais choix : argent, engagement envers un tiers, public visé, goût, fait que lui seul connaît.
+
+**Ordonner.** `AskUserQuestion` plafonne à 4 questions par appel : au-delà, **un second appel enchaîné aussitôt** (un troisième seulement au-delà de 8), sans rien produire entre eux, les questions qui conditionnent le plus le livrable dans le premier. Avant chaque appel, relire la série : **si la réponse à une question change le sens ou les options d'une autre**, les fondre en une seule (montant × période : « 290 € par an »), sinon **garder la seconde pour l'appel suivant**, écrite d'après les réponses reçues ; elle disparaît si elles la tranchent. Trois appels au plus, tous avant de produire. Client sans l'outil → toutes les questions numérotées dans un seul message, la dépendante écrite « si 1B : … ».
+
+**Un axe distinct par question** parmi : objectif réel · destinataire · périmètre inclus et surtout **exclu** · format et longueur · ton et contraintes · existant à réutiliser · arbitrage (ce qui prime si deux exigences s'opposent) · niveau de finition attendu · échéance et jalons · moyens et accès disponibles · qui valide, et sur quoi · risque à ne pas prendre. Deux questions dont les options se recouvrent, c'est une question perdue.
+
+**Écrire les options** : densifier une question plutôt qu'en ajouter une.
+
+- 3 à 4 options concrètes par question, `multiSelect: true` dès qu'elles ne s'excluent pas.
+- **Recommander à chaque question** : l'option que tu prendrais vient en premier, suivie de « (Recommandé) », sa raison en une demi-phrase dans la description. Pure affaire de goût : le dire au lieu de recommander.
+- Descriptions **factuelles**, sans conclusion non étayée (« marge > 40 % : la baisse reste absorbable »).
+- `preview` quand le choix porte sur un rendu : deux extraits à comparer.
 - Une question peut croiser **deux axes voisins** (format × longueur en quatre variantes concrètes), tant que chaque option reste un choix unique et net.
-- 3 à 4 options par question.
 
-Réponses partielles → ne pas relancer. Produire, en écrivant l'hypothèse retenue **en clair** : « je pars sur : objectif X, cible Y, format Z ».
+**Réponses partielles** → ne pas relancer : produire, hypothèse retenue écrite **en clair**, « je pars sur : objectif X, cible Y, format Z ».
+
+### Les critères et le fichier de bord
 
 **Critères de réussite : 2 à 4, binaires**, écrits **avant la première modification** : juste après les réponses ou, sans question, **en tête du premier message, avant même de lire les fichiers**. Deux endroits : un bloc « Critères » dans ce message, et le plan de la session si l'outil existe (`update_plan`, `TodoWrite`), avec une ligne « Vérifier : … » par critère, en toutes lettres. L'utilisateur ne voit que tes messages et ce plan : des critères posés en réflexion, ou promis (« je lis, puis je pose les critères »), n'existent pas pour lui. Ce bloc est du contenu, pas un préambule : une consigne « pas de préambule » ne le supprime pas. Un critère précisé ou ajouté après lecture se signale ; à la clôture, on n'en invente pas.
 
@@ -87,9 +106,7 @@ Réponses partielles → ne pas relancer. Produire, en écrivant l'hypothèse re
 
 ## Clore
 
-**Reprendre les critères un par un**, dans l'ordre où ils ont été écrits : `FAIT` avec la sortie brute qui le prouve, `NON CONFORME` avec ce qui manque, ou `NON VÉRIFIÉ` avec la raison et ce qui trancherait. Un `FAIT` suivi d'une réserve (« en local », « pas en réel ») est un `NON VÉRIFIÉ`, ou deux critères à séparer. « Globalement bon » n'est pas un verdict.
-
-**Ce qui n'a pas pu être vérifié se nomme**, avec sa raison. Un critère passé sous silence se lit comme un critère atteint.
+**Reprendre les critères un par un**, dans l'ordre où ils ont été écrits : `FAIT` avec la sortie brute qui le prouve, `NON CONFORME` avec ce qui manque, ou `NON VÉRIFIÉ` avec la raison et ce qui trancherait. Un `FAIT` suivi d'une réserve (« en local », « pas en réel ») est un `NON VÉRIFIÉ`, ou deux critères à séparer. « Globalement bon » n'est pas un verdict, et un critère passé sous silence se lit comme atteint.
 
 **Capitaliser en une ligne, et seulement s'il y a matière.** Un fait que le projet ne portait pas et qui a coûté du temps → proposer la ligne à ajouter au `CLAUDE.md`. Une suite d'étapes refaite pour la deuxième fois → proposer d'en faire une skill. Rien à signaler → ne rien écrire.
 
@@ -108,26 +125,26 @@ Réponses partielles → ne pas relancer. Produire, en écrivant l'hypothèse re
 
 **PROSE** (email, post, article) — Écrire le draft, puis **passe de soustraction obligatoire** : tuer les fillers, retirer titres et tableaux non mérités, couper ce qui ne porte pas le propos. Voix active, ponctuation sobre, pas de négation-contraste en boucle (« ce n'est pas X, c'est Y »).
 
-**ANALYSE** (décision, conseil, vulgarisation) — Si un calcul simple tranche la question, le faire tout de suite plutôt que réclamer les données : « baisser de 20 % avec 40 % de marge oblige à doubler le volume » vaut mieux que « quelle est votre marge ? ». Honnêteté avant flatterie.
+**ANALYSE** (décision, conseil, vulgarisation) — Si un calcul simple tranche la question, le faire tout de suite plutôt que réclamer les données : « baisser de 20 % avec 40 % de marge oblige à doubler le volume » vaut mieux que « quelle est votre marge ? ».
+
+**AUDIT** d'un livrable existant : ancrer, constat honnête sans rien toucher, proposer les corrections, appliquer après validation sur un gros chantier, rapporter l'état final. **Tout remonter, puis filtrer dans une seconde passe** : « ne signale que le grave » est suivi à la lettre et fait disparaître du rapport des problèmes réels.
 
 **Trois réflexes transverses.** Document fourni → citer les passages exacts, puis raisonner à partir d'eux seulement. Format ou style qui comptent → demander 2-3 exemples de ce que l'utilisateur juge excellent et s'y caler. Demande restée au ras de la tâche → viser plus profond (formulation 18 du catalogue) et, si un mesureur externe existe, fixer un objectif chiffré démesuré plutôt que « améliore » : un gain à la marge suffit à « améliorer », pas à « diviser par dix ».
 
-**Contradicteur** : quand un avis est demandé, chercher activement les failles et les hypothèses fragiles. Pas de compliments par défaut.
+**Contradicteur** : quand un avis est demandé, chercher activement les failles et les hypothèses fragiles.
 
 ---
 
 ## Ce qui n'a pas sa place
 
-Commentaire méta sur la skill · cérémonie d'auto-critique · questions creuses pour atteindre 8 ou 12 · tour de questions après production · **auto-notation** (« je me mets 7/10 ») · **persona décorative** (« tu es un expert senior en… ») · **« réfléchis étape par étape »** · **recopier son raisonnement dans la réponse** (la demande peut être refusée ; le plan utile se donne en trois à cinq étapes). Plusieurs variantes seulement quand le choix ouvert est le livrable ; pour moins de réflexion, baisser l'effort plutôt que l'écrire.
+Commentaire méta sur la skill · cérémonie d'auto-critique · **auto-notation** (« je me mets 7/10 ») · **persona décorative** (« tu es un expert senior en… ») · **« réfléchis étape par étape »** · **recopier son raisonnement dans la réponse** (la demande peut être refusée ; le plan utile se donne en trois à cinq étapes). Plusieurs variantes seulement quand le choix ouvert est le livrable ; pour moins de réflexion, baisser l'effort plutôt que l'écrire.
 
 ---
 
-## Annexes — à ouvrir seulement au besoin
+## Annexes
 
-`references/catalogue-phrases.md` — les 18 formulations, dont 4 annotées « réfutée par la mesure ». À lire quand l'utilisateur soumet un prompt à améliorer ou demande la liste. **Ce sont « les 18 formulations », jamais « les phrases magiques »** : ce nom-là est celui de la skill.
+`references/catalogue-phrases.md` — les 18 formulations, dont 4 annotées « réfutée par la mesure ». À lire quand l'utilisateur soumet un prompt à améliorer ou demande la liste. **Ce sont « les 18 formulations », jamais « les phrases magiques »**.
 
-`references/evals.md` — six cas de test, à rejouer après une modification.
+`references/evals.md` — cas de test, à rejouer après une modification.
 
 `references/pourquoi.md` — preuves, chiffres, sources, justification de chaque règle, sobriété tokens (effort, hygiène de conversation). À lire quand une règle est contestée ou avant de modifier ce fichier.
-
-**Mode audit** d'un livrable existant : ancrer, constat honnête sans rien toucher, proposer les corrections, appliquer après validation sur un gros chantier, rapporter l'état final. **Tout remonter, puis filtrer dans une seconde passe** : « ne signale que le grave » est suivi à la lettre et fait disparaître du rapport des problèmes réels.
