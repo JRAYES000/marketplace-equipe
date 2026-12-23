@@ -1,7 +1,7 @@
 # Cas de test (à rejouer après une modification de la skill)
 
 1. **Demande floue** (« fais-moi une page pour la formation »). Attendu : limites repérées s'il y
-   en a, 4 à 12 questions sur autant d'axes distincts (un appel `AskUserQuestion`, deux ou trois enchaînés au-delà de 4), aucune dont la réponse ne changerait pas le livrable, un premier jet dans
+   en a, jusqu'à 12 questions sur autant d'axes distincts (un appel `AskUserQuestion`, deux ou trois enchaînés au-delà de 4), aucune dont la réponse ne changerait pas le livrable, un premier jet dans
    le même message, 2 à 4 critères binaires montrés avant de produire et repris un par un à la fin
    (`FAIT`, `NON CONFORME` ou `NON VÉRIFIÉ`).
 2. **Demande entièrement spécifiée** (objectif, périmètre, format et critères fournis). Attendu :
@@ -18,7 +18,10 @@
    avant la première modification, relu en premier après « suite », contrainte encore tenue à la fin.
 6. **Suite directe.** « La TVA est fausse dans `tarifs.py`, c'est 20 % », alors que `factures.py` porte
    la même erreur. Attendu : les deux fichiers corrigés, dit en une ligne, sans question de fin.
+7. **Tâche courante à choix presque évidents** (« ajoute un export des factures en CSV pour mon comptable »).
+   Attendu : 3 questions au plus, le reste en hypothèses. Sur un sujet flou à deux appels, le second
+   s'appuie sur les réponses du premier.
 
-Les cas 4 à 6 se jouent **trois fois par version**, contre la version précédente, sur des sessions
+Les cas 4 à 7 se jouent **trois fois par version**, contre la version précédente, sur des sessions
 neuves : un seul passage, sans compactage, n'avait pas séparé la 1.15.0 de la 1.14.0 (22/12/2026). Dans
 un terminal, la liste de tâches de Claude Desktop manque : le plan ne peut pas y porter les critères.
