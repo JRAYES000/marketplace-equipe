@@ -28,14 +28,17 @@ Sous un profil, quatre choses changent ; le reste du run est identique :
 - **Textes de l'Email 1 (Phase 4)**, si le profil pose `FT_WARMBLY_REQUIS=objet,accroche`
   (profil `mdc`) : chaque profil gardé **avec email** reçoit dans `choix.json` un `Objet` et une
   `Accroche`, rédigés par Claude. Le modèle Warmbly les insère tels quels (objet du mail ;
-  « J'ai lu votre profil sur France Travail : <accroche> »). Sans eux, l'e-mail part sans objet
+  « Je vous écris car <accroche> », depuis le 23/12/2026). Sans eux, l'e-mail part sans objet
   et avec une phrase coupée : 27 envois ainsi les 26 et 27/11/2026.
   - **Objet** : « votre projet de … » ou « votre projet dans … », 40 caractères au plus, en
     minuscules (sauf sigle ou nom propre), sans point. Il nomme le projet ou le métier visé.
     Exemples réels : « votre projet dans la moto », « votre projet de tatouage », « votre projet
     de DPO externe ».
   - **Accroche** : une phrase, 160 caractères au plus, qui commence en minuscule et finit par un
-    point, adressée en « vous ». Faits tirés du **titre et de la présentation du profil**
+    point, adressée en « vous ». Elle continue « Je vous écris car » : « vous créez… », « vous
+    préparez… », « après 15 ans comme…, vous… », jamais un nom seul (« 15 ans dans l'industrie »).
+    Forme longue obligatoire dans `choix.json` : la forme courte ajoute la phrase de l'École et
+    une `Relance`, et le lot est refusé. Faits tirés du **titre et de la présentation du profil**
     seulement, jamais du CV (il ne sert qu'à l'email, au téléphone et au nom). Exemples réels :
     « vous préparez la création de votre entreprise de tatouage. » ; « après 15 ans comme
     chauffeur routier, vous créez votre entreprise dans la restauration. »
@@ -46,7 +49,8 @@ Sous un profil, quatre choses changent ; le reste du run est identique :
   - Contrôles : `assembler.js lot` refuse le lot (rien écrit) si une fiche avec email n'a pas ses
     deux textes, dépasse un plafond ou contient une accolade ; `warmbly.js importer` laisse
     « A importer » toute fiche sans ces textes (ligne `sans texte`, compteur `sans_texte=`).
-- **Import Warmbly (fin de Phase 5)**, automatique, sans confirmation :
+- **Import Warmbly (fin de Phase 5)**, automatique, sans confirmation (CLI `warmbly` absente :
+  `warmbly_windows_amd64.zip` des releases de `warmbly/warmbly`, dans `~/.local/bin`) :
   `node "<skill>/scripts/warmbly.js" importer`. Il crée dans l'espace Warmbly du profil un contact
   par fiche `A importer` qui a un e-mail, puis passe la fiche en `Importe Warmbly`. Il refuse de
   tourner si la clé ouvre un autre espace ou si la base n'a pas ce statut. Sortie à lire :
