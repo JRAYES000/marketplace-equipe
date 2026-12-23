@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 23/12/2026 (1.95.12)
+
+- fonce 1.5.5 : Cua Driver passe avant Windows MCP pour faire un geste à la place de l'utilisateur. README : le connecteur proposé est Cua Driver, avec son script `scripts/install-cua-driver.ps1`.
+
 ## 23/12/2026 (1.95.10)
 
 - phrase-magique 1.18.0 : relue avec `writing-for-agents`. Règles sur les questions regroupées, répétitions retirées, consigne contradictoire sur les demandes déjà complètes corrigée. Deux questions inséparables (montant et période) n'en font plus qu'une.
