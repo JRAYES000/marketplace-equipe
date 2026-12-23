@@ -27,6 +27,9 @@
 # Appariement CV -> candidat : assembler.js (SKILL.md, Phase 4).
 
 set -u
+# v11.22.4 : avec ce reglage de Git Bash, pdftotext et tesseract recoivent des chemins « /c/... » illisibles et
+# rendent du vide, sans erreur (23/12/2026 : aucun email lu sur deux passes, 80 CV).
+unset MSYS_NO_PATHCONV MSYS2_ARG_CONV_EXCL
 
 MINUTES="${1:-60}"
 SORTIE="${2:-}"

@@ -1,0 +1,56 @@
+// node --test tests/lancement.test.js
+// Deux pannes du 23/12/2026 : la consigne du lot coupee au premier guillemet (PowerShell 5.1), et des CV lus
+// vides avec MSYS_NO_PATHCONV. Aucun vrai lancement : les appels a « claude » sont remplaces, et le PATH des
+// essais ne contient pas la CLI.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs'), os = require('os'), path = require('path');
+const { spawnSync } = require('child_process');
+
+const SCRIPTS = path.join(__dirname, '..', 'scripts');
+const windows = process.platform === 'win32';
+const dossier = t => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ft-lancement-')); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; };
+
+for (const shell of ['powershell.exe', 'pwsh.exe']) {
+  const la = windows && spawnSync('where.exe', [shell]).status === 0;
+  test('lancer-lot : la consigne arrive entiere (' + shell + ')', { skip: !la }, t => {
+    const d = dossier(t), recu = path.join(d, 'recu.json'), faux = path.join(d, 'faux.js'), copie = path.join(d, 'lancer-lot.ps1');
+    fs.writeFileSync(faux, "const a = process.argv.slice(2);\nif (a[0] === 'auth') console.log('{\"authMethod\":\"claude.ai\"}');\nelse if (a[0] !== 'plugin') require('fs').writeFileSync(" + JSON.stringify(recu) + ', JSON.stringify(a));\n');
+    const source = fs.readFileSync(path.join(SCRIPTS, 'lancer-lot.ps1'), 'utf8');
+    const essai = source.replace(/\bclaude (?=auth |plugin |-)/g, 'node "' + faux + '" ');
+    assert.ok(!/\bclaude (auth|plugin|-)/.test(essai), 'un appel a la vraie CLI reste dans la copie');
+    fs.writeFileSync(copie, essai);
+    const exe = spawnSync('where.exe', [shell], { encoding: 'utf8' }).stdout.split(/\r?\n/)[0];
+    const env = { ...process.env };
+    for (const k of Object.keys(env)) if (k.toUpperCase() === 'PATH') delete env[k];
+    env.PATH = [path.dirname(process.execPath), path.join(process.env.SystemRoot, 'System32')].join(';');
+    const lancer = suite => spawnSync(exe, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', copie, '-Requete', 'praticienne bien-être,massage bien-être', '-Filtre', 'ecole,ecole', '-Taille', '40', '-Dossier', d, ...suite], { env, encoding: 'utf8', timeout: 40000 });
+    const voulu = lancer(['-Voir']);
+    assert.strictEqual(voulu.status, 0, voulu.stderr);
+    const r = lancer(['-SansFil', '-Journal', path.join(d, 'j.log')]);
+    assert.ok(fs.existsSync(recu), 'rien recu : ' + r.stdout + r.stderr);
+    const args = JSON.parse(fs.readFileSync(recu, 'utf8')), net = s => s.replace(/\r\n/g, '\n').trim();
+    assert.strictEqual(net(args.at(-1)), net(voulu.stdout));
+    assert.strictEqual((args.at(-1).match(/extraire "[^"]+" ecole 40/g) || []).length, 2);
+    assert.strictEqual(args.length, 6);
+  });
+}
+
+// PDF d'une page avec une couche texte, sans donnee de candidat.
+const pdf = texte => {
+  const flux = 'BT /F1 18 Tf 60 700 Td (' + texte + ') Tj ET', o = [
+    '<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    '<< /Length ' + flux.length + ' >>\nstream\n' + flux + '\nendstream', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+  let s = '%PDF-1.4\n'; const pos = [];
+  o.forEach((x, i) => { pos.push(s.length); s += (i + 1) + ' 0 obj\n' + x + '\nendobj\n'; });
+  return s + 'xref\n0 6\n0000000000 65535 f \n' + pos.map((p, i) => String(p).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + s.length + '\n%%EOF\n';
+};
+const bash = 'C:/Program Files/Git/bin/bash.exe';
+test('emails-depuis-cv : un CV se lit meme avec MSYS_NO_PATHCONV', { skip: !(windows && fs.existsSync(bash)) }, t => {
+  const d = dossier(t), sortie = path.join(d, 'cv.tsv');
+  fs.writeFileSync(path.join(d, 'Document.pdf'), pdf('Camille Essai camille.essai@example.com 06 12 34 56 78'), 'latin1');
+  const r = spawnSync(bash, [path.join(SCRIPTS, 'emails-depuis-cv.sh').replace(/\\/g, '/'), '60', sortie.replace(/\\/g, '/')], { env: { ...process.env, FT_SOURCE: d.replace(/\\/g, '/'), MSYS_NO_PATHCONV: '1' }, encoding: 'utf8', timeout: 50000 });
+  if (/absent/.test(r.stderr)) return t.skip('poppler ou tesseract absent');
+  assert.match(fs.readFileSync(sortie, 'utf8'), /camille\.essai@example\.com/, r.stderr);
+});

@@ -929,3 +929,9 @@ v11.22.1 (22/12/2026) : page de CV de 1 414 x 2 000 points, image de 3 928 x 5 5
 seul CV. Grand cote plafonne a 2 340 px (A4 a 200 dpi), delai de 120 s par etape. La lecture optique avait
 lu « evrine… » pour « cvrine… » : quand le debut de l adresse ressemble au nom a une ou deux lettres pres, relire
 le CV. « routine-passes.json » garde trois jours : apres minuit, la premiere passe effacait la veille.
+v11.22.4 (23/12/2026) : lot de 7 h arrete a 20 entrees sur 100, une passe au lieu de huit. PowerShell 5.1 n echappe
+pas les guillemets d un argument : « extraire "praticienne bien-etre" ecole 40 » arrivait coupe apres « extraire
+praticienne ». L apres-midi, 80 CV lus vides : MSYS_NO_PATHCONV=1 dans la session, pdftotext et tesseract
+recevaient des chemins « /c/... ». Les deux sont dans tests/lancement.test.js. Ne jamais essayer lancer-lot.ps1
+avec un faux « claude » pose dans le PATH : absent, c est le vrai qui part (fait le 23/12, arrete en deux minutes,
+rien d ecrit dans Notion).
