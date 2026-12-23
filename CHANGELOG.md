@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 23/12/2026 (1.95.15)
+
+- france-travail-extraction 11.22.3 : sous le profil `mdc`, un contact importé reçoit désormais le mail « capital ou allocation » (scénario B), plus celui du simulateur.
+
 ## 23/12/2026 (1.95.13)
 
 - france-travail-extraction 11.22.2 : le profil `mdc` fixe l'adresse du serveur Warmbly (sans elle, la CLI visait warmbly.com) ; l'accroche suit la nouvelle phrase du mail, « Je vous écris car… », en forme longue ; installation de la CLI notée.

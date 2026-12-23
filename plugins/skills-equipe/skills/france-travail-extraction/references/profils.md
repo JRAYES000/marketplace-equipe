@@ -63,10 +63,11 @@ Sous un profil, quatre choses changent ; le reste du run est identique :
   fin (60 s au plus) et rend `verification (espace entier) : valides=… invalides=… inconnues=…`,
   à reporter dans le récapitulatif. `inconnues` est normal pour Outlook, Hotmail et iCloud, qui
   ne répondent pas à la sonde. `invalides` > 0 : le dire, ne rien supprimer.
-  **Profil `mdc` : importer déclenche l'envoi** (Julien, 26/11/2026). La campagne Warmbly
-  « Email 1 - simulateur » est liée au segment vivant « Tous les contacts - hors Invalid et
-  Risky » : tout contact importé y entre seul et reçoit l'Email 1, à 20 envois par jour. Le dire
-  dans le récapitulatif, avec le nombre de contacts importés. Ne pas relancer la vérification
+  **Profil `mdc` : importer déclenche l'envoi** (Julien, 26/11/2026). Depuis le 23/12/2026, la
+  campagne Warmbly « Email 1 - capital ou allocation (scenario B) » est liée au segment vivant
+  « Leads France Travail - scenario B (depuis le 23/12) » : tout contact importé y entre seul et
+  reçoit ce mail, à 20 envois par jour. « Email 1 - simulateur » est en pause : ne pas la
+  relancer. Le dire dans le récapitulatif, avec le nombre de contacts importés. Ne pas relancer la vérification
   des adresses à la main (« Re-verify ») : la sonde intégrée repasse des adresses `valides` en
   `inconnues`. Tout autre profil : aucune campagne n'est créée ni lancée, tout envoi se demande
   à Julien (exception : les requêtes « développeur full stack », « développeur IA », « data scientist » et « machine learning » du profil `agency`, voir le tableau).
