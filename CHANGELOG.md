@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 23/12/2026 (1.95.10)
+
+- phrase-magique 1.18.0 : relue avec `writing-for-agents`. Règles sur les questions regroupées, répétitions retirées, consigne contradictoire sur les demandes déjà complètes corrigée. Deux questions inséparables (montant et période) n'en font plus qu'une.
+
 ## 23/12/2026 (1.95.8)
 
 - phrase-magique 1.17.0 : questions mieux triées, d'après `grill-me`. Une question presque évidente et facile à corriger devient une hypothèse annoncée ; une question qui dépend d'une autre attend l'appel suivant. Le minimum de 4 questions disparaît. Tâche courante, trois passages par version : 3 questions au lieu de 4. Protocole après un compactage inchangé.

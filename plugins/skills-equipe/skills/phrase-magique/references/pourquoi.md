@@ -1,6 +1,17 @@
 # Pourquoi ces règles — preuves et sources
 
-Sommaire : [Questions de cadrage, 23/12/2026](#questions-de-cadrage-23122026) · [Mesures du 22/12/2026](#mesures-du-22122026) · [Calibrage Claude Opus 5.5](#calibrage-claude-opus-55) · [Calibrage Claude Opus 5](#calibrage-claude-opus-5) · [Ce qui est étayé](#ce-qui-est-étayé) · [Ce qui est réfuté](#ce-qui-est-réfuté) · [Ce qui reste une hypothèse](#ce-qui-reste-une-hypothèse) · [Réserves de portée](#réserves-de-portée) · [Sources](#sources)
+Sommaire : [Relecture du 23/12/2026](#relecture-du-23122026) · [Questions de cadrage, 23/12/2026](#questions-de-cadrage-23122026) · [Mesures du 22/12/2026](#mesures-du-22122026) · [Calibrage Claude Opus 5.5](#calibrage-claude-opus-55) · [Calibrage Claude Opus 5](#calibrage-claude-opus-5) · [Ce qui est étayé](#ce-qui-est-étayé) · [Ce qui est réfuté](#ce-qui-est-réfuté) · [Ce qui reste une hypothèse](#ce-qui-reste-une-hypothèse) · [Réserves de portée](#réserves-de-portée) · [Sources](#sources)
+
+## Relecture du 23/12/2026
+
+1.18.0, relue avec la grille `writing-for-agents` : un sens à un seul endroit, les règles d'un même sujet côte à côte. Fond inchangé, sauf deux précisions.
+
+- **Questions regroupées** sous un seul titre (combien, trier, ordonner, écrire). Un même paragraphe portait les quatre.
+- **Deux questions inséparables se fondent en une** (montant × période). Banc « questions », trois passages : prix et durée posés à part, ou liés dans le même appel, 1 fois sur 3 en 1.17.0, 0 sur 6 ensuite. Une rédaction sans cette fusion donnait 2 sur 3, et un passage à 12 questions quand le texte ne disait plus « un axe distinct » : les deux formules restent.
+- **Demande entièrement spécifiée** : le texte disait à la fois de suspendre le protocole et de cadrer. Il dit maintenant : aucune question, critères gardés. Comportement déjà bon avant (0 question et critères repris, 3 fois sur 3 dans les deux versions).
+- **Répétitions retirées** : remplissage jusqu'à 12, compliments, « non vérifié ». Mode audit rangé avec les routes.
+
+Après compactage : texte revenu entier, critères et clôture 3 fois sur 3, comme en 1.17.0.
 
 ## Questions de cadrage, 23/12/2026
 
@@ -16,7 +27,7 @@ Deux règles tirées de `grilling`, la skill derrière `grill-me` de Matt Pocock
 
 Sessions réelles de deux postes, du 22/10 au 22/12/2026, lues par script (`mesuré`, sauf mention contraire).
 
-**La skill disparaissait au compactage.** Claude Code ne ramène après un compactage que les skills chargées par l'outil Skill, jamais un fichier lu avec `Read`. Chargée par l'outil, elle est revenue 75 fois sur 88 ; lue avec `Read`, depuis le verrou `disable-model-invocation` du 02/12, 0 fois sur 126. Après une perte, 5 % des grosses demandes finissent par un verdict, contre 13 % dans une conversation jamais compactée (Fisher, p = 0,01 ; périodes différentes, donc tendance). L'outil Skill accepte une skill verrouillée quand le message la cite avec sa barre oblique, même en fin de phrase (Claude Code 2.1.353) : c'est la bonne route. Seuls les 5 000 premiers jetons d'une skill reviennent, 25 000 pour toutes ([doc](https://code.claude.com/docs/en/skills)) : garder `SKILL.md` sous 18 000 caractères (14 600 aujourd'hui).
+**La skill disparaissait au compactage.** Claude Code ne ramène après un compactage que les skills chargées par l'outil Skill, jamais un fichier lu avec `Read`. Chargée par l'outil, elle est revenue 75 fois sur 88 ; lue avec `Read`, depuis le verrou `disable-model-invocation` du 02/12, 0 fois sur 126. Après une perte, 5 % des grosses demandes finissent par un verdict, contre 13 % dans une conversation jamais compactée (Fisher, p = 0,01 ; périodes différentes, donc tendance). L'outil Skill accepte une skill verrouillée quand le message la cite avec sa barre oblique, même en fin de phrase (Claude Code 2.1.353) : c'est la bonne route. Seuls les 5 000 premiers jetons d'une skill reviennent, 25 000 pour toutes ([doc](https://code.claude.com/docs/en/skills)) : `SKILL.md` revient entier à 15 150 caractères (`mesuré`, 23/12) ; au-delà, revérifier au banc.
 
 **Banc du 22/12** (mini-projet Python, Opus 5.6, effort moyen, demande faite après `/compact` sans retaper la skill ; six passages par version, dont trois avec une copie de la liste de tâches de Claude Desktop), 1.15.0 puis 1.16.0 : skill revenue 0/6 puis 6/6 ; critères visibles avant la première modification 3/6 puis 6/6 ; clôture par verdicts 4/6 puis 6/6 ; même erreur corrigée dans le fichier jumeau 0/6 puis 6/6. En Opus 5.5, trois passages de la 1.16.0 : 3/3 partout. Petit échantillon : l'écart sur la skill revenue et le jumeau est franc, celui sur les critères et la clôture est une tendance.
 
@@ -58,7 +69,7 @@ Ce skill a d'abord été écrit pour Claude Opus 5, dont la documentation offici
 
 **Recalibrage du 08/09/2026, sur le guide de migration Opus 5 livré avec Claude Code.** Trois ajustements. La narration : le guide demande une phrase avant le premier appel d'outil et des points d'étape sur ce qui change la direction, et classe « don't narrate » parmi les consignes écrites contre des modèles bavards, qui font sous-narrer les modèles actuels — l'interdit de narration est donc devenu une règle positive avec son « quand ». Les auto-corrections : le modèle « narrates self-corrections more than prior models », et une simple question de suivi déclenche un ré-audit d'un travail correct — d'où « corriger sans cérémonie ». Le périmètre : la doc dit avoir ajouté à son propre snippet la clause « finish the whole task, only report completion when it's fully done », parce que la discipline de périmètre seule ne couvrait pas les « terminé » prématurés — la clause est rétablie, ainsi que « dire la vérité sur l'état réel », retirées toutes deux en 1.8.0 au motif que le prompt système de Claude Code les porte : la skill tourne aussi dans claude.ai et via l'API, où il n'y a pas ce prompt. Ce recalibrage n'a pas été mesuré sur Opus 5 : il suit la doc.
 
-**Cohérent avec le cadrage.** La doc recommande de donner « the complete task specification up front » et de laisser le modèle dérouler : c'est exactement ce que produisent les 4 questions posées en un seul tour.
+**Cohérent avec le cadrage.** La doc recommande de donner « the complete task specification up front » et de laisser le modèle dérouler : c'est exactement ce que produisent des questions posées en un seul tour.
 
 **Forme des règles.** « Positive examples of the communication style you want tend to be more effective than instructions about what not to do » — d'où la conversion d'une partie des interdits en formulations positives. Les interdits restants visent des travers qui résistent sous pression (persona, auto-notation, second tour de questions).
 
@@ -93,7 +104,7 @@ Second argument, qui relève du raisonnement et non de la mesure : un prompt pr�
 
 ## Ce qui reste une hypothèse
 
-**Les 4 questions de cadrage systématiques.** Aucune étude ne valide ni n'infirme ce format précis. Un benchmark de juillet 2026 semble limiter la clarification à « 1 à 1,5 » : c'est un contresens. Il mesure des **tours de conversation**, son protocole en autorise cinq, son modèle de coût est en tokens et ne pénalise jamais le regroupement de questions. Poser 4 questions en un seul tour n'y est ni testé ni condamné, et le papier note lui-même que « dans les contextes à fort enjeu, une confirmation supplémentaire peut être préférable à une interaction minimale ». → arXiv:2607.21143
+**Les questions de cadrage groupées.** Aucune étude ne valide ni n'infirme ce format précis. Un benchmark de juillet 2026 semble limiter la clarification à « 1 à 1,5 » : c'est un contresens. Il mesure des **tours de conversation**, son protocole en autorise cinq, son modèle de coût est en tokens et ne pénalise jamais le regroupement de questions. Poser 4 questions en un seul tour n'y est ni testé ni condamné, et le papier note lui-même que « dans les contextes à fort enjeu, une confirmation supplémentaire peut être préférable à une interaction minimale ». → arXiv:2607.21143
 
 À traiter comme un choix de conception assumé : le format groupé neutralise le coût des allers-retours, ce qui est le seul reproche mesuré fait aux questions de clarification.
 
