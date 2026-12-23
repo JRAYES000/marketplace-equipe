@@ -2,6 +2,11 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 23/12/2026 (1.95.8)
+
+- phrase-magique 1.17.0 : questions mieux triées, d'après `grill-me`. Une question presque évidente et facile à corriger devient une hypothèse annoncée ; une question qui dépend d'une autre attend l'appel suivant. Le minimum de 4 questions disparaît. Tâche courante, trois passages par version : 3 questions au lieu de 4. Protocole après un compactage inchangé.
+- fonce 1.5.4 : renvoi vers phrase-magique mis à jour.
+
 ## 22/12/2026 (1.95.6)
 
 - phrase-magique 1.16.0 : tient mieux après un compactage. Fichier de bord à nom exact (`.phrase-magique/<sujet>.md`, hors git), relu en premier à la reprise ; critères en tête du premier message, là où l'utilisateur les voit ; suites directes faites sans demander (défaut du livrable, même erreur dans le fichier jumeau, lecture qui lève un `NON VÉRIFIÉ`) ; cible de longueur retirée. Deuxième demande après un compactage, six passages par version : critères visibles avant la première modification 6 fois sur 6 contre 3, clôture 6 contre 4, fichier jumeau corrigé 6 contre 0.
