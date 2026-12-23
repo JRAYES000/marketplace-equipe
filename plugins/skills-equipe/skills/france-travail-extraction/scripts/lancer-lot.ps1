@@ -85,12 +85,17 @@ claude plugin marketplace update marketplace-equipe | Out-Null
 claude plugin update skills-equipe@marketplace-equipe | Out-Null
 
 Set-Location $Dossier
+# v11.22.4 : PowerShell 5.1 n'echappe pas les guillemets d'un argument passe a un .exe. Sans cette ligne, la
+# consigne s'arretait au premier « " » : le lot du 23/12/2026 n'a recu que « extraire praticienne ». PowerShell 7.3
+# et suivants echappent seuls.
+$natif = $PSVersionTable.PSVersion -ge [version]'7.3' -and "$PSNativeCommandArgumentPassing" -ne 'Legacy'
+$consigne = if ($natif) { $prompt } else { $prompt -replace '(\\*)"', '$1$1\"' }
 if ($SansFil) {
   if (-not $Journal) { $Journal = Join-Path $Dossier 'lot.log' }
   # Sous « Stop », une ligne ecrite sur stderr par la CLI arreterait le script.
   $ErrorActionPreference = 'Continue'
-  claude -p --permission-mode bypassPermissions --model $Modele $prompt 2>&1 |
+  claude -p --permission-mode bypassPermissions --model $Modele $consigne 2>&1 |
     ForEach-Object { "$_" } | Out-File -FilePath $Journal -Append -Encoding utf8
   exit $LASTEXITCODE
 }
-claude --permission-mode bypassPermissions --model $Modele $prompt
+claude --permission-mode bypassPermissions --model $Modele $consigne
