@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 23/12/2026 (1.95.13)
+
+- france-travail-extraction 11.22.2 : le profil `mdc` fixe l'adresse du serveur Warmbly (sans elle, la CLI visait warmbly.com) ; l'accroche suit la nouvelle phrase du mail, « Je vous écris car… », en forme longue ; installation de la CLI notée.
+
 ## 23/12/2026 (1.95.12)
 
 - fonce 1.5.5 : Cua Driver passe avant Windows MCP pour faire un geste à la place de l'utilisateur. README : le connecteur proposé est Cua Driver, avec son script `scripts/install-cua-driver.ps1`.
