@@ -198,9 +198,10 @@ Elles vivent ici maintenant, une fois pour toutes, pour ne plus avoir à les ret
 
 ## Ce dépôt est public : aucune donnée de candidat dedans
 
-`france-travail-extraction` lit de vrais CV. Pour raconter un incident, dans le journal, un commentaire ou un test, tout est
+`france-travail-extraction` lit de vrais CV. Le récit d'une passe réelle s'écrit dans `JRAYES000/claude-config` (privé),
+`docs/marketplace-equipe/journal-france-travail.md`, jamais ici. Dans un commentaire ou un test, tout est
 inventé : nom, téléphone (`06 00 00 00 01`), e-mail (`nom@exemple.fr`), adresse. `scripts/scan-secrets.sh` refuse un téléphone
-ou un e-mail réel dans cette skill (24/12/2026). Il ne reconnaît pas un nom seul : relire le journal avant de commiter.
+ou un e-mail réel dans cette skill (24/12/2026). Il ne reconnaît pas un nom seul : relire à l'œil avant de commiter.
 
 ## Ce dépôt est public : aucune clé dedans
 

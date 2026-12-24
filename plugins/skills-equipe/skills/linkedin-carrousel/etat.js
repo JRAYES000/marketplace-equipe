@@ -16,8 +16,7 @@
  * Limite assumee, pour ne rien inventer : ce script lit uniquement l'etat
  * VISIBLE SUR DISQUE (fichiers dans a-publier/ et sortants/). Il ne sait
  * pas si un carrousel a ete reellement publie et vu sur LinkedIn -- aucun
- * registre de confirmation n'existe encore dans ce depot (voir
- * references/etat-linkedin-20260912.md, tenu a la main). La troisieme
+ * registre de confirmation n'existe encore dans ce depot. La troisieme
  * ligne le dit explicitement plutot que d'afficher une fausse certitude.
  */
 
@@ -87,7 +86,7 @@ function etatPourCompte(compte) {
   );
   lignes.push(
     'Publication reelle sur LinkedIn : aucune confirmation suivie automatiquement ici -- ' +
-    "verifier aupres de Julien (voir references/etat-linkedin-20260912.md, tenu a la main)."
+    'verifier aupres de Julien.'
   );
 
   if (brouillons.length === 0 && !dernierPdf) {

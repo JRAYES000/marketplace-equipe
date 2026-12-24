@@ -16,7 +16,7 @@ MOTIFS='apify_api_[A-Za-z0-9]{30,}|sk-or-v1-[a-f0-9]{40,}|ntn_[A-Za-z0-9]{30,}|s
 # depot est public. Un telephone ou un e-mail n'y entre que s'il est visiblement invente :
 # numero en 00 00 00 (ou 06 12 34 56 78), adresse qui contient « exemple » ou « example ».
 # ADRESSES_CONNUES : les adresses inventees des tests, d'avant cette regle. Un nom seul ne se
-# detecte pas : le relire a l'oeil avant de commiter le journal.
+# detecte pas : le relire a l'oeil avant de commiter.
 RE_TEL='(\+33|\+590|\+594|\+596|\+262|0)[ .]?[1-9]([ .]?[0-9]{2}){4}'
 RE_MAIL='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 ADRESSES_CONNUES='^([xyz]@.*|mdurand@gmail\.com|paul\.durand@yahoo\.com|camille93@gmail\.com?|contact@mesdroitschomage\.fr)$'

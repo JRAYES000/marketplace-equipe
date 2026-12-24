@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 24/12/2026 (1.96.5)
+
+- france-travail-extraction 11.23.2, linkedin-carrousel 1.12.8, linkedin-commentaires 1.3.8 et linkedin-veille-virale 0.6.3 : quatre documents internes (journal des passes France Travail, audit, état des lieux et brouillon de mail LinkedIn) quittent ce dépôt public pour un dépôt privé. Aucune skill ne s'en sert pour tourner.
+
 ## 24/12/2026 (1.96.4)
 
 - france-travail-extraction 11.23.1 : les exemples du journal, des scripts et des tests sont tous inventés. Le contrôle du dépôt refuse désormais un téléphone ou un e-mail réel dans cette skill, et reconnaît quatre formats de clés de plus.

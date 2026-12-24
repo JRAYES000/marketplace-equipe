@@ -9,9 +9,9 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.23.1'
+  version: '11.23.2'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
-  journal: 'references/journal.md — mesures et incidents des runs réels (v2.0 à v11.0). À lire seulement pour comprendre ou contester une règle ; en cas de désaccord ce fichier-ci fait foi.'
+  journal: 'Mesures et incidents des passes réelles : hors de ce dépôt public, dans JRAYES000/claude-config (privé), docs/marketplace-equipe/journal-france-travail.md. En cas de désaccord ce fichier-ci fait foi.'
 ---
 
 # Extraction France Travail Pro → Notion
@@ -192,7 +192,6 @@ le suivi des leads se fait dans Notion (`references/suivi.md`).
 | Base, file d'attente, doublons, colonnes, empreintes | `references/notion.md` |
 | Recherches enregistrées, replis, conformité, pourquoi Playwright | `references/annexes.md` |
 | Un cas de tri que la version courte ne tranche pas | `references/tri-detaille.md` |
-| Origine d'une règle (runs réels) | `references/journal.md` |
 
 Lancer dans un terminal : `scripts/lancer-lot.ps1 -Requete "…" -Filtre <filtre> -Taille 40` ; `-Voir` affiche
 le prompt sans lancer. Tests : `node --test tests/*.test.js`. Cas de test : `references/evals.md`.

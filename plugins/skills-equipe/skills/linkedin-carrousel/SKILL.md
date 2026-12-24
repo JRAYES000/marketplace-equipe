@@ -248,8 +248,4 @@ refus si le rendu déborde) et un `.verif.png` de contrôle à ne pas commiter.
   de l'accent coloré du hook.
 - [../../references/linkedin-carrousel-historique.md](../../references/linkedin-carrousel-historique.md) :
   tests de publication, échecs techniques (suppression des anciens carrousels non résolue).
-- [../../references/etat-linkedin-20260912.md](../../references/etat-linkedin-20260912.md) : état
-  des lieux transverse aux skills LinkedIn.
-- [../../references/mail-20260918-brouillon.md](../../references/mail-20260918-brouillon.md) :
-  brouillon du mail expliquant les choix de charte.
 - `a-publier/README.md` : journal des tentatives de publication par Composio (septembre 2026).

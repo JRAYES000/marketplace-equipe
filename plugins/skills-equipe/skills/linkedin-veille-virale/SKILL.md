@@ -166,5 +166,3 @@ est au registre, et Julien a reçu la sortie brute des contrôles des étapes 2 
   pont sur `linkedin-mise-en-forme`, audit du 15/09, incidents).
 - [../../references/linkedin-veille-historique.md](../../references/linkedin-veille-historique.md) :
   score d'engagement, choix des comptes, déblocages Notion, ancienne programmation Buffer.
-- [../../references/etat-linkedin-20260912.md](../../references/etat-linkedin-20260912.md) : état
-  des lieux transverse aux skills LinkedIn.

@@ -210,5 +210,3 @@ Marche à suivre détaillée :
 - [../../references/comptes-cibles-proposition-20260914.md](../../references/comptes-cibles-proposition-20260914.md)
   et [../../references/comptes-cibles-proposition-20260916-complement-agence.md](../../references/comptes-cibles-proposition-20260916-complement-agence.md) :
   constitution de la liste de comptes cibles.
-- [../../references/etat-linkedin-20260912.md](../../references/etat-linkedin-20260912.md) : état
-  des lieux transverse aux skills LinkedIn.
