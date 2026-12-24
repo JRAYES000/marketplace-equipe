@@ -3,14 +3,14 @@ name: prospection-domaines-achetes
 disable-model-invocation: true
 description: >
   Ajoute un lot de nouvelles lignes à la base Notion « Domaines achetés — Claude Partners » : liste
-  quotidienne AFNIC des .fr créés, e-mail du titulaire lu au registre, vérification ZeroBounce,
+  quotidienne AFNIC des .fr créés, e-mail du titulaire lu au registre, vérification Icypeas puis ZeroBounce,
   lecture du site, variantes de premier e-mail (A, B, C, et D très courte) et chargement du lot en brouillon
   dans Warmbly. Sur demande explicite de Julien seulement, pour « ajoute des lignes à la base des
   domaines », « nouveau lot de domaines achetés », « prépare un lot de domaines ». Rien n'est
   envoyé. Rédaction d'un autre e-mail à froid : email-prospection. Activation manuelle : sur
   demande explicite uniquement, même si un nom de domaine ou la prospection est mentionné.
 metadata:
-  version: '1.7.0'
+  version: '1.8.0'
 ---
 
 # Prospection par achat de domaine
@@ -29,8 +29,8 @@ accord explicite, donné après avoir vu les tests, et cet accord ne vaut que po
   devinée ni reconstituée. Sortent : titulaire masqué, adresse-relais du bureau d'enregistrement,
   adresse générique (`contact@`, `info@`…), domaine redirigé vers un site existant, société de
   plus de 50 salariés.
-- **Toute adresse est vérifiée par ZeroBounce avant d'être gardée.** Seul le verdict « Valide »
-  reste. Les autres partent à la corbeille Notion.
+- **Toute adresse est vérifiée avant d'être gardée** : Icypeas (gratuit) d'abord, ZeroBounce pour
+  tout ce qu'il ne valide pas (24/12/2026). Seul le verdict « Valide » reste. Les autres partent à la corbeille Notion.
 - **Les sites sont relus le jour de l'envoi.** Un fait lu la veille ne vaut plus.
 - **Tout lot rédigé est chargé dans Warmbly**, en brouillon.
 - **Aucune adresse postale** en pied de mail. La dernière ligne dit d'où viennent les coordonnées
@@ -81,15 +81,17 @@ AFNIC d'un jour reste en ligne 7 jours. Environ 2 minutes pour 300 domaines ; re
 131 e-mails lus au registre sur 300. Lire les comptes de `ajouter` (doublons par domaine et par
 adresse, écartés), puis relancer avec `--write`. Les lignes arrivent en « Non vérifié ».
 
-### 2. Vérifier par ZeroBounce
+### 2. Vérifier par Icypeas, puis ZeroBounce
 
 1. `python scripts/base.py emails <scratch>/emails.json`
-2. Composio, `ZEROBOUNCE_BATCH_VALIDATE_EMAILS`, en accès Instant (200 adresses par appel au
-   plus ; coût mesuré le 17/12 : 0,0032 $ par adresse). Annoncer le coût à Julien avant un lot
-   de plus de 500 adresses. Si l'outil réclame une connexion, ne pas reconnecter de compte
-   ZeroBounce : l'accès Instant est bloqué tant qu'un compte est connecté.
-3. Écrire les verdicts dans `verdicts.json`, sous la forme `{"adresse": "valid"}`, avec les
-   statuts bruts de ZeroBounce.
+2. `python scripts/verifier-emails.py <scratch>/emails.json <scratch>/verdicts.json` : Icypeas
+   en accès Instant (0 $, offre temporaire), puis ZeroBounce (0,0032 $ l'adresse) pour les refus et les
+   adresses génériques. Annoncer le coût à Julien avant un lot de plus de 500 adresses. Un refus
+   d'Icypeas seul n'écarte jamais une ligne : il se trompe sur environ une adresse valide sur dix.
+3. CLI Composio absent du poste (le script le dit) : `ZEROBOUNCE_BATCH_VALIDATE_EMAILS` par le
+   connecteur, 200 adresses par appel, verdicts bruts écrits dans `verdicts.json` sous la forme
+   `{"adresse": "valid"}`. S'il réclame une connexion, ne pas reconnecter de compte ZeroBounce :
+   l'accès Instant est bloqué tant qu'un compte est connecté.
 4. `python scripts/base.py verdicts <scratch>/verdicts.json`, puis `--write`.
 
 ### 3. Nommer le lot et lire les sites, le jour même

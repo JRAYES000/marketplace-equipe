@@ -1,4 +1,4 @@
-// Table n8n `stats_linkedin` (workflow 39, ScrapeCreators) → CSV au format des relevés Buffer
+// Table n8n `stats_linkedin` (workflow 39, GetAnyAPI) → CSV au format des relevés Buffer
 // (references/releve-buffer.md), pour que lireCsvBuffer et l'analyse restent inchangés.
 // Pas d'impressions ni de taux d'engagement : aucune source ne les donne (colonnes laissées vides).
 

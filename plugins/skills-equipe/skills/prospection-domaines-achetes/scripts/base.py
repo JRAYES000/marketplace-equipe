@@ -1,8 +1,8 @@
 """Notion base "Domaines achetés". Prints counts and domain names only, never an address.
 
 usage: python base.py ajouter rows.json [--write]        add new rows (known domain or address, >50 employees skipped)
-       python base.py emails out.json                    export addresses still "Non vérifié" (for ZeroBounce)
-       python base.py verdicts verdicts.json [--write]   write {"email": "status"} from ZeroBounce, archive non-valid rows
+       python base.py emails out.json                    export addresses still "Non vérifié" (for verifier-emails.py)
+       python base.py verdicts verdicts.json [--write]   write {"email": "status"} (ZeroBounce words), archive non-valid rows
        python base.py lot "Nom du lot" N [--write]       name a lot: N lines "Valide", "Site en ligne", without a lot yet
        python base.py resonder "Nom du lot" sites.json [--write]   re-read the sites of a lot on sending day
        python base.py etat domaine.fr "Site en ligne" [--write]    set one site's state by hand (after opening it in a browser)
@@ -106,6 +106,7 @@ if __name__ == "__main__":
         print("adresses a verifier:", len(em), "->", a[1])
     elif cmd == "verdicts":
         V = {k.lower(): ZB.get(str(v).lower(), "Inconnu") for k, v in json.load(open(a[1], encoding="utf-8")).items()}
+        SRC = json.load(open(a[1] + ".sources.json", encoding="utf-8")) if os.path.exists(a[1] + ".sources.json") else {}
         rows = query_all(tok, {"property": "Vérification", "select": {"equals": "Non vérifié"}})
         count, done = {}, 0
         for p in rows:
@@ -113,7 +114,7 @@ if __name__ == "__main__":
             if not v: continue
             count[v] = count.get(v, 0) + 1
             if WRITE:
-                body = {"properties": {"Vérification": sel(v), "Vérifié par": sel("ZeroBounce")}}
+                body = {"properties": {"Vérification": sel(v), "Vérifié par": sel(SRC.get(plain(p["properties"]["E-mail"]).lower(), "ZeroBounce"))}}
                 if v != "Valide": body["archived"] = True
                 st, _ = notion(tok, "PATCH", "/pages/" + p["id"], body); done += st == 200; time.sleep(0.34)
         print("verdicts:", count, "| ecrites:", done, "(les non valides partent a la corbeille Notion, 30 jours)" if WRITE else "(a blanc)")

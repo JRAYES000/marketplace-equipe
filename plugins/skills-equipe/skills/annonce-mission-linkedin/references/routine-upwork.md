@@ -38,7 +38,7 @@ le relire avant d'affirmer.
 
 ## 102 · Relevé à 48 h et bilan mensuel (`y4SBw0UfA7Edcdhr`)
 
-Chaque jour à 10:00, relevé à 48 h (ScrapeCreators : réactions, commentaires, abonnés ; **pas d'impressions**)
+Chaque jour à 10:00, relevé à 48 h (GetAnyAPI : réactions, commentaires, abonnés ; **pas d'impressions**)
 dans `upwork_annonces` et la fiche Notion ; le 1er du mois à 08:00, bilan du mois précédent par e-mail
 (médianes par pays, jour, type de rémunération, analyse Claude).
 

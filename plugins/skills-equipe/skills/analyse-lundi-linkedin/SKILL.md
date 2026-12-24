@@ -23,7 +23,7 @@ et jamais de tête. Lecture seule : rien n'est écrit dans l'outil de publicatio
 **Publication et relevé par n8n** (Buffer est résilié) : toute publication passe par le n8n du VPS
 (n8n.claudeagency.fr). Publication : workflow 38 (table `publications_linkedin`). **Relevé : workflow 39**,
 chaque lundi 07:30 : réactions, commentaires et abonnés des posts publiés par le 38 depuis 28 jours, dans la
-table n8n `stats_linkedin` (ScrapeCreators, 1 crédit par post). Détail : `../../references/publication-linkedin-n8n.md`.
+table n8n `stats_linkedin` (GetAnyAPI). Détail : `../../references/publication-linkedin-n8n.md`.
 **Limites** : ni impressions ni taux d'engagement (aucune source automatique : l'API
 LinkedIn n'a que le droit d'écrire) ; les posts faits hors du workflow 38 ne sont pas relevés. Les impressions
 se lisent à la main sous chaque post avec Claude in Chrome (`claude-in-chrome:navigate`, `get_page_text` :
@@ -86,7 +86,7 @@ Le point du 28/10/2026 et ses chiffres : [references/objectif-2026-10-28.md](ref
 
 | Source | Chiffres | Usage |
 |---|---|---|
-| Table n8n `stats_linkedin` (workflow 39, ScrapeCreators) | réactions, commentaires, abonnés, lien, format, date | source des chiffres (pas d'impressions) |
+| Table n8n `stats_linkedin` (workflow 39, GetAnyAPI) | réactions, commentaires, abonnés, lien, format, date | source des chiffres (pas d'impressions) |
 | Table n8n `publications_linkedin` (workflow 38), lignes `publie` | liste des posts envoyés | contrôle de complétude du relevé, pas de chiffre |
 | Table n8n `publications_linkedin`, lignes `a_publier` | posts programmés, dont les annonces de Julien | contrôle des créneaux ; jamais modifiés |
 | Buffer Insights (jusqu'au 21/11/2026) | anciens relevés `releve-buffer-*.csv` | historique |

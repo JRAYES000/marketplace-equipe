@@ -196,7 +196,7 @@ if __name__ == "__main__":
     absent = [d for d in mails if d not in pages]
     assert not absent, ("lignes absentes de la base", absent)
     bad = [d for d in mails if plain(pages[d]["properties"]["Vérification"]) != "Valide"]
-    assert not bad, ("adresse non verifiee Valide par ZeroBounce", bad)
+    assert not bad, ("adresse sans verdict Valide", bad)
     moved = [d for d in mails if plain(pages[d]["properties"]["Lot"]) not in ("", NAME)]
     assert not moved, ("lignes deja dans un autre lot, laissees telles quelles", moved)
     # A line that already has a variant keeps it: Warmbly may already hold it under that variant.

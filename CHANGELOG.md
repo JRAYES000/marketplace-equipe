@@ -2,6 +2,11 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 24/12/2026 (1.98.0)
+
+- prospection-domaines-achetes 1.8.0 : les adresses passent d'abord par Icypeas (gratuit), puis par ZeroBounce pour celles qu'il ne valide pas (`scripts/verifier-emails.py`). Même tri sur 14 rebonds réels, moins de vérifications payées.
+- analyse-lundi-linkedin 1.3.7 et annonce-mission-linkedin 1.6.1 : la documentation nomme GetAnyAPI, que les workflows 39 et 102 utilisent déjà à la place de ScrapeCreators.
+
 ## 24/12/2026 (1.97.0)
 
 - france-travail-extraction 11.24.0 : `passe.sh abandonner` efface les CV d'un lot arrêté avant la clôture ; `extraire` efface ceux d'un lot interrompu depuis plus de 15 minutes.
