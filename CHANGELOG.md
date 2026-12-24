@@ -8,7 +8,7 @@ Deux skills existaient en double, elles sortent du paquet.
 
 - creation-page-web : la copie personnelle de Julien reste seule. Celle du paquet a servi une fois, le 22/11.
 - prospection-domaines-achetes : la copie du projet Claude Agency reste seule. Celle du paquet n'a jamais servi.
-- email-prospection 1.1.1 : reprend la page sur l'API Warmbly, qui dépendait de la skill retirée, avec deux routes en plus.
+- email-prospection 1.1.1 : reprend la page sur l'API Warmbly, qui dépendait de la skill retirée, avec deux routes en plus, et le vérificateur d'adresses.
 
 ## 24/12/2026 (1.98.3)
 
