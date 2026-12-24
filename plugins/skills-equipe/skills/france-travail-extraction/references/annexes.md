@@ -141,6 +141,8 @@ ASCII, ou du champ `recherche` de `routine/requetes.json` quand il diffère. Pi�
 de `navigateur.js` recopie, après « ### Ran Playwright code », le script exécuté ; y chercher un mot comme
 « introuvable » donne un faux positif (3 recherches créées en double, supprimées). Ne lire que ce qui précède.
 
+- « Auxiliaire veterinaire reconversion dispo immediate maj 3 mois » (créée le 24/12/2026, 269 résultats, filtre `ecole`) ;
+- « Conseillere parapharmacie reconversion dispo immediate maj 3 mois » (créée le 24/12/2026, 58 résultats, filtre `vente-bio`) ;
 - « Praticienne bien-etre dispo immediate maj 3 mois » (créée le 21/12/2026, 3 476 résultats, filtre `ecole`) ;
 - « Formation nutrition dispo immediate maj 3 mois » (créée le 21/12/2026, 9 968 résultats, filtre `ecole`) ;
 - « Formation naturopathie dispo immediate maj 3 mois » (créée le 29/09/2026) ;
