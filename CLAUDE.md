@@ -13,6 +13,9 @@ disparaît sans prévenir. Partir d'un clone neuf (`git clone https://github.com
 dans le scratchpad), lancer `bash scripts/installer-garde-fou.sh`, modifier, puis `git fetch origin && git merge origin/main`
 et `git push origin HEAD:main`. Les postes de Julien se mettent à jour seuls au démarrage suivant (`autoUpdate`).
 
+**Un clone d'avant le 24/12/2026 se refait** (`git clone`) : l'historique a été réécrit ce jour-là. Le fusionner puis le
+pousser ramènerait l'ancien.
+
 **Pas de publication sur claude.ai (Julien, 23/12/2026).** Une skill modifiée = commit et push ici, rien d'autre. Les étapes
 claude.ai décrites plus bas (PR de bump seul, resynchronisation) ne servent que si Julien les demande.
 
