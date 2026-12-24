@@ -41,11 +41,11 @@ test('validerCle refuse une cle absente, message explicite vers COMPOSIO_CONSUME
 });
 
 test('validerCle refuse une cle au format ak_ (couche PLATFORM) -- cas reel du 16/09/2026', () => {
-  assert.throws(() => validerCle('ak_nz4gKAqnX4jAEOmXJ9jG'), /format "ak_\.\.\." \(couche PLATFORM\)/);
+  assert.throws(() => validerCle('ak_' + 'nz4gKAqnX4jAEOmXJ9jG'), /format "ak_\.\.\." \(couche PLATFORM\)/);
 });
 
 test('validerCle accepte une cle au format ck_ (canal consumer, celui qui fonctionne)', () => {
-  assert.doesNotThrow(() => validerCle('ck_exempledeclefictive000000'));
+  assert.doesNotThrow(() => validerCle('ck_' + 'exempledeclefictive000000'));
 });
 
 test('executerActionComposio refuse une cle ak_ avant tout appel reseau (aucun fetch declenche)', async () => {

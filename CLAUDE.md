@@ -7,6 +7,15 @@ sur `main`** — pas de branche d'attente, pas de PR en brouillon, pas de
 « dis-moi si je peux pousser ». L'autorisation est donnée ici, une fois pour
 toutes.
 
+**Où modifier une skill : un clone à toi, jamais `~/.claude/plugins/`.** `~/.claude/plugins/marketplaces/marketplace-equipe`
+et `~/.claude/plugins/cache/…` sont des copies que Claude Code remplace à chaque mise à jour : un travail fait dedans
+disparaît sans prévenir. Partir d'un clone neuf (`git clone https://github.com/JRAYES000/marketplace-equipe`, par exemple
+dans le scratchpad), lancer `bash scripts/installer-garde-fou.sh`, modifier, puis `git fetch origin && git merge origin/main`
+et `git push origin HEAD:main`. Les postes de Julien se mettent à jour seuls au démarrage suivant (`autoUpdate`).
+
+**Pas de publication sur claude.ai (Julien, 23/12/2026).** Une skill modifiée = commit et push ici, rien d'autre. Les étapes
+claude.ai décrites plus bas (PR de bump seul, resynchronisation) ne servent que si Julien les demande.
+
 Ce qui reste obligatoire malgré la vitesse :
 
 - **Bumper `version`** dans `plugins/skills-equipe/.claude-plugin/plugin.json`
@@ -186,6 +195,12 @@ Elles vivent ici maintenant, une fois pour toutes, pour ne plus avoir à les ret
   quelques minutes après l'heure réelle avant de vérifier, pas pile dessus. Détail et horaires
   convertis pour les posts en cours :
   `plugins/skills-equipe/skills/linkedin-veille-virale/a-publier/README.md`.
+
+## Ce dépôt est public : aucune donnée de candidat dedans
+
+`france-travail-extraction` lit de vrais CV. Pour raconter un incident, dans le journal, un commentaire ou un test, tout est
+inventé : nom, téléphone (`06 00 00 00 01`), e-mail (`nom@exemple.fr`), adresse. `scripts/scan-secrets.sh` refuse un téléphone
+ou un e-mail réel dans cette skill (24/12/2026). Il ne reconnaît pas un nom seul : relire le journal avant de commiter.
 
 ## Ce dépôt est public : aucune clé dedans
 

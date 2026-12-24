@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 24/12/2026 (1.96.4)
+
+- france-travail-extraction 11.23.1 : les exemples du journal, des scripts et des tests sont tous inventés. Le contrôle du dépôt refuse désormais un téléphone ou un e-mail réel dans cette skill, et reconnaît quatre formats de clés de plus.
+
 ## 24/12/2026 (1.96.1)
 
 - veille-fusacq-of 1.1.1 : le tableau des annonces est lu et complété dans OneDrive, plus dans Google Drive.

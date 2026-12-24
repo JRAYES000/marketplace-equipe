@@ -34,7 +34,7 @@ unset MSYS_NO_PATHCONV MSYS2_ARG_CONV_EXCL
 MINUTES="${1:-60}"
 SORTIE="${2:-}"
 # Outre-mer (v11.4) : +590 Guadeloupe, +594 Guyane, +596 Martinique, +262 Reunion et Mayotte.
-# « +596 696 00 00 00 » se lit 06 96 00 00 00 (CV du 26/11/2026, numero rate en v11.3).
+# « +596 696 00 00 00 » se lit 06 96 00 00 00 (numero invente ; cas rate en v11.3).
 RE_TEL='(\+33|\+590|\+594|\+596|\+262|0)[ .]?[1-9]([ .]?[0-9]{2}){4}'
 
 # Sous Windows, winget installe poppler et tesseract HORS du PATH : les outils

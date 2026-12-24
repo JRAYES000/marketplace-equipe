@@ -134,8 +134,8 @@ function confirme(p, cv) {
   const nom = norm(p.Nom), pre = norm(p.Prenom.split(/[\s-]/)[0]);
   if (nom.trim().length >= 3 && t.includes(nom) && t.includes(pre)) return true;
   if (p.tel && cv.tel && chiffres(p.tel) === chiffres(cv.tel)) return true;
-  // Nom dans la partie locale de l'email : mot entier, ou accompagne du prenom. Sinon « marin »
-  // ancrait le CV de « martine.brun@ » sur Julie MARTIN et decalait 7 profils (08/10/2026).
+  // Nom dans la partie locale de l'email : mot entier, ou accompagne du prenom. Sinon « martin »
+  // ancrait le CV de « martine.brun@ » sur Julie MARTIN et decalait 7 profils (08/10/2026, noms inventes).
   const local = norm((cv.email.split('@')[0] || '').replace(/[._-]/g, ' ')).replace(/ /g, '');
   const n = nom.trim().replace(/ /g, ''), i = local.indexOf(n);
   if (n.length < 4 || i < 0) return false;
