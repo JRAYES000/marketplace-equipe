@@ -13,8 +13,8 @@ description: >
 # Veille Fusacq : organismes de formation à racheter
 
 Projet : `~/Claude/Projects/TOOLS/of-solo-cpf` (lire son `CLAUDE.md` avant d'agir).
-Fichier tenu à jour : `Mon Drive/Autonomia Portage/RACHAT OF/fusacq-annonces-of-2026-12-21.xlsx`
-(lecteur `I:` sur le laptop), onglet « Annonces Fusacq », tableau `Tableau1`.
+Fichier tenu à jour : `~/OneDrive/03 AUTONOMIA PORTAGE/RACHAT OF/fusacq-annonces-of-2026-12-21.xlsx`
+(OneDrive, même chemin sur les deux postes), onglet « Annonces Fusacq », tableau `Tableau1`.
 
 ## Critères (Julien, 21/12/2026)
 

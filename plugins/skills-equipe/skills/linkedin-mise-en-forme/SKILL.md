@@ -215,7 +215,7 @@ Avant le premier lancement, deux vérifications :
 - **Livrables** : `LIVRABLES_LINKEDIN_DIR` est en général vide. Les brouillons, `sujets.csv` et
   `noms-propres-autorises.txt` sont dans `linkedin/` du dépôt `livrables-Claude-Agency`, que les
   scripts cherchent seuls : `LIVRABLES_DIR`, sinon sous `~/OneDrive/Documents/GitHub`,
-  `~/OneDrive/PERSO/GitHub`, `~/Documents/GitHub`, `~/GitHub`.
+  `~/Documents/GitHub`, `~/GitHub`.
 
 Options : `--precedent <fichier>` (prioritaire), `--compte <compte>`, `--dossier <dossier>` (sinon
 `LIVRABLES_LINKEDIN_DIR`, sinon le dossier `linkedin` du dépôt des livrables trouvé par `../../lib/livrables.mjs`),

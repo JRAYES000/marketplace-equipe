@@ -2,6 +2,11 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 24/12/2026 (1.96.1)
+
+- veille-fusacq-of 1.1.1 : le tableau des annonces est lu et complété dans OneDrive, plus dans Google Drive.
+- linkedin-mise-en-forme 1.17.2 et analyse-lundi-linkedin 1.3.6 : le dépôt des livrables est cherché dans `Documents/GitHub` ; l'ancien emplacement `OneDrive/PERSO/GitHub`, disparu, est retiré.
+
 ## 24/12/2026 (1.96.0)
 
 - france-travail-extraction 11.23.0 : aucun CV n'est plus gardé. La copie sur Google Drive est retirée, et les CV lus sont effacés définitivement à la clôture de la passe au lieu de partir à la corbeille. Un test ajouté.
