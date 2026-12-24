@@ -2,6 +2,14 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 24/12/2026 (1.98.4)
+
+Deux skills existaient en double, elles sortent du paquet.
+
+- creation-page-web : la copie personnelle de Julien reste seule. Celle du paquet a servi une fois, le 22/11.
+- prospection-domaines-achetes : la copie du projet Claude Agency reste seule. Celle du paquet n'a jamais servi.
+- email-prospection 1.1.1 : reprend la page sur l'API Warmbly, qui dépendait de la skill retirée, avec deux routes en plus.
+
 ## 24/12/2026 (1.98.3)
 
 Revue des seize skills, une par une, contre la documentation et les sources à jour.

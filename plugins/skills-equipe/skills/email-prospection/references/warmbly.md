@@ -13,12 +13,12 @@ CLI `warmbly`. Sans connexion enregistrée (« Not signed in »), deux variables
 Les options changent d'une version à l'autre (`warmbly version`) : `--help` tranche.
 
 Routes de l'API et limite de 60 requêtes par minute :
-[warmbly-api.md](../../prospection-domaines-achetes/references/warmbly-api.md).
+[warmbly-api.md](warmbly-api.md).
 
 ## Contacts
 
 - **Vérifier chaque adresse avant l'import** : `python ~/.claude/scripts/verifier-emails.py
-  adresses.json verdicts.json` (même script dans `prospection-domaines-achetes/scripts/`). Ne jamais
+  adresses.json verdicts.json`. Ne jamais
   deviner une adresse.
 - En vente, préférer l'adresse nominative à `contact@`.
 - **Variables**, syntaxe Go : `{{.FirstName}}`, et `{{.nom_du_champ}}` pour un champ personnalisé.
