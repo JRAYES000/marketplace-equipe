@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Envoie a la corbeille les CV d'un lot TERMINE : a lancer seulement apres la
+# Efface les CV d'un lot TERMINE : a lancer seulement apres la
 # barriere de la Phase 6 (compte relu dans Notion = compte attendu).
 #
 # Pourquoi : les CV sont des donnees de candidats (RGPD), et des Document (n).pdf
 # laisses dans Downloads se melangent au lot suivant — l'appariement par ordre de
 # telechargement devient alors faux sans aucun message d'erreur.
 #
-# Corbeille et pas suppression definitive : Julien la vide lui-meme.
+# v11.23 (Julien, 24/12/2026) : suppression DEFINITIVE du dossier du lot et de ses fichiers de
+# travail. La corbeille gardait tous les CV sur le disque (520 elements, 466 Mo mesures ce jour-la).
+# Seul repli encore a la corbeille : les fichiers pris dans Downloads, dossier personnel de Julien.
 #
 # Usage : bash nettoyer-cv.sh [minutes] [fichier de travail]...
 #   minutes = repli sans marqueur de debut de lot (defaut 240). Seuls les
@@ -14,15 +16,14 @@
 #   partent, plus les dossiers de tour crees par ocr-par-tour.sh (_cv-lot100). Un
 #   Document.pdf plus ancien, qui n'est pas un CV du lot, reste en place.
 #   Fichiers de travail = cv.tsv, choix.json, lot.json du lot : ils contiennent
-#   aussi des donnees de candidats et partent a la corbeille avec le reste.
+#   aussi des donnees de candidats et sont effaces avec le reste.
 #
 # v9.1 : un seul PowerShell pour tout le lot (0,2 s de demarrage par fichier mesure le
 # 29/09/2026, soit ~20 s pour 100 CV auparavant).
 # v9.2 : la fenetre part du marqueur de debut de lot (_cv-lot100/.debut-lot, pose par
 # « ocr-par-tour.sh 0 ») : seuls les fichiers arrives depuis sont vises. Les minutes ne
 # servent plus que de repli sans marqueur, et deviennent facultatives. Le fichier de jetons
-# de charger-secrets.sh est supprime (pas mis a la corbeille : une copie de jeton n'y a rien
-# a faire). ecartes.json reste : il sert aux lots suivants.
+# de charger-secrets.sh est supprime. ecartes.json reste : il sert aux lots suivants.
 # v10.0 : route Playwright. Le dossier de telechargements du lot (playwright.js) part en entier,
 # avec les copies que le serveur MCP garde dans <session>/.playwright-mcp/ (Document*.pdf,
 # ft-journal*.json, captures page-* et journaux console-* du lot) et les fichiers ft-*.js
@@ -43,7 +44,7 @@ fi
 
 DEBUT="$DL/_cv-lot100/.debut-lot"
 if [ -f "$DEBUT" ]; then
-  # Copie du repere hors du dossier du lot : celui-ci part a la corbeille avant le controle final.
+  # Copie du repere hors du dossier du lot : celui-ci est efface avant le controle final.
   REPERE=$(mktemp); touch -r "$DEBUT" "$REPERE"; FENETRE=(-newer "$REPERE")
   echo "fenetre : depuis le debut du lot ($(date -r "$DEBUT" '+%H:%M'))"
 else
@@ -72,8 +73,14 @@ if [ "$DL" = "$FT" ]; then
     < <(find "$PWD/.playwright-mcp" -maxdepth 1 -type f \( -name 'page-*' -o -name 'console-*' \) "${FENETRE[@]}" 2>/dev/null)
 fi
 
-n=0; echec=0
-if [ "${#cibles[@]}" -gt 0 ]; then
+n=0; echec=0; FAIT="mis a la corbeille"
+if [ "$DL" = "$FT" ]; then
+  FAIT="efface(s) definitivement"
+  for f in "${cibles[@]}"; do
+    rm -rf -- "$f" 2>/dev/null
+    if [ -e "$f" ]; then echec=$((echec + 1)); echo "non efface : $f" >&2; else n=$((n + 1)); fi
+  done
+elif [ "${#cibles[@]}" -gt 0 ]; then
   case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*)
       # Liste passee par fichier (UTF-8) : les noms contiennent espaces et parentheses.
@@ -109,5 +116,5 @@ ETAT="${FT_DOSSIER:+$(cygpath -u "$FT_DOSSIER" 2>/dev/null || printf '%s' "$FT_D
 SEC="$ETAT/secrets.env"
 SEC="${FT_SECRETS:-$SEC}"
 [ -f "$SEC" ] && rm -f "$SEC" && echo "jetons du run supprimes"
-echo "$n element(s) mis a la corbeille, $echec echec(s), $reste CV du lot encore dans $DL."
+echo "$n element(s) $FAIT, $echec echec(s), $reste CV du lot encore dans $DL."
 [ "$echec" -eq 0 ] && [ "$reste" -eq 0 ]

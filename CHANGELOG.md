@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 24/12/2026 (1.96.0)
+
+- france-travail-extraction 11.23.0 : aucun CV n'est plus gardé. La copie sur Google Drive est retirée, et les CV lus sont effacés définitivement à la clôture de la passe au lieu de partir à la corbeille. Un test ajouté.
+
 ## 23/12/2026 (1.95.17)
 
 - france-travail-extraction 11.22.4 : le lot automatique reçoit toute sa consigne (elle s'arrêtait au premier guillemet, donc à une seule recherche), et les CV se lisent même quand Git Bash porte `MSYS_NO_PATHCONV`. Deux tests ajoutés.

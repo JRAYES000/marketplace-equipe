@@ -9,7 +9,7 @@
 #
 # Usage : bash charger-secrets.sh
 #   Ecrit ~/.france-travail-extraction/secrets.env (v11.10 ; FT_DOSSIER, ou $FT_SECRETS).
-#   nettoyer-cv.sh l'envoie a la corbeille en fin de run.
+#   nettoyer-cv.sh le supprime en fin de run.
 # v10.0 : plus de jetons NocoDB (NocoDB abandonne, Julien 04/10/2026).
 # v11.0 : plus de cle SalesHandy (SalesHandy abandonne, Julien 16/11/2026).
 # Hors du poste de Julien : definir NOTION_TOKEN_FT dans l'environnement ; ce script n'est alors pas necessaire.

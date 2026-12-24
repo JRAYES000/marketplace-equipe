@@ -935,3 +935,6 @@ praticienne ». L apres-midi, 80 CV lus vides : MSYS_NO_PATHCONV=1 dans la sessi
 recevaient des chemins « /c/... ». Les deux sont dans tests/lancement.test.js. Ne jamais essayer lancer-lot.ps1
 avec un faux « claude » pose dans le PATH : absent, c est le vrai qui part (fait le 23/12, arrete en deux minutes,
 rien d ecrit dans Notion).
+v11.23.0 (24/12/2026) : plus aucun CV garde, demande de Julien (place prise sur le PC). La copie sur Drive est
+retiree, et nettoyer-cv.sh efface au lieu de mettre a la corbeille : 520 elements et 466 Mo y dormaient. Le
+telechargement lui-meme reste, le temps d une passe : l email d un candidat n est que dans son CV.

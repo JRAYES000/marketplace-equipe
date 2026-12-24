@@ -412,7 +412,7 @@ window.__corps = async (BATCH, BUDGET_MS) => {
 
 // Fait telecharger le journal complet en `ft-journal.json` (Downloads). Remplace
 // la relecture par get_page_text, tronquee et couteuse : `assembler.js` lit ce
-// fichier tel quel. Donnees de candidats : `nettoyer-cv.sh` l'envoie a la corbeille.
+// fichier tel quel. Donnees de candidats : `nettoyer-cv.sh` l'efface.
 window.__exporter = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(window.__log)], { type: 'application/json' }));

@@ -109,11 +109,9 @@ Côté skill, depuis la v9.2 : les hors-cible ne sont jamais écrits. Seule une 
 anonyme : un nom connu se reteste contre la liste. La supprimer efface toute trace des
 hors-cible.
 
-Depuis la v9.4 : le CV de chaque candidat **retenu** est gardé dans le Google Drive de Julien,
-`Mon Drive/01 ECOLE NATURO/CV France Travail`, sous « Prénom Nom AAAA-MM-JJ.pdf ». Il fait
-partie de la base de l'École et suit les mêmes règles : jamais partagé hors de l'École,
-supprimé avec la fiche (sur demande, ou 24 mois après le dernier contact). Le CV d'un
-hors-cible n'y entre jamais.
+Depuis la v11.23 : **aucun CV n'est gardé**, ni sur le PC ni sur Drive (Julien, 24/12/2026). Il est lu,
+puis effacé définitivement à la clôture de la passe. De la v9.4 à la v11.22, celui de chaque candidat
+retenu était copié sur Google Drive.
 
 ## Nouvelle requête (sorti de SKILL.md le 2026-11-22)
 
@@ -233,7 +231,7 @@ Profil `agency` (formation Claude Code, base « Leads France Travail — Claude 
 sous `%LOCALAPPDATA%\ms-playwright` ne se lance pas depuis Claude Desktop (`spawn UNKNOWN`, dossier
 redirigé par l'appli) : l'installer et le lancer avec
 `PLAYWRIGHT_BROWSERS_PATH=~/Claude/Tools/playwright-mcp/browsers`, exporté avant chaque appel à
-`navigateur.js` ; Google Drive y est monté sur `I:` (le profil `agency` le détecte). La page de
+`navigateur.js`. La page de
 recherche vit dans un cadre : un script Playwright écrit à la main doit chercher le cadre qui
 porte `#lancerRechercheCv`, et `li.tag` couvre aussi les filtres (ne pas tout supprimer).
 
