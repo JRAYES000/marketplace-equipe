@@ -16,36 +16,35 @@ et `git push origin HEAD:main`. Les postes de Julien se mettent à jour seuls au
 **Un clone d'avant le 24/12/2026 se refait** (`git clone`) : l'historique a été réécrit ce jour-là. Le fusionner puis le
 pousser ramènerait l'ancien.
 
-**Pas de publication sur claude.ai (Julien, 23/12/2026).** Une skill modifiée = commit et push ici, rien d'autre. Les étapes
-claude.ai décrites plus bas (PR de bump seul, resynchronisation) ne servent que si Julien les demande.
+**Rien à faire sur claude.ai.** Une skill modifiée = commit et push ici. Depuis le 24/12/2026 (accord de Julien), l'Action
+`bump-version.yml` ouvre et fusionne elle-même la PR de version qui déclenche la synchronisation : ce jour-là, la nouvelle
+version est arrivée dans l'application en 15 minutes, sans un clic. Les étapes manuelles plus bas ne servent que si elle échoue.
 
 Ce qui reste obligatoire malgré la vitesse :
 
-- **Bumper `version`** dans `plugins/skills-equipe/.claude-plugin/plugin.json`
-  dès qu'une skill change. Claude compare des numéros, pas des contenus : sans
-  bump, l'équipe garde l'ancienne version sans le savoir. Une nouvelle skill →
-  mineur ; une correction → patch. L'Action `bump-version.yml` rattrape un
-  oubli, mais elle ne devine pas l'ampleur du changement.
+- **`version`** dans `plugins/skills-equipe/.claude-plugin/plugin.json` : une
+  nouvelle skill → monter le mineur soi-même ; une correction → ne pas y toucher.
+  Claude compare des numéros, pas des contenus : après chaque push qui touche au
+  plugin, l'Action ajoute un patch (`1.99.0` poussé devient `1.99.1`).
 - **Valider le frontmatter** de chaque `SKILL.md` touché : `name` ≤ 64
   caractères en minuscules/chiffres/tirets et identique au nom du dossier,
   `description` ≤ 1024 caractères après pliage YAML.
 - **Tenir le tableau du README à jour** : la version *et* la date de dernière
   mise à jour de chaque skill. La colonne *Version* est le numéro propre à
   chaque skill, pas celui du paquet.
-- **Synchro claude.ai sans clic : une PR de bump seul (18/12/2026).** Après un push
-  direct, ouvrir une PR qui ne change que `version` dans `plugin.json` (patch) et la
-  fusionner une fois `scan` vert : la fiche claude.ai est passée de 1.89.0 à 1.89.2
-  en quelques secondes (PR 14). Contrôle en lecture par le navigateur intégré :
-  `https://claude.ai/plugins/id/skills-equipe%40marketplace-equipe`, chercher
-  `v1.89`. Claude ne peut pas cliquer sur claude.ai : les étapes ci-dessous restent
-  le recours si la PR ne suffit pas.
-- **Resynchroniser après le push, en trois temps.** Un push direct sur `main` ne
+- **Contrôler la synchro** : `gh run list -R JRAYES000/marketplace-equipe -w bump-version.yml -L 1`,
+  puis, en lecture par le navigateur intégré,
+  `https://claude.ai/plugins/id/skills-equipe%40marketplace-equipe` : le numéro doit être
+  celui de GitHub. L'Action a échoué → ouvrir soi-même une PR qui ne change que `version`
+  et la fusionner une fois `scan` vert. Elle dépend du réglage « Allow GitHub Actions to
+  create and approve pull requests » du dépôt : ne pas le décocher.
+- **Resynchroniser après le push, en trois temps : le dernier recours.** Un push direct sur `main` ne
   déclenche aucune synchronisation côté claude.ai : la doc officielle réserve la
   synchronisation automatique aux PR fusionnées avec bump de version (« Direct
   pushes to the default branch don't trigger a sync »). Le réglage « Synchroniser
   automatiquement » du menu ne change rien à ça : il était actif le 13/09/2026 et
   le serveur pointait quand même 30 commits en arrière. L'app desktop et Cowork
-  chargent cette copie serveur, jamais GitHub : sans les clics ci-dessous, tout le
+  chargent cette copie serveur, jamais GitHub : sans PR de version fusionnée, tout le
   monde garde l'ancienne version sans le dire (vu le 08/09/2026 : serveur figé
   au 15/08, trois versions de retard).
 

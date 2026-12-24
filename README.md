@@ -23,7 +23,7 @@ Ou avec la souris : **Réglages → Capacités → Plugins → Ajouter une marke
 
 Une fois `skills-equipe` installé, les skills arrivent avec le paquet. Tu n'as rien à télécharger.
 
-**Paquet publié : `skills-equipe` 1.89.4.** Si le numéro affiché dans *Réglages → Plugins* est inférieur à 1.89.4, tu n'as pas la dernière version.
+**Paquet publié : `skills-equipe`**, numéro de version dans [plugin.json](plugins/skills-equipe/.claude-plugin/plugin.json). Si celui affiché dans *Réglages → Plugins* est plus petit, tu n'as pas la dernière version.
 
 **Aucune skill ne s'active toute seule.** Les seize attendent que tu les appelles — en tapant leur nom, ou avec une des formulations données dans la colonne *Ce qu'elle fait*. Une fois lancée, une skill tient jusqu'à ce que tu dises `mode normal`. C'est volontaire : rien ne change ta façon de travailler sans que tu l'aies décidé. Si une skill se déclenche alors que tu ne l'as pas demandée, c'est un bug — ouvre une issue.
 
@@ -157,7 +157,7 @@ Puis relance Claude Code.
 D'abord : **ouvre une nouvelle conversation.** Une conversation déjà commencée garde les skills qu'elle avait à son démarrage — même après une mise à jour, elle continue avec les anciennes. Si une conversation neuve ne suffit pas, relance Claude, puis tape `/plugin marketplace update marketplace-equipe`.
 
 **Le bouton « Mettre à jour » de Claude Desktop est grisé alors que le dépôt a bougé.**
-Sur Desktop, le plugin n'est pas installé sur ton ordinateur : il vit sur les serveurs de Claude, qui relisent le dépôt à leur propre rythme. Le numéro affiché dans le panneau est celui qu'**ils** connaissent, pas celui de GitHub — il n'y a donc rien à vider en local, et le bouton s'allumera de lui-même une fois la synchronisation faite. Si c'est urgent, désinstalle et réinstalle le plugin : ça force une relecture immédiate. Claude Code (terminal), lui, lit GitHub en direct — voir les deux commandes ci-dessus.
+Sur Desktop, le plugin n'est pas installé sur ton ordinateur : il vit sur les serveurs de Claude, qui relisent le dépôt à chaque nouveau numéro de version. Compte une vingtaine de minutes après un changement. Le numéro affiché dans le panneau est celui qu'**ils** connaissent, pas celui de GitHub — il n'y a donc rien à vider en local, et le bouton s'allumera de lui-même une fois la synchronisation faite. Si c'est urgent, désinstalle et réinstalle le plugin : ça force une relecture immédiate. Claude Code (terminal), lui, lit GitHub en direct — voir les deux commandes ci-dessus.
 
 **Est-ce que ça va effacer mes skills à moi ?**
 Non, jamais. Les skills du dépôt sont rangées dans un dossier séparé et portent une étiquette devant leur nom : `skills-equipe:phrase-magique`, `superpowers:brainstorming`. Les tiennes ne bougent pas. Même si deux skills ont exactement le même nom, elles vivent chacune de leur côté — dis le nom complet avec l'étiquette pour choisir laquelle tu veux.
@@ -171,6 +171,6 @@ Ouvre une issue sur le dépôt : [github.com/JRAYES000/marketplace-equipe/issues
 ## 🔧 Maintenir le dépôt
 
 1. Ajouter ou modifier un dossier dans `plugins/skills-equipe/skills/` (un dossier = une skill avec son `SKILL.md`)
-2. Augmenter `version` dans `plugins/skills-equipe/.claude-plugin/plugin.json` (0.1.0 → 0.2.0). Claude compare des numéros de version, pas des contenus : sans ce bump, il ne voit rien de neuf, le bouton **Mettre à jour** reste grisé chez tout le monde et l'équipe garde l'ancienne skill sans le savoir.
-   **Si tu oublies, ce n'est pas grave** : une GitHub Action (`.github/workflows/bump-version.yml`) le détecte et incrémente le patch à ta place, une minute après ton push. Le petit commit `Bump auto` qui apparaît, c'est elle. Un bump à la main reste préférable quand le changement est important — mineur pour une nouvelle skill, majeur pour une refonte
+2. Pour une correction, ne touche pas au numéro de version : une minute après ton push, une GitHub Action (`.github/workflows/bump-version.yml`) l'augmente et fusionne elle-même une petite PR « synchronisation claude.ai ». C'est ce qui fait arriver la mise à jour chez tout le monde, parce que Claude compare des numéros de version, pas des contenus.
+   Si le changement est important, monte toi-même `version` dans `plugins/skills-equipe/.claude-plugin/plugin.json` : mineur pour une nouvelle skill (0.1.0 → 0.2.0), majeur pour une refonte
 3. Commit + push. Les membres reçoivent la mise à jour au redémarrage de Claude, ou avec `/plugin marketplace update marketplace-equipe`

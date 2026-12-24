@@ -28,5 +28,5 @@ Via la marketplace d'équipe (recommandé) ou en glissant le fichier `.plugin` d
 ## Contribuer une skill
 
 1. Ajouter un dossier `skills/ma-skill/` contenant un `SKILL.md`
-2. Incrémenter `version` dans `.claude-plugin/plugin.json`
+2. Monter `version` dans `.claude-plugin/plugin.json` (inutile pour une simple correction : une GitHub Action s'en charge après ton push)
 3. Pousser sur le dépôt — tous les membres reçoivent la mise à jour
