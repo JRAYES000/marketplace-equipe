@@ -1,6 +1,6 @@
 // Complete l'environnement avec le fichier ecrit par charger-secrets.sh (v9.2).
 // Une variable deja presente dans l'environnement l'emporte toujours sur le fichier.
-// Rien n'est jamais affiche. Le fichier part a la corbeille avec le lot (nettoyer-cv.sh).
+// Rien n'est jamais affiche. Le fichier est supprime avec le lot (nettoyer-cv.sh).
 'use strict';
 const fs = require('fs');
 const os = require('os');

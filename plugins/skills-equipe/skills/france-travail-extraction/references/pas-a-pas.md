@@ -15,12 +15,12 @@ appeler les scripts par leur chemin complet. Fichiers de travail (`cv.tsv`, `cho
 | Connexion, recherche, parcours, téléchargement des CV | **Playwright MCP** : `playwright:browser_run_code_unsafe` avec `filename` = `<pw>/ft-*.js` ; `playwright:browser_snapshot`, `playwright:browser_click`, `playwright:browser_type` pour l'interface. **Dans Claude Desktop** : les mêmes outils par `scripts/navigateur.js` (ci-dessous) |
 | Parcours des profils (dans la page) | `scripts/extraction-profils.js`, injecté par `ft-extraction.js` |
 | Email, téléphone et texte des CV | `scripts/ocr-par-tour.sh` (tour 0 avant le premier CV, puis après chaque tour) ; `scripts/emails-depuis-cv.sh` pour un petit lot ; tous deux lisent l'email par `scripts/email-cv.js` |
-| Appariement CV → profil, construction du lot, dépôt des CV sur Drive | `scripts/assembler.js revue` puis `lot` |
+| Appariement CV → profil, construction du lot | `scripts/assembler.js revue` puis `lot` |
 | Profil anonyme, segment incertain | `scripts/nom-du-cv.sh <fichier.pdf>` |
 | Jeton Notion | `scripts/charger-secrets.sh` (Phase 1, avant tout appel) |
 | Situation de la base ; dédup, écriture, relecture | `scripts/notion.js situer` puis `publier` |
 | Import Warmbly, **sous un profil seulement** | `scripts/warmbly.js importer` (fin de Phase 5) |
-| Fichiers du lot, une fois vérifié | `scripts/nettoyer-cv.sh` (corbeille) |
+| Fichiers du lot, une fois vérifié | `scripts/nettoyer-cv.sh` (effacement définitif) |
 
 Ne pas réécrire un script de mémoire, ne pas le remplacer par du code improvisé. Un script qui
 échoue se diagnostique ; il ne se contourne pas.
@@ -272,16 +272,7 @@ qu'il l'a écrite, puis les motifs après ` — ` (`CV non recu`, `email non tro
 
 **Aucune localisation** (Julien n'en a pas besoin). Ni commune, ni
 adresse, ni code postal : ni lus sur la page, ni tirés du CV, ni écrits dans Notion. `notion.js` refuse une colonne `Commune`. Le texte du CV (adresse comprise) ne sert
-qu'à trouver email, téléphone et nom, dans `cv.tsv`, mis à la corbeille en Phase 6.
-
-Il **dépose les CV sur Google Drive** : une copie de chaque CV rattaché à un profil gardé, dans
-`G:/Mon Drive/01 ECOLE NATURO/CV France Travail` (Google Drive pour ordinateur ; `--drive` ou
-`FT_CV_DRIVE` pour un autre dossier), sous « Prénom Nom AAAA-MM-JJ.pdf ». Le nom vient de la
-fiche (corrigée par `choix.json` pour un anonyme identifié), la date de `--date`. Ne partent
-pas : un CV `incertain` (nom pas sûr) et un profil resté anonyme. Un fichier déjà là à
-l'identique n'est pas recopié ; un homonyme reçoit « (2) ». Sortie à lire : `CV deposes sur
-Drive : N`. `ATTENTION : CV non deposes` (Drive non monté) → le dire et relancer `lot` une fois
-Drive revenu, **avant** `nettoyer-cv.sh`, qui met les originaux à la corbeille.
+qu'à trouver email, téléphone et nom, dans `cv.tsv`, effacé en Phase 6.
 
 Il range aussi les **hors-cible** : une empreinte par profil écarté (celle du nom ; pour un anonyme, celle de son texte de présentation, v11.15), jamais un nom en clair, rien dans
 Notion ; les lots suivants les sautent. Détail : `references/notion.md`, section « Empreintes hors-cible ».
@@ -313,7 +304,7 @@ quelques minutes, puis continuer le run. La reprise ne recrée jamais une fiche 
 Colonnes de la base (identifiants ASCII, `Note` jamais vide, `Statut` `A importer` par défaut) :
 `references/notion.md`, section « Colonnes ». `publier` refuse une colonne inconnue.
 
-**Barrière :** `lot` a affiché `CV deposes sur Drive : N`, et `publier` a rendu le code 0 — ou
+**Barrière :** `publier` a rendu le code 0 — ou
 2 / 3 avec l'écart ou la file d'attente annoncés. **Ne pas annoncer que le lot est écrit sans la ligne `relu=N attendu=N`.**
 
 ## Phase 6 — Vider, puis rendre compte
@@ -327,10 +318,10 @@ session** :
 bash "<skill>/scripts/nettoyer-cv.sh" "<tmp>/cv.tsv" "<tmp>/choix.json" "<tmp>/lot.json" "<tmp>/connus.json"
 ```
 
-Il envoie à la corbeille le dossier de téléchargements du lot en entier (CV, journal, dossiers
+Il efface définitivement le dossier de téléchargements du lot en entier (CV, journal, dossiers
 de tour), les copies que le serveur MCP garde dans `.playwright-mcp/` (`Document*.pdf`,
 `ft-journal*.json`), les fichiers `ft-*.js` (ils contiennent les noms connus) et les fichiers de
 travail. Il supprime aussi le fichier de jetons de `charger-secrets.sh`, et garde
-`ecartes.json`. Il rend `N element(s) mis a la corbeille, 0 echec(s), 0 CV du lot encore dans …`.
+`ecartes.json`. Il rend `N element(s) efface(s) definitivement, 0 echec(s), 0 CV du lot encore dans …`.
 Raison : données de candidats (RGPD), et un CV resté là fait refuser le lot suivant par
 `playwright.js`.

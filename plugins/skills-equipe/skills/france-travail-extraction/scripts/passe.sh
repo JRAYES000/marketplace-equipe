@@ -9,7 +9,7 @@
 #   bash passe.sh reprendre
 #       passe coupee en route (delai de commande) : repart du dernier tour, puis finit comme extraire.
 #   bash passe.sh cloturer
-#       lot, CV sur Drive, Notion, relecture, compte, passe notee, corbeille, puis la passe suivante.
+#       lot, Notion, relecture, compte, passe notee, CV effaces, puis la passe suivante.
 #       Options transmises a « routine.js suivante » : --cible N --taille N --parmi "a;b"
 #   bash passe.sh filtres     profils sautes avant tout CV, avec la regle (avant « cloturer »)
 #

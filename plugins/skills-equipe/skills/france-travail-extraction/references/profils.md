@@ -4,7 +4,7 @@ Sorti de `SKILL.md` le 21/12/2026 (v11.22). À lire dès qu'un lot vise `mdc` ou
 
 Avec `passe.sh`, charger le profil dans la même commande : `set -a; . "<skill>/profils/mdc.env"; set +a; bash "<skill>/scripts/passe.sh" extraire …`, puis pareil devant `cloturer`. `passe.sh` ne propose alors pas de requête suivante. L'import Warmbly se lance après `cloturer`, qui efface le jeton : relancer `charger-secrets.sh` avant.
 
-Sans profil, la skill travaille pour l'École : base, Drive et dossier local historiques. Un autre
+Sans profil, la skill travaille pour l'École : base et dossier local historiques. Un autre
 projet se déclare par son fichier `profils/<projet>.env`, chargé **en tête de chaque commande
 Bash du run** (l'environnement ne survit pas d'un appel à l'autre) :
 
@@ -14,7 +14,7 @@ set -a; . "<skill>/profils/mdc.env"; set +a
 
 Le profil pose `FT_PROJET` (dossier local à part, `france-travail-extraction-<projet>` : file
 d'attente Notion, hors-cible et téléchargements ne se mélangent jamais avec ceux de l'École),
-`NOTION_DB_FT` (sa base), `FT_CV_DRIVE` (son dossier de CV) et les deux variables Warmbly.
+`NOTION_DB_FT` (sa base) et les deux variables Warmbly.
 
 | Profil | Base Notion | Espace Warmbly | Finalité |
 |---|---|---|---|
@@ -71,10 +71,8 @@ Sous un profil, quatre choses changent ; le reste du run est identique :
   des adresses à la main (« Re-verify ») : la sonde intégrée repasse des adresses `valides` en
   `inconnues`. Tout autre profil : aucune campagne n'est créée ni lancée, tout envoi se demande
   à Julien (exception : les requêtes « développeur full stack », « développeur IA », « data scientist » et « machine learning » du profil `agency`, voir le tableau).
-- **Récapitulatif (Phase 6)** : le lien de la base du profil et celui de son dossier Drive
-  (`FT_CV_DRIVE_URL`, que `assembler.js lot` affiche en `dossier Drive : …`), pas ceux de
-  l'École, et la ligne de l'import Warmbly. Le même lien Drive est en tête de la description de
-  la base Notion du profil.
+- **Récapitulatif (Phase 6)** : le lien de la base du profil, pas celui de l'École, et la ligne de
+  l'import Warmbly.
 
 Nouveau profil : copier `profils/mdc.env`, dupliquer la base (vide) avec le statut
 `Importe Warmbly`, la connecter à l'intégration « Leads France Travail - API », créer la clé

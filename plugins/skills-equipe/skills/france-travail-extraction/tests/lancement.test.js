@@ -54,3 +54,14 @@ test('emails-depuis-cv : un CV se lit meme avec MSYS_NO_PATHCONV', { skip: !(win
   if (/absent/.test(r.stderr)) return t.skip('poppler ou tesseract absent');
   assert.match(fs.readFileSync(sortie, 'utf8'), /camille\.essai@example\.com/, r.stderr);
 });
+test('nettoyer-cv : le dossier du lot et ses fichiers de travail sont effaces, l etat reste', { skip: !(windows && fs.existsSync(bash)) }, t => {
+  const d = dossier(t), tour = path.join(d, 'telechargements', '_cv-lot100', 'tour-1', 'Downloads');
+  fs.mkdirSync(tour, { recursive: true });
+  fs.writeFileSync(path.join(d, 'telechargements', '_cv-lot100', '.debut-lot'), '');
+  for (const f of [path.join(tour, 'Document (1).pdf'), path.join(d, 'telechargements', 'ft-journal.json'), path.join(d, 'cv.tsv'), path.join(d, 'ecartes.json')]) fs.writeFileSync(f, 'x');
+  const u = f => f.replace(/\\/g, '/');
+  const r = spawnSync(bash, [u(path.join(SCRIPTS, 'nettoyer-cv.sh')), u(path.join(d, 'cv.tsv'))], { cwd: d, env: { ...process.env, FT_DOSSIER: u(d) }, encoding: 'utf8', timeout: 50000 });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /2 element\(s\) efface\(s\) definitivement, 0 echec/);
+  assert.deepEqual(fs.readdirSync(d), ['ecartes.json']);
+});
