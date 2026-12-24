@@ -10,7 +10,7 @@ description: >
   envoyé. Rédaction d'un autre e-mail à froid : email-prospection. Activation manuelle : sur
   demande explicite uniquement, même si un nom de domaine ou la prospection est mentionné.
 metadata:
-  version: '1.8.0'
+  version: '1.9.0'
 ---
 
 # Prospection par achat de domaine
@@ -46,8 +46,10 @@ accord explicite, donné après avoir vu les tests, et cet accord ne vaut que po
   suis Julien Rayes », ni la preuve École Naturo. La signature dit qui écrit.
 - **L'accroche ouvre le mail et frappe** (décision de Julien du 18/12/2026) : une affirmation
   frontale sur ce que le prospect perd, avant toute mention du site. « J'ai regardé » vient en
-  deuxième ligne, jamais « J'ai lu ». Vouvoiement, phrases sèches, 100 à 125 mots.
-- `docs/prospection/protocole-envoi.md` fait foi pour l'envoi : 8 e-mails par jour et par boîte,
+  deuxième ligne, jamais « J'ai lu ». Vouvoiement, phrases sèches, 100 à 125 mots visés hors
+  post-scriptum.
+- `docs/prospection/protocole-envoi.md` fait foi pour l'envoi : 8 e-mails par jour et par boîte
+  (sauf plafond relevé par Julien : `CAP` de `scripts/warmbly.py`),
   coupure à 5 % de rebond, une ligne au journal des vagues le jour du démarrage, relevés à 24 h
   et à 72 h.
 
@@ -58,11 +60,9 @@ accord explicite, donné après avoir vu les tests, et cet accord ne vaut que po
 - Les fichiers de travail vont dans le scratchpad : écrire son chemin absolu en toutes lettres
   dans chaque commande (noté `<scratch>` ici). Une variable de shell ne survit pas d'un appel à
   l'autre.
-- Jeton Notion : décoder le coffre (`JRAYES000/claude-config`, `env/secrets.md`) dans le
-  scratchpad, préfixer chaque commande de `SECRETS_MD=<scratch>/secrets.md`, supprimer le fichier
-  à la fin. **Aucun filtre texte (`grep`, `head`, `sed`) dans une commande qui nomme ce fichier**,
-  le hook refuse : rediriger la sortie du script vers un fichier, l'afficher dans une commande à
-  part. Les scripts essaient chaque jeton et gardent celui qui lit la base.
+- Jeton Notion : `bash ~/.claude/scripts/coffre-registre.sh valeur NOTION_TOKEN --vers <scratch>/notion.txt`,
+  puis préfixer chaque commande qui touche Notion de `NOTION_TOKEN="$(cat <scratch>/notion.txt)"` : celui
+  de la machine peut ne pas lire la base. Supprimer le fichier à la fin.
 - Notion a déjà répondu 500 pendant plusieurs minutes : un appel peut attendre jusqu'à 9 minutes.
   Lancer les commandes Notion avec un délai d'outil de 10 minutes.
 - Warmbly : notes d'API et pièges dans `references/warmbly-api.md`, à lire avant l'étape 5.
@@ -72,13 +72,19 @@ accord explicite, donné après avoir vu les tests, et cet accord ne vaut que po
 ### 1. Collecter
 
 ```bash
+python scripts/base.py dates
 python scripts/sonder.py 20261216 300 <scratch>/rows.json
 python scripts/base.py ajouter <scratch>/rows.json
 ```
 
-Date de création des domaines, taille du tirage (0 = toute la liste), fichier de sortie. La liste
-AFNIC d'un jour reste en ligne 7 jours. Environ 2 minutes pour 300 domaines ; repère du 17/12 :
-131 e-mails lus au registre sur 300. Lire les comptes de `ajouter` (doublons par domaine et par
+`dates` (lecture seule) compte les lignes déjà en base et celles encore libres, par date de création.
+`sonder.py` prend la date de création des domaines, la taille du tirage (0 = toute la liste) et le fichier de sortie. La liste
+AFNIC d'un jour reste en ligne 7 jours. **Compter 21 minutes pour 300 domaines (24/12/2026) : lancer en
+arrière-plan** (`run_in_background`, `timeout` 2400000 : à 10 minutes, l'outil coupe), jamais deux tirages à la fois :
+le registre ralentit après environ 150 lectures, puis chaque domaine prend plus de 5 s (450 domaines au plus dans ce délai). Coupé, il reprend où il en était avec
+la même commande. Second tirage du même jour : ajouter le nombre déjà tiré
+(`… 300 <scratch>/rows2.json 300`), sinon les mêmes domaines ressortent. Repère du 17/12 : 131 e-mails lus au
+registre sur 300. Lire les comptes de `ajouter` (doublons par domaine et par
 adresse, écartés), puis relancer avec `--write`. Les lignes arrivent en « Non vérifié ».
 
 ### 2. Vérifier par Icypeas, puis ZeroBounce
@@ -87,7 +93,7 @@ adresse, écartés), puis relancer avec `--write`. Les lignes arrivent en « Non
 2. `python scripts/verifier-emails.py <scratch>/emails.json <scratch>/verdicts.json` : Icypeas
    en accès Instant (0 $, offre temporaire), puis ZeroBounce (0,0032 $ l'adresse) pour les refus et les
    adresses génériques. Annoncer le coût à Julien avant un lot de plus de 500 adresses. Un refus
-   d'Icypeas seul n'écarte jamais une ligne : il se trompe sur environ une adresse valide sur dix.
+   d'Icypeas seul n'écarte jamais une ligne : 4 adresses refusées sur 40 étaient valides (24/12/2026).
 3. CLI Composio absent du poste (le script le dit) : `ZEROBOUNCE_BATCH_VALIDATE_EMAILS` par le
    connecteur, 200 adresses par appel, verdicts bruts écrits dans `verdicts.json` sous la forme
    `{"adresse": "valid"}`. S'il réclame une connexion, ne pas reconnecter de compte ZeroBounce :
@@ -97,12 +103,13 @@ adresse, écartés), puis relancer avec `--write`. Les lignes arrivent en « Non
 ### 3. Nommer le lot et lire les sites, le jour même
 
 ```bash
-python scripts/base.py lot "Nom du lot" 30 --write
+python scripts/base.py lot "Nom du lot" 30 --jour=2026-12-16 --write
 python scripts/base.py resonder "Nom du lot" <scratch>/sites.json --write
 ```
 
-`lot` prend N lignes « Valide », « Site en ligne », encore sans lot. `resonder` relit chaque page
-d'accueil (titre et texte dans `sites.json`) et date le contrôle. Il ne déclasse jamais seul un
+`lot` prend N lignes « Valide », « Site en ligne », encore sans lot. `--jour`, facultatif, ne garde que ces dates
+de création (plusieurs séparées par une virgule). Sans `--write`, il affiche ce qui reste par date.
+`resonder` relit chaque page d'accueil (titre et texte dans `sites.json`) et date le contrôle. Il ne déclasse jamais seul un
 site « en ligne » : un site écrit en JavaScript se lit comme une coquille vide. Ces lignes
 sortent en « A OUVRIR » : les ouvrir dans le navigateur, puis trancher.
 
@@ -112,7 +119,9 @@ python scripts/base.py etat domaine.fr "Site en ligne" --write
 
 Ne garder pour les e-mails que les sites lisibles. Écarter à la lecture, en notant la raison :
 page vide ou protégée ; hors cible (association, page familiale, site scolaire) ; concurrent qui
-vend lui-même de la visibilité Google ou IA ; offre douteuse.
+vend lui-même de la visibilité Google ou IA ; offre douteuse. Sortir chaque ligne écartée du lot, sinon
+l'audience ne tombe pas juste : `python scripts/base.py ecarter domaine.fr "raison" --write` (lot « Écartés à la lecture »,
+raison datée dans « Notes »).
 
 ### 4. Écrire les e-mails
 
@@ -165,7 +174,7 @@ python scripts/warmbly.py charger <scratch>/lot.json "Nom du lot" --write --test
 
 Crée les contacts, puis **une campagne en brouillon par variante**, y rattache les contacts,
 envoie un test par variante et relit : statut, boîtes, corps identique, audience égale au lot.
-La boîte d'envoi du test tourne avec la variante et le jour (`.eu`, `.org`, `.online`).
+La boîte d'envoi du test tourne avec la variante et le jour, parmi les huit de `scripts/warmbly.py`.
 Une ligne dont la variante a changé dans Notion (passage en D) : son contact est supprimé puis
 recréé sous la nouvelle variante, seule façon de le sortir de son ancienne campagne. Possible tant
 que tout le lot est en brouillon ; l'audience relue de chaque campagne le confirme.
@@ -176,7 +185,7 @@ Lire ensuite les tests dans la boîte : gras, prénom, signature, ligne « stop 
 - **Le script s'arrête sans rien écrire** si une campagne du lot a quitté le brouillon (un lot
   démarré ne se recharge pas : nouvelles lignes = nouveau nom de lot), si un contact n'a pas pu
   être créé, ou si un contact déjà chargé porte d'autres champs que `lot.json` (à corriger dans
-  l'interface Warmbly : aucune route sûre ne modifie un contact).
+  l'interface Warmbly).
 
 ## Le jour de l'envoi
 
@@ -186,11 +195,12 @@ python scripts/warmbly.py controle "Nom du lot"
 ```
 
 `controle` est en lecture seule et sort en code 1 dès qu'un point est rouge : adresses
-« Valide », sites relus le jour même, boîtes actives à 8 par jour avec SPF, DKIM et DMARC
-contrôlés depuis moins de 7 jours, campagnes complètes, audience égale au nombre de lignes,
-heure de Paris dans la fenêtre (lun-ven, 8 h-18 h). **Ne demander le démarrage à Julien que sur
-un contrôle vert**, en lui montrant la sortie. Un plafond de boîte différent de 8 ne se corrige
-que sur sa décision : il ralentit les autres campagnes qui passent par la même boîte.
+« Valide », sites relus le jour même, boîtes actives entre 5 par jour et leur plafond, avec SPF, DKIM et DMARC
+contrôlés depuis moins de 7 jours, campagnes complètes, sans en-tête de désabonnement et avec garde-fou,
+audience égale au nombre de lignes, heure de Paris dans la fenêtre (7 j/7, 8 h-23 h).
+**Ne demander le démarrage à Julien que sur un contrôle vert**, en lui montrant la sortie. Une boîte sous son plafond est en
+remontée, rien à corriger. Changer un plafond ne se fait que sur sa décision : il touche les
+autres campagnes qui passent par la même boîte.
 
 Une fois le démarrage fait sur son accord :
 
@@ -201,18 +211,20 @@ Une fois le démarrage fait sur son accord :
    campagne).
 3. **Le suivi dans Notion est automatique** (workflow n8n 115, toutes les heures à la minute 5,
    `scripts/suivi_n8n.py`) : heure de départ de chaque mail dans « Date d'envoi » (heure de
-   Paris) et ligne en « Contacté » ; « Réponse le », « Répondu » et texte de la réponse (colonne « Réponse ») dès qu'une réponse est datée, puis statut trié par Claude Haiku (Intéressé, Pas intéressé, Ne pas contacter + liste de suppression Warmbly ; Répondu si rien ne tranche)
-   dans Warmbly ; « Rebond » coché si le mail revient. Il suit toute ligne qui porte une
+   Paris) et ligne en « Contacté » ; « Réponse le », « Répondu » et texte de la réponse (colonne « Réponse ») dès qu'une réponse est datée
+   dans Warmbly, puis statut trié par Claude Haiku (Intéressé, Pas intéressé, Ne pas contacter + liste de
+   suppression Warmbly ; Répondu si rien ne tranche) ; « Rebond » coché si le mail revient. Il suit toute ligne qui porte une
    « Variante » et dont la campagne s'appelle « Domaines … » : un nouveau lot n'y demande rien.
    Il échoue sans rien écrire si la lettre de la campagne d'envoi diffère de la « Variante ».
-   Le report d'une réponse et d'un rebond n'a pas encore été vu sur un cas réel (18/12/2026) :
-   à contrôler à la première réponse. `python scripts/warmbly.py envois "Nom du lot" --write`
+   Le report d'une réponse est vu sur un cas réel (20/12/2026), celui d'un rebond pas encore : à
+   contrôler au premier rebond. `python scripts/warmbly.py envois "Nom du lot" --write`
    reste pour forcer un lot à la main, `base.py statut` pour un statut posé sur tout un lot.
-   « Intéressé » et « Pas intéressé » se posent à la main, à la lecture de la réponse.
-4. Un « stop » en réponse : lire les trois boîtes d'envoi chaque jour d'envoi ; passer la ligne
-   en « Ne pas contacter » ; vérifier que l'adresse est dans la liste de suppression de Warmbly
-   (`GET suppressions`), sinon l'y ajouter dans l'interface. La suppression automatique sur
-   mot-clé est réglée mais jamais prouvée sur une vraie réponse.
+   Lire chaque réponse triée, corriger à la main un statut faux et signaler à Julien chaque « Intéressé ».
+4. Un « stop » en réponse : lire la colonne « Réponse » du lot dans Notion chaque jour d'envoi (les 4 réponses
+   reçues au 24/12/2026 y sont ; l'Unibox de Warmbly n'en montrait qu'une sans `folder=archive`) ; passer la ligne en « Ne pas contacter » ; vérifier que l'adresse est dans la liste de suppression de Warmbly
+   (`GET suppressions`, filtre `q` sur l'adresse, pas sur le domaine du site), sinon l'y ajouter
+   (`POST suppressions`, forme dans `references/warmbly-api.md`). La suppression automatique est prouvée
+   sur une vraie réponse (20/12/2026).
 
 ## Rendre compte
 

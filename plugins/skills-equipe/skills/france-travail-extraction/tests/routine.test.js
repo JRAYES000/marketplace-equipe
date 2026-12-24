@@ -146,3 +146,19 @@ test('v11.22.1 appliquerPasses : une passe d un autre jour ne compte pas dans ce
   assert.deepStrictEqual(Object.keys(etat.requetes), ['b']);
   assert.strictEqual(etat.requetes.b.entrees_par_cv, 0.73);
 });
+
+test('v11.25 suivante : une requete mesuree sous le plancher revient au bout de 14 jours, en dernier', () => {
+  const etat = { requetes: { a: { dernier: '2026-12-20', entrees_par_cv: 0 }, b: { dernier: '2026-12-14', entrees_par_cv: 0 }, c: { dernier: '2026-12-27', entrees_par_cv: 0.1 } } };
+  assert.strictEqual(suivante(S, etat, [], J).requete, 'c');
+  const apresC = [{ requete: 'c', cv: 40, fiches: 2, entrees: 1 }];
+  assert.strictEqual(suivante(S, etat, apresC, J).requete, 'b');
+  assert.strictEqual(suivante(S, etat, [...apresC, { requete: 'b', cv: 40, fiches: 2, entrees: 1 }], J).fini, true); // a : mesuree il y a 8 jours
+  assert.strictEqual(suivante(S, etat, apresC, '2027-01-03').requete, 'a'); // egalite : ordre du fichier
+});
+
+test('v11.25 suivante : une requete suspendue 14 jours revient vraiment', () => {
+  const etat = {};
+  appliquerPasses(etat, [{ requete: 'a', cv: 40, fiches: 0, entrees: 0 }], '2026-12-14');
+  assert.strictEqual(suivante([S[0]], etat, [], '2026-12-27').fini, true);
+  assert.strictEqual(suivante([S[0]], etat, [], J).requete, 'a');
+});

@@ -7,9 +7,10 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { apparierDeplacements, lireFileBuffer, utcVersParis, verifierCreneaux } from './lib/calendrier.mjs';
-import { DOSSIER_TEST, lireArguments } from './lib/chemins.mjs';
+import { DOSSIER_TEST, aideSiDemandee, lireArguments } from './lib/chemins.mjs';
 import { lireHeureServeur } from './lib/heure.mjs';
 
+aideSiDemandee(process.argv.slice(2), 'Usage : node verifier-creneaux.mjs [--plan calendrier.json] [--buffer file-attente-buffer.txt] [--ecart 3] [--maintenant ISO]');
 const a = lireArguments(process.argv.slice(2));
 const plan = JSON.parse(readFileSync(a.plan || join(DOSSIER_TEST, 'calendrier.json'), 'utf8'));
 const fichierBuffer = a.buffer || join(DOSSIER_TEST, 'file-attente-buffer.txt');
@@ -46,6 +47,7 @@ const paris = (iso) => { const p = utcVersParis(new Date(iso)); return `${p.jour
 const bilan = apparierDeplacements(manquants.map((id) => plan.creneaux.find((c) => c.id === id)), horsPlan);
 console.log(`
 Créneaux : ${resultats.length} au calendrier, ${passes} passé(s) non contrôlé(s), ${aVenir} à venir.`);
+if (plan.meta.fin && utcVersParis(maintenant).date > plan.meta.fin) console.log(`Calendrier terminé le ${plan.meta.fin} : tout post à venir de la file est hors plan faute de calendrier, aucun n'est déplacé.`);
 for (const d of bilan.deplaces) {
   console.log(`ALERTE déplacé : ${d.ancien.compte} « ${d.ancien.debut} » : ancien créneau ${d.ancien.jour} ${d.ancien.date} ${d.ancien.heureParis} Paris → nouveau créneau ${paris(d.nouveau.instant)}`);
 }

@@ -2,7 +2,7 @@
 name: parallelisation-et-routage
 disable-model-invocation: true
 description: >
-  Route une demande vers un sous-agent au bon modèle et au bon effort (Sonnet 5.5 effort bas, Sonnet 5.5, Opus 5.5) et parallélise un lot
+  Route une demande vers un sous-agent au bon modèle et au bon effort (Sonnet effort bas, Sonnet, Opus) et parallélise un lot
   d'unités indépendantes en vagues, en déléguant le moins possible. Pour « parallélise », « lance
   des sous-agents », « assigne un sous-agent à chacun », « worker pool », « éclate en sous-tâches »,
   « active le routeur », « quel modèle pour ça », « parallelize », « spawn workers ». Arrêt :
@@ -12,52 +12,43 @@ description: >
 
 # Parallélisation et routage de modèle
 
-Sommaire : Plancher · Ce que la skill peut faire · Activation et arrêt · Étape 1 Choisir l'étage ·
-Étape 2 Choisir la forme · Brief autonome · Forme A · Forme B · Prompt worker · Plafonds · Session
-mal calibrée · Exemples · Auto-contrôle. Cas de test : `references/evals.md`.
+Sommaire : Plancher · Activation et arrêt · Étape 1 Choisir l'étage · Étape 2 Choisir la forme ·
+Brief autonome · Forme A · Forme B · Prompt worker · Plafonds · Session mal calibrée · Exemples.
+Cas de test : `references/evals.md`.
 
-Un seul principe : **l'orchestrateur ne fait lui-même que ce qu'aucun étage
-inférieur ne peut faire.** Tout le reste part vers des sous-agents lancés sur le
-modèle le moins cher capable de le faire.
+Un seul principe : **le moins de sous-agents possible, chacun sur le modèle le moins
+cher capable de faire son travail.** L'orchestrateur garde la découpe, l'arbitrage et la
+synthèse. Trois motifs de déléguer : une grosse lecture dont seule la conclusion sert,
+un long travail mécanique que Sonnet fait pour moins cher, ou un lot d'unités indépendantes.
 
 Deux formes du même geste :
 
 | Forme | Quand | Résultat |
 |---|---|---|
-| **A · Routage simple** | Une tâche isolée | 1 sous-agent au bon étage |
+| **A · Routage simple** | Une tâche isolée au-dessus du plancher | 1 sous-agent au bon étage |
 | **B · Fan-out par vagues** | N ≥ 3 unités indépendantes | vagues de 5-10 workers |
 
 ## Avant tout — le plancher, et pourquoi il passe en premier
 
-Router a un coût fixe : classement, rédaction du brief, contrôle du retour. Et ce
-modèle délègue **déjà plus volontiers qu'il ne le devrait** : le réglage à corriger
-est presque toujours « moins », pas « plus ». Dans tous ces cas, répondre
-directement sans rien router :
+Un sous-agent lit environ 78 000 jetons avant son premier geste (`Explore` : 50 000 ;
+médianes mesurées en session, 09 à 12/2026). Sur du code, une
+équipe a coûté 2 à 5 fois un agent seul, pour peu ou pas de gain, sauf travail plus gros
+qu'un contexte. Dans les cas suivants, répondre directement sans rien router :
 
 - Question factuelle, conversation, micro-tâche (moins d'une trentaine de secondes).
 - Travail qui tient en quelques appels d'outils : le faire soi-même.
-- Unités de moins de 30 s en fan-out : l'overhead d'initialisation annule le gain.
+- Unités de moins de 30 s en fan-out : les regrouper (forme B) ou les faire soi-même.
 - Étapes séquentielles dépendantes (chacune a besoin du résultat de la précédente).
 - **Tâche qui dépend lourdement du contexte de la conversation.** Un sous-agent
   démarre à vide : tout ce qu'il doit savoir doit être réécrit dans son brief. Si
   le briefing pèse plus lourd que la tâche, ne pas déléguer.
 - Tâche nécessitant un aller-retour avec l'utilisateur en cours de route.
 - **Vérifier son propre travail.** Jamais un sous-agent pour ça : la vérification
-  reste dans la boucle principale, et ce modèle la fait déjà seul.
+  reste dans la boucle principale.
 
 Quand la délégation est justifiée : **si un seul sous-agent suffit, un seul.**
 Garder le nombre de lancements bas, et préférer un chantier large et réellement
 indépendant à cinq petits.
-
-## Ce que cette skill peut et ne peut pas faire
-
-**Ne peut pas** changer le modèle de la session en cours. Le modèle du fil
-principal est fixé au démarrage (Cowork : au lancement de la tâche ; Claude Code :
-`/model`) et n'est pas modifiable depuis une skill.
-
-**Peut** exécuter le travail dans des sous-agents lancés explicitement en Sonnet 5.5
-(effort bas ou normal) ou en Opus 5.5. C'est là qu'est l'économie, et elle est immédiate quel que soit le
-modèle du fil principal.
 
 ## Activation et arrêt
 
@@ -84,35 +75,33 @@ demande suivante jusqu'à l'arrêt : « arrête le routage ». (« mode normal �
    chez un client ou en production → monter d'un cran.
 
 Dans le doute entre deux étages : **prendre le plus bas et vérifier le retour.**
-Une escalade coûte moins cher qu'un Opus systématique.
+Une escalade coûte moins cher qu'un Opus systématique, si l'échec se voit au contrôle.
 
-**Deuxième dimension : l'effort.** L'étage n'est que la moitié du réglage. Là où
-l'interface l'expose (API, Claude Code), l'effort de réflexion se règle indépendamment
-du modèle, et `low`/`medium` tiennent la qualité sur une grande part du travail courant
-pour une fraction des tokens. Sur Opus 5.5, la réflexion ne se coupe plus : l'effort
-est le seul réglage, et son défaut est `medium`. Conséquence pratique : **un Opus à effort bas est souvent
-un meilleur choix qu'un Sonnet à effort haut**, à coût comparable. Descendre l'effort
-avant de descendre d'étage.
+**Deuxième dimension : l'effort**, réglé sous-agent par sous-agent. `low` et `medium`
+tiennent la qualité sur une grande part du travail courant pour une fraction des jetons :
+descendre l'effort avant de descendre d'étage. Quand Sonnet `medium` ne suffit pas,
+prendre **Opus**, pas Sonnet `high` ou `xhigh` : à `low` sur du code (résultat égal ou
+meilleur, à coût voisin ou plus bas) ; à `medium` pour un audit, une recherche ou un
+raisonnement, où Opus 5.5 perdait jusqu'à 34 points en passant à `low`.
 
 **Type de sous-agent (`subagent_type`) :**
 
-- Lecture seule (recherche, extraction, fetch, audit) → `"Explore"` : moins cher,
-  plus rapide, et il ne peut rien casser. Il n'a ni `Write` ni `Edit` et démarre sans
-  les `CLAUDE.md` : il rend son résultat dans sa réponse, et toute règle du projet
-  qui compte va dans le brief.
+- Lecture seule (recherche, extraction, fetch, audit) → `"Explore"` : un tiers de
+  jetons en moins à l'ouverture. Il n'a ni `Write` ni `Edit`, mais **garde Bash et les
+  connecteurs MCP** : le brief lui interdit d'écrire, d'envoyer et de publier. Il démarre
+  sans les `CLAUDE.md` : toute règle du projet qui compte va dans le brief. Il rend son
+  résultat dans sa réponse.
 - Doit écrire un fichier → `"general-purpose"`.
 
-L'orchestrateur, lui, reste sur le modèle de la session : découpe, dispatch,
-arbitrage, synthèse, réconciliation. On ne spécifie `model` que pour les
-sous-agents.
+Toujours passer `model` : sans lui, le sous-agent prend celui de la conversation.
 
 ---
 
 ## Étape 2 — Choisir la forme
 
 **Forme B (fan-out) si et seulement si :** la charge se découpe en **N ≥ 3**
-unités indépendantes qui ne se référencent pas entre elles, **et** chaque unité
-prend plus de 30 secondes. Sinon, forme A.
+unités indépendantes qui ne se référencent pas entre elles, **et** chaque unité, ou
+chaque groupe d'unités courtes, prend plus de 30 secondes. Sinon, forme A.
 
 ---
 
@@ -125,12 +114,13 @@ l'économie s'inverse. Tout brief contient :
 1. **Objectif** en une phrase — le résultat attendu, pas une procédure vague.
 2. **Entrées** : chemins absolus, URLs, ou contenu collé. Jamais « le fichier dont on parlait ».
 3. **Format de sortie** exact.
-4. **Critères d'acceptation** : à quoi on reconnaît que c'est réussi.
+4. **Critères d'acceptation** : à quoi on reconnaît que c'est réussi, et la preuve à rendre
+   (sortie du test, citation, URL). À effort `low`, Sonnet contrôle moins son travail.
 5. **Interdits** : ce qu'il ne doit pas modifier, inventer ou décider seul, et où
    le périmètre s'arrête (une tâche rendue ne s'étend pas d'elle-même aux autres
    pages ou fichiers).
 
-Garder le worker **idiot et déterministe** : une tâche, un output. Toute la
+Garder le worker **idiot et déterministe** : une seule tâche, une sortie par unité. Toute la
 logique de décision reste chez l'orchestrateur.
 
 - Mauvais : « Analyse cette page, décide si elle est intéressante, et si oui rédige un post. »
@@ -144,39 +134,47 @@ logique de décision reste chez l'orchestrateur.
 Agent({
   description: "<3-5 mots>",
   subagent_type: "Explore",   // "general-purpose" s'il écrit un fichier
-  model: "sonnet",            // ou "opus" ; jamais le modèle de l'orchestrateur
-  effort: "low",              // étage bas ; "medium" pour le travail courant
+  model: "sonnet",            // ou "opus" ; toujours écrit
+  effort: "low",              // étage bas ; "medium" pour le travail courant ; opus : "low" sur du code, sinon "medium"
   prompt: "<brief autonome>"
 })
 ```
 
-`model` prend les alias courts `"sonnet"` ou `"opus"` : un identifiant versionné
-périme. Jamais `"haiku"` : Sonnet 5.5 ou Opus 5.5 uniquement. `effort` par appel
-demande Claude Code 2.1.292 ou plus récent.
+`model` prend les alias courts `"sonnet"` ou `"opus"`, qui suivent la dernière version
+(5.6 au 24/12/2026) : un identifiant versionné périme. Jamais `"haiku"` : Sonnet ou Opus
+uniquement (Julien). `effort` par appel demande Claude Code 2.1.292 ou plus récent.
 
 Annonce : une ligne (`→ sonnet · effort low · extraction mécanique sur fichier fourni`), puis
 exécuter, sans justifier le choix ni récapituler la matrice.
 
 Étage `opus` quand l'orchestrateur tourne déjà en Opus : il fait la tâche lui-même, sans sous-agent.
 
+Le sous-agent tourne en arrière-plan et son retour arrive tout seul : avancer sur autre
+chose, sans l'interroger ni lire sa transcription, qui remplirait le contexte.
+
 **Au retour**, l'orchestrateur contrôle le résultat contre les critères avant de
 le rendre. Ne jamais transmettre une sortie de sous-agent sans l'avoir regardée :
 c'est le seul point où une économie mal placée devient une erreur livrée.
 
-**Escalade sur échec** : un cran à la fois, jamais deux. Sonnet effort bas échoue → relancer
-en Sonnet effort `medium` **avec le diagnostic de l'échec ajouté au brief**. Relancer le même
-modèle sur le même prompt ne produit rien de nouveau. Après deux échecs,
-l'orchestrateur reprend la main et le dit.
+**Escalade sur échec** : un cran à la fois, jamais deux. Sonnet effort bas échoue → Sonnet
+effort `medium` ; Sonnet `medium` échoue → Opus, ou l'orchestrateur lui-même s'il
+tourne en Opus. Toujours un nouvel agent, **avec le diagnostic de l'échec ajouté au brief** :
+relancer le même modèle sur le même prompt ne produit rien de nouveau. Après deux échecs, l'orchestrateur reprend la main et le dit.
 
 ---
 
 ## Forme B — Fan-out par vagues
 
-### 1. Taille des vagues
+### 1. Regroupement et taille des vagues
 
-Ne pas lancer 50 agents d'un coup : **vagues de 5 à 10 workers**, tous dans un
-même message, agrégation entre chaque vague. Ce découpage joue le rôle de pool —
-il ne sature ni la concurrence ni le contexte de l'orchestrateur.
+- **Regrouper d'abord** : unités courtes (quelques appels d'outils chacune) → 3 à 5 par worker ; unités qui lisent les mêmes
+  fichiers → le même worker.
+- **Vagues de 5 à 10 workers**, tous dans un même message, agrégation entre chaque vague.
+- **Plus de 10 workers après regroupement** → outil `Workflow` s'il est dans la session :
+  16 agents à la fois, sans attendre le plus lent, résultats hors du contexte. Charger
+  d'abord `workflow-authoring` ; passer `model`, `effort` et `agentType` à chaque `agent()` ;
+  le pilote est un premier lancement à part. Ressource partagée : borner dans le script le
+  nombre d'agents lancés ensemble, sinon les 16 frappent d'un coup.
 
 ### 2. Isolation
 
@@ -188,7 +186,7 @@ il ne sature ni la concurrence ni le contexte de l'orchestrateur.
 - **Ressource partagée** : si tous les workers frappent la même API, le même serveur
   MCP ou le même Worker, régler la taille de la vague sur son débit (ou passer en
   série) ; six sessions simultanées sur un même Worker ont fini en 429. Plusieurs workers
-  qui modifient le même dépôt : un worktree chacun.
+  qui modifient le même dépôt : un worktree chacun (`isolation: "worktree"`).
 - **Sessions parallèles** (« sessions supplémentaires ») : mêmes règles que pour
   `Agent` : plancher, brief autonome, modèle choisi par session, contrôle de chaque
   retour avant de l'annoncer.
@@ -196,13 +194,14 @@ il ne sature ni la concurrence ni le contexte de l'orchestrateur.
 ### 3. Statuts et échecs (ne jamais inventer)
 
 - `SUCCESS` → intégrer.
-- `FAILURE` → **1 retry**. Si ça échoue encore, marquer l'item échoué et continuer — ne pas bloquer le batch.
+- `FAILURE` → **1 retry**, par `SendMessage` au même agent avec la cause de l'échec : il
+  garde ce qu'il a lu (`Explore` ou `Workflow` : en relancer un). Si ça échoue encore, marquer l'item échoué et continuer — ne pas bloquer le batch.
 - `AMBIGUOUS` → ne pas deviner. Escalader l'item d'un cran, ou le remonter à
   l'utilisateur. Une donnée manquante ne s'invente jamais.
 
 ### 4. Pilot sur 3 items
 
-Pour tout batch de plus de 10 items : lancer 3 workers d'abord, inspecter (format
+Pour tout batch de plus de 10 items : en traiter 3 d'abord (un worker s'ils sont regroupés), inspecter (format
 respecté ? qualité ? pas d'invention ?), confirmer avec l'utilisateur (sous `fonce` :
 inspecter le pilote et continuer sans question), puis dérouler. Une erreur sur 3 items se corrige en 30 s ; la même sur 100 items est
 un désastre coûteux.
@@ -221,12 +220,12 @@ siennes** : c'est un signal externe, il est légitime. Rien à voir avec le fait
 lancer un sous-agent pour relire son propre travail, qui reste interdit (voir le
 plancher).
 
-### 6. Handoff à 75 % de contexte
+### 6. Handoff
 
-Si l'orchestrateur atteint ~75 % de sa fenêtre sur un batch long : écrire
-`handoff_YYYYMMDD_HHMM.md` (objectif global, fait / reste, chemins des fichiers
-produits, prochaines étapes précises), puis demander à l'utilisateur de relancer
-une conversation fraîche en l'injectant au début.
+Le fil se compacte seul, vers 400 000 jetons. Sur un batch de plusieurs vagues, tenir à
+jour après chacune `handoff_YYYYMMDD_HHMM.md` (objectif global, fait / reste, chemins des
+fichiers produits, prochaines étapes précises), et le relire après un compactage. Sous `fonce` ou
+`phrase-magique`, leur fichier de bord en tient lieu : un seul fichier.
 
 ### 7. Récurrence
 
@@ -238,7 +237,7 @@ proposer de la planifier en tâche récurrente.
 ## Prompt worker
 
 ```
-Tu es un worker. Une seule tâche, un seul output.
+Tu es un worker. Une seule tâche, une sortie par unité.
 
 CONTEXTE MINIMAL :
 <3-5 lignes max>
@@ -247,34 +246,35 @@ TÂCHE :
 <action atomique unique>
 
 ENTRÉE :
-<input précis : URL, chemin absolu, ID…>
+<une ligne par unité : id + URL, chemin absolu…>
 
 CONTRAINTES :
 - N'écris/modifie aucun fichier hors de <dossier autorisé>.
 - Gros output → écris-le dans <dossier>/out_<id>.<ext> et retourne seulement son chemin.
 - Aucun arbitrage : si c'est ambigu, retourne AMBIGUOUS sans deviner.
-- N'utilise que ces outils : <liste minimale>.
+- N'utilise que ces outils : <liste minimale>. Aucun envoi ni publication, sauf si la TÂCHE le demande.
 
-OUTPUT (format strict, et rien d'autre) :
-{
+OUTPUT (format strict, un objet par unité, et rien d'autre) :
+[{
+  "id": "<id de l'unité>",
   "status": "SUCCESS" | "FAILURE" | "AMBIGUOUS",
   "data": <résultat OU chemin du fichier produit>,
   "error": <null, ou string si FAILURE/AMBIGUOUS>
-}
+}]
 ```
 
 ---
 
 ## Plafonds déterministes
 
-Une consigne se contourne, un plafond non. Sur Claude Code et l'Agent SDK — version
-**2.1.217 ou plus récente** (revérifié le 2026-12-08 dans la doc de Claude Code), mettre à jour un SDK épinglé avant de le pointer sur ce
-modèle :
+Une consigne se contourne, un plafond non. Il faut Claude Code ou un Agent SDK en version
+**2.1.217 ou plus récente** (revérifié le 24/12/2026) : mettre d'abord à jour un SDK épinglé plus ancien.
 
 - `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` — profondeur de spawn (un sous-agent qui en
   lance un autre). Défaut 3 ; `1` interdit l'imbrication.
-- `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` — nombre de workers simultanés (défaut : au moins 20) ; c'est le vrai
-  garde-fou de la taille des vagues, plus fiable que la consigne « 5 à 10 ».
+- `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` — nombre de workers simultanés (défaut : 64) ; c'est
+  le vrai garde-fou de la taille des vagues, plus fiable que la consigne « 5 à 10 ». Il ne compte pas les
+  agents de `Workflow`, réglés par `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` (défaut : 16).
 - `max_budget_usd` (option du SDK ; `--max-budget-usd` avec `claude -p`) — plafond de dépense de la tâche.
 
 Sur un lot facturé, les poser **avant** la première vague, pas après avoir vu la note.
@@ -284,28 +284,19 @@ Sur un lot facturé, les poser **avant** la première vague, pas après avoir vu
 Si l'essentiel du travail prévu tient dans un seul étage, le signaler **une fois**,
 en une ligne, sans insister :
 
-- **Claude Code** : `/model sonnet` (ou `opus`) et `/effort` change le fil principal immédiatement.
+- **Claude Code** : `/effort` d'abord, qui garde le cache ; `/model sonnet` (ou `opus`) fait
+  relire toute la conversation au plein tarif. La skill ne peut pas le faire elle-même.
 - **Cowork** : le modèle se choisit au lancement de la tâche — il faut en relancer une.
 
 ---
 
 ## Exemples (illustratifs — le pattern marche dans tout contexte)
 
-**Forme A** — « Reformate ce CSV de 400 lignes en JSON groupé par catégorie. »
-→ `sonnet` effort `low` + `general-purpose`, brief avec chemin absolu et schéma de sortie, contrôle du retour sur 3 lignes au hasard.
+**Forme A** — « Lis ces 40 comptes rendus et sors toutes les échéances en JSON. »
+→ `sonnet` effort `low` + `Explore`, brief avec chemins absolus et schéma de sortie, contrôle du retour sur 3 lignes au hasard. (Reformater un CSV de 400 lignes : un script, sans sous-agent.)
 
 **Forme B** — « Parallélise un audit on-page sur ces 12 pages et sors les 3 problèmes communs. »
-→ N = 12, une vague de 8 puis le reste, worker `sonnet` effort `low` + `Explore` (fetch, extraction title/meta/Hn/word count/canonical/schema → JSON). Pilot sur 3. Synthèse par l'orchestrateur : patterns récurrents, top 3 priorisés.
+→ N = 12, 4 workers `sonnet` effort `low` + `Explore`, 3 pages chacun (fetch, extraction title/meta/Hn/word count/canonical/schema → JSON). Pilot : le premier worker seul, inspecté, puis les 3 autres. Synthèse par l'orchestrateur : patterns récurrents, top 3 priorisés.
 
 **Forme B avec jugement** — « Worker pool pour qualifier ces 25 candidats : nom/email/tél/diplôme + score de match. »
-→ N = 25, vagues de 8, worker `sonnet` (scoring) + grille fournie en entrée, output `out_<id>.json`. Pilot sur 3. Orchestrateur : CSV fusionné trié par score.
-
----
-
-## Auto-contrôle
-
-- Ai-je essayé de **baisser l'effort** avant de router quoi que ce soit ?
-- Ai-je classé l'étage **avant** de commencer, plutôt qu'après ?
-- Suis-je au-dessus du plancher, ou en train de payer un routage pour rien ?
-- Le brief tient-il debout **sans** la conversation ?
-- Ai-je regardé les retours avant de livrer (échantillon, couverture, statuts) ?
+→ N = 25, 5 workers `sonnet` (scoring) de 5 candidats + grille fournie en entrée, output `out_<id>.json`. Pilot : le premier worker seul. Orchestrateur : CSV fusionné trié par score.

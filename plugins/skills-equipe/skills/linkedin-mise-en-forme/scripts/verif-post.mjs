@@ -25,6 +25,9 @@
 //             --dossier <dossier>    dossier des livrables (sinon LIVRABLES_LINKEDIN_DIR, sinon
 //                                    ~/OneDrive/Documents/GitHub/livrables-Claude-Agency/linkedin)
 //             --sans-precedent       ne mesure pas la regle de variete
+//             --n8n api              variete contre les posts reellement publies ou programmes (table n8n), et non
+//                                    contre les fichiers, dont certains n'ont jamais ete programmes. Table
+//                                    illisible : avertissement, puis les fichiers.
 //             --offre <url>             exception « offre » : les chiffres de la page d'offre citee ne demandent
 //                                    pas de « (source : ...) » ; exige la ligne « Page d'offre : <url> » dans le
 //                                    .md voisin du brouillon (voir controlerOffre)
@@ -40,8 +43,9 @@ import { basename, join } from "node:path";
 import { enGras, ACCENTUE, verifierTexte, lireNomsPropres, controlerOffre, LIMITES_PAR_COMPTE } from "./lib.mjs";
 import { lireCorpsFichier, resoudrePrecedent, compteDepuisNom } from "./precedent.mjs";
 import { dossierLivrables } from "../../../lib/livrables.mjs";
+import { lireTable, precedentsTable } from "./n8n-api.mjs";
 
-const OPTIONS_AVEC_VALEUR = ["--precedent", "--compte", "--dossier", "--noms-propres", "--offre"];
+const OPTIONS_AVEC_VALEUR = ["--precedent", "--compte", "--dossier", "--noms-propres", "--offre", "--n8n"];
 const brut = process.argv.slice(2);
 const options = {};
 const positionnels = [];
@@ -87,11 +91,31 @@ const corps = lireCorpsFichier(arg);
 
 let precedent;
 let precedents;
+if (options.n8n && options.n8n !== "api") { console.error("usage : --n8n api"); process.exit(1); }
+async function precedentsEnDirect() {
+  const compte = options.compte || compteDepuisNom(arg);
+  if (!compte) return [];
+  try {
+    const { lignes } = await lireTable();
+    return precedentsTable(lignes, { compte, corps, jour: basename(arg).match(/^\d{4}-\d{2}-\d{2}/)?.[0] });
+  } catch (e) {
+    console.log(`AVERTISSEMENT : table n8n illisible (${e.message}) : variete mesuree sur les fichiers`);
+    return [];
+  }
+}
 const aLaMain = options.precedent || precedentPositionnel;
 if (aLaMain) {
   precedent = lireCorpsFichier(aLaMain);
   console.log(`Post precedent (donne a la main) : ${aLaMain}`);
 } else if (!options.sansPrecedent) {
+  const directs = options.n8n ? await precedentsEnDirect() : [];
+  if (directs.length) {
+    precedents = directs.map((p) => p.texte);
+    precedent = precedents[0];
+    console.log(`Posts compares (${directs.length}, table n8n) : ${directs.map((p) => `${p.date} ${p.heure} « ${[...p.texte.split("\n")[0]].slice(0, 50).join("")} »`).join(" ; ")}`);
+  }
+}
+if (!aLaMain && !options.sansPrecedent && precedent === undefined) {
   const r = await resoudrePrecedent({
     brouillon: arg, compte: options.compte, dossier: options.dossier,
   });

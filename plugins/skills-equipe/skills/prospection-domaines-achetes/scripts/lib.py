@@ -7,7 +7,7 @@ CTX = ssl.create_default_context(); CTX.check_hostname = False; CTX.verify_mode 
 FREE = ("gmail.com", "hotmail.com", "hotmail.fr", "outlook.com", "outlook.fr", "yahoo.fr", "yahoo.com", "orange.fr", "wanadoo.fr", "free.fr", "sfr.fr", "laposte.net", "icloud.com", "live.fr", "proton.me", "protonmail.com", "me.com", "msn.com", "bbox.fr", "neuf.fr", "gmx.fr", "gmx.com", "ymail.com")
 RELAY = ("contact.gandi.net", "spamfree.bookmyname.com", "privacyprotected.domains", "whoisprivacyprotect.com", "withheldforprivacy.com", "privacy", "whoisproxy", "anonymi", "o-w-o.info", "domainsbyproxy")
 GENERIC = ("contact", "info", "infos", "hello", "bonjour", "admin", "direction", "accueil", "commercial", "domaine", "domaines", "domain", "domains", "dns", "hostmaster", "webmaster", "technique", "support", "compta", "comptabilite", "facturation", "it", "noc", "secretariat", "gestion", "web", "mail", "office", "administratif")
-PARK = re.compile(r"parking|parked|domaine (a|à) vendre|domain (is )?for sale|en construction|coming soon|bient(o|ô)t|site en cours|under construction|default (web )?page|page par d(e|é)faut|f(e|é)licitations|congratulations|welcome to nginx|apache2|plesk|cpanel|index of|sedo|dan\.com|afternic", re.I)
+PARK = re.compile(r"parking|parked|domaine (a|à) vendre|domain (is )?for sale|en construction|coming soon|bient(o|ô)t|site en cours|under construction|default (web )?page|page par d(e|é)faut|f(e|é)licitations|congratulations|welcome to nginx|apache2|plesk|cpanel|index of|sedo|dan\.com|afternic|domain ist bereits registriert", re.I)
 
 
 def notion_token():

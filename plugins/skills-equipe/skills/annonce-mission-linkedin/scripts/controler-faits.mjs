@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 // Usage : node scripts/controler-faits.mjs <document.docx> <NN.final.txt> [NN.commentaire.txt] [--fait "texte"]...
 // Controle par script que les FAITS d'une annonce sont recopies mot pour mot du .docx :
-// - chaque --fait (TJM, duree, lieu, rythme, demarrage, environnement) est dans le .docx ET dans l'annonce ;
-// - chaque URL et chaque montant en euros de l'annonce (et du commentaire) existe dans le .docx.
+// - chaque --fait (duree, lieu, rythme, demarrage, environnement) est dans le .docx ET dans l'annonce ;
+// - chaque URL et chaque montant en euros de l'annonce (et du commentaire) existe dans le .docx, sauf le tarif
+//   fixe de toutes les annonces (decision 7 de SKILL.md).
 // Sortie 0 si aucun ecart, 1 sinon (un ecart par ligne).
 import { readFileSync } from "node:fs";
 import { texteDocx, normaliser } from "./docx.mjs";
+import { TARIF } from "./controler-annonce.mjs";
 
 const URL = /https?:\/\/[^\s)>\]]+/g;
 const MONTANT = /\d[\d  .]*\s?€/g;
 const sansPonctFinale = (u) => u.replace(/[.,;:!?]+$/, "");
 const compact = (s) => s.replace(/\s/g, "");
+const TARIF_FIXE = compact(TARIF).match(/^\d+€/)[0];
 
 export function ecarts(docx, annonce, faits = []) {
   const d = normaliser(docx), a = normaliser(annonce), dc = compact(d);
@@ -20,7 +23,7 @@ export function ecarts(docx, annonce, faits = []) {
     if (!a.includes(f)) out.push(`fait absent de l'annonce : "${f}"`);
   }
   for (const u of new Set((a.match(URL) || []).map(sansPonctFinale))) if (!d.includes(u)) out.push(`URL absente du .docx : ${u}`);
-  for (const m of new Set((a.match(MONTANT) || []).map((x) => compact(x)))) if (!dc.includes(m)) out.push(`montant absent du .docx : ${m}`);
+  for (const m of new Set((a.match(MONTANT) || []).map((x) => compact(x)))) if (m !== TARIF_FIXE && !dc.includes(m)) out.push(`montant absent du .docx : ${m}`);
   return out;
 }
 

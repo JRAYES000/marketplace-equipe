@@ -1,6 +1,6 @@
 ---
 name: email-prospection
-description: "Rédige un e-mail de prospection à froid qui obtient une réponse : partenariat, demande de lien ou article sponsorisé (netlinking), pitch presse, proposition à un média, un blog ou un annuaire. Ordre imposé par Julien : accroche qui interpelle, offre irrésistible, une seule question pour répondre. Vente à froid : accroche frontale sur ce que le prospect perd, ton sec, aucune phrase de présentation. Moins de 125 mots, puis passe humanizer et mise en forme message-outlook. Couvre aussi l'envoi en série par Warmbly (gras, signature sans image, test). Se déclenche pour « rédige un mail de prospection », « cold mailing », « campagne Warmbly », « pitch ce média », « demande de lien », « mail de partenariat », « rends ce mail plus percutant ». Pas pour une réponse à un client ou un collègue (message-outlook seule), ni un post de réseau social."
+description: "Rédige un e-mail de prospection à froid court, qui obtient une réponse : vente, partenariat, demande de lien ou article sponsorisé, pitch presse. À utiliser quand Julien veut écrire, raccourcir ou relancer un premier contact, pour un seul destinataire ou en série par Warmbly : « rédige un mail de prospection », « cold mailing », « campagne Warmbly », « pitch ce média », « demande de lien », « demande leurs tarifs », « mail de partenariat », « rends ce mail plus percutant ». Ordre imposé par Julien : accroche, offre, une seule question ; en vente, accroche frontale sur ce que le prospect perd. 125 mots au plus. Pas pour une réponse à un client ou un collègue (message-outlook), ni un post de réseau social."
 ---
 
 # E-mail de prospection à froid
@@ -8,8 +8,14 @@ description: "Rédige un e-mail de prospection à froid qui obtient une réponse
 Le destinataire lit l'objet et les deux premières lignes (l'aperçu de sa boîte), puis décide en
 cinq secondes. Tout le message sert cette décision.
 
-Cette skill dit **quoi écrire**. La forme Outlook (HTML inline, presse-papiers) vient de
-`message-outlook`, la chasse aux tics IA de `humanizer` (mode embarqué). Charger les deux.
+Cette skill dit **quoi écrire**. Charger avec elle :
+
+- `humanizer` (mode embarqué), toujours, sur le texte fini ;
+- `message-outlook`, pour un mail isolé, à coller ou à déposer en brouillon. Inutile pour Warmbly ;
+- [references/warmbly.md](references/warmbly.md), avant de charger ou régler une campagne.
+
+`cold-email` et `email-marketing-bible` donnent d'autres longueurs et d'autres structures : ne pas
+les charger pour écrire, sauf si Julien les demande. Chargées, c'est cette page qui l'emporte.
 
 ## Avant d'écrire
 
@@ -34,41 +40,52 @@ Cette skill dit **quoi écrire**. La forme Outlook (HTML inline, presse-papiers)
 | 6. Question | Une seule, qui se répond en un mot : « Je vous l'envoie ? Un "oui" suffit. » | 1 phrase |
 | Signature | Nom, structure, site | 3 lignes |
 
-**Corps : 125 mots au plus** (75 à 125 obtiennent le plus de réponses), lisible sans défiler sur
-mobile. Plus long : couper.
+**Corps : 125 mots au plus**, dès le premier jet, lisible sans défiler sur mobile. C'est un plafond,
+pas une cible : aucune longueur minimale. Supprimer toute phrase dont l'absence ne change rien pour
+le lecteur.
 
 Ce qui ne passe pas : une première ligne qui parle de nous (« Je suis… », « Nous sommes… ») ou de
-notre produit. La présentation vient en troisième, jamais avant l'accroche (en vente à froid, elle
-disparaît : section suivante). Un pitch en ouverture
+notre produit. La présentation vient en troisième, jamais avant l'accroche. Un pitch en ouverture
 fait chuter les réponses (Gong, jusqu'à −57 %, chiffre de vendeur, indicatif).
 
-## Vente à froid : l'accroche frontale (décisions de Julien, 18/12/2026)
+**Signataire et boîte** : ceux du `CLAUDE.md` du projet. École Naturo : jamais « Julien Rayes »
+(Julien, 23/12/2026) ; les signatures admises y sont listées.
 
-Pour un mail qui vend un service à une entreprise qui ne nous connaît pas (campagnes « Domaines »
-de Claude Agency). Le tableau ci-dessus reste celui d'une demande de partenariat ou de lien.
+## Vente à froid : l'accroche frontale (décisions de Julien, 18, 23 et 24/12/2026)
 
-- **La première phrase interrompt.** Elle affirme, sans nuance, ce que le prospect perd, avec un
-  détail qui n'appartient qu'à lui : « Quelqu'un qui tape "un coach sportif à Mouans-Sartoux"
-  sur Google n'a aucune chance de vous trouver. » C'est la phrase la plus importante du mail :
-  l'écrire en premier, la réécrire en dernier.
-- **Jamais « J'ai lu votre site » en ouverture** : c'est la marque du mail généré. La preuve
-  qu'on a regardé vient en deuxième ligne, en une phrase sèche : « J'ai regardé tmcoaching06.fr :
-  coaching en studio à Mouans-Sartoux, diplôme BPJEPS. Personne ne le voit. »
-- **Aucune phrase de présentation dans le corps** : ni « Je suis Julien Rayes, de… », ni preuve
-  tirée d'une autre activité. La signature dit qui écrit.
-- **Ton** : vouvoiement, phrases courtes et sèches, un peu familier et un peu agressif (« on
-  crame son budget pour rien », « j'appelle ça de l'escroquerie », « pas de demandes de clients,
-  pas de facture »). Une opinion assumée par mail. Pas de tutoiement.
-- **Pas de puces** dans ce format : cinq ou six paragraphes d'une ou deux phrases, un seul
-  passage en gras (la promesse de paiement au résultat).
+Pour un mail qui vend un service à une entreprise qui ne nous connaît pas. Le tableau ci-dessus
+reste celui d'une demande de partenariat ou de lien. Les lots « Domaines » et « Naturo » ont leurs propres
+gabarits, présentation, longueur et question comprises : `prospection-domaines-achetes` et
+`prospection-naturopathes` font foi.
+
+1. **La première phrase interrompt.** Elle affirme, sans nuance, ce que le prospect perd, avec un
+   détail qui n'appartient qu'à lui : « Quelqu'un qui tape "un coach sportif à <ville>" sur Google
+   n'a aucune chance de vous trouver. » C'est la phrase la plus importante du mail : l'écrire en
+   premier, la réécrire en dernier.
+2. **Le constat** prouve qu'on a regardé, en une phrase sèche : « J'ai regardé <domaine> : coaching
+   en studio, diplôme BPJEPS. Personne ne le voit. » Jamais « J'ai lu votre site » en ouverture :
+   c'est la marque du mail généré.
+3. **Qui écrit, en une phrase** : « Je suis le fondateur de Claude Agency. On reprend vos
+   campagnes. » On assume de vendre. Pas de preuve tirée d'une autre activité.
+4. **La promesse**, seul passage en gras : un engagement sur le résultat (« pas de demandes de
+   clients, pas de facture »), validé par Julien.
+5. **La question** propose un montant ou un constat (« Vous voulez savoir combien vous perdez
+   chaque mois ? ») ou un document qui présente l'offre (« Je vous envoie le programme ? »). Jamais
+   la liste des corrections ni la méthode : il s'en servirait sans nous. Jamais une question dont il
+   n'a pas la réponse.
+
+- **Ton** : vouvoiement, phrases courtes et sèches, un peu familier et un peu agressif, adressées à
+  lui et sans nuance (« Vos campagnes sont mal réglées et vous cramez votre budget pour rien », Julien, 24/12 ;
+  « j'appelle ça de l'escroquerie »). Une opinion assumée par mail. Pas de tutoiement.
+- **Forme** : cinq ou six paragraphes d'une ou deux phrases, sans puces. 125 mots au plus,
+  mention d'origine de l'adresse comprise. Repère : les deux mails validés par Julien le 24/12 font
+  79 et 119 mots.
 - **Objet dans le même ton**, 3 à 6 mots : « Google ne vous connaît pas », « Vos clients sont
   chez vos concurrents ».
-- **100 à 125 mots**, mention d'origine de l'adresse comprise.
 - **Une affirmation non vérifiée se signale à Julien avant l'envoi** (« ChatGPT cite trois noms,
   pas le vôtre » n'est vrai que si la question a été posée). Lui seul décide de l'assumer.
 
-Mesure du 18/12/2026, lot « Domaines Test 2 » : trois variantes de 116 à 133 mots. Aucun taux de
-réponse encore : ces règles sont un choix de Julien, pas un résultat.
+Ce ton est un choix de Julien, pas un résultat mesuré.
 
 ## L'offre irrésistible
 
@@ -77,7 +94,9 @@ Elle lève toutes les objections avant qu'il les formule :
 - **Le travail est fait** : texte écrit, relu, prêt à publier ; données ou tableau prêts à
   intégrer ; interview écrite d'un expert ; mise à jour d'un article daté.
 - **L'argent est clair** quand il y en a : montant HT, mode et moment du paiement (« par virement,
-  le jour de la mise en ligne »). Jamais de « tarif à discuter » : un chiffre.
+  le jour de la mise en ligne »). Jamais de « tarif à discuter » : un chiffre. Exception, quand
+  Julien préfère demander le prix à l'éditeur : la question porte alors sur son tarif HT, la durée
+  du lien et son attribut, sans annoncer notre budget.
 - **Le risque est nul pour lui** : il garde le dernier mot, modifie ce qu'il veut, ne publie pas
   si le texte ne lui plaît pas.
 - **Aucun effort** : il relit et publie, c'est tout.
@@ -87,7 +106,7 @@ Règles :
 - **Ne promettre que ce qui existe ou que Julien a validé** : disponibilité d'un expert, code
   promo, accès gratuit, délai de livraison. Demander avant de l'écrire.
 - **Argent seulement sur décision explicite de Julien.** Le prix vient de la grille du projet
-  (École Naturo : `netlinking-ecole-naturo`, `references/prix-reference.md`).
+  (École Naturo : fichier `prix-reference.md` de la skill `netlinking-ecole-naturo`).
 - **Lien payé** : suivre la règle en vigueur de la skill netlinking du projet (attribut, ancre).
   École Naturo au 21/11/2026 : dofollow par défaut, jamais d'ancre exacte, mention « article
   sponsorisé » (obligation légale d'identifier une publicité), lien gardé 12 mois.
@@ -101,7 +120,8 @@ Règles :
   disposition », « un rapide échange de 15 minutes », « n'hésitez pas », « suite à », « J'ai lu votre site » en
   ouverture.
 - Demande de rendez-vous ou d'appel au premier message : une question d'intérêt (« ça vous
-  intéresse ? », « je vous l'envoie ? ») répond mieux à froid.
+  intéresse ? », « je vous l'envoie ? ») répond mieux à froid. Proposer d'envoyer quelque chose fait
+  le mieux (0,27 % de réponses positives contre 0,11 % pour un rendez-vous, Sales.co).
 - Plusieurs demandes ou plusieurs questions. Paragraphes de plus de deux phrases.
 - Superlatifs sur nous. Faits inventés pour faire concret, y compris sur ses lecteurs
   (« beaucoup de vos lectrices… ») : écrire ce qu'on a vu, pas ce qu'on suppose.
@@ -116,9 +136,11 @@ symptôme) : s'accrocher à son sujet, pas à sa promesse.
 
 ## Livraison
 
-- Brouillon en HTML `message-outlook`, avec un cadre interne non collé : destinataire et source
-  de l'adresse, objet, article d'accroche avec URL et date, cible et ancre, prix et prix max,
-  points à vérifier.
+- Mail isolé : brouillon en HTML `message-outlook`, avec un cadre interne non collé (destinataire
+  et source de l'adresse, objet, points à vérifier ; pour un lien : article d'accroche avec URL et
+  date, cible et ancre, prix et prix max).
+- **Vente ou envoi en série, dernière ligne** : la vraie origine de l'adresse et comment s'opposer
+  (« Adresse prise sur votre site. Répondez "stop" pour arrêter. »).
 - Lot : un gabarit unique par script, une accroche et un « pourquoi lui » écrits à la main par
   site, puis un récapitulatif HTML de tous les messages pour relecture d'un coup.
 - Contrôle avant de rendre, par script : aucun tiret cadratin, aucune formule bannie, aucun mot
@@ -126,50 +148,44 @@ symptôme) : s'accrocher à son sujet, pas à sa promesse.
 - **Ne jamais envoyer ni remplir de formulaire sans l'accord explicite de Julien.** Montrer les
   messages, attendre le oui.
 
-## Envoi en série par Warmbly (décisions de Julien, 26/11/2026)
+## Envoi en série par Warmbly (décisions de Julien, 26/11 et 21/12/2026)
 
-Pour un lot de contacts chargé dans Warmbly (CLI `warmbly`, clé d'API de l'espace dans un
-fichier hors dépôt, jamais affichée). La délivrabilité passe avant l'esthétique.
+La délivrabilité passe avant l'esthétique. Réglages, commandes et pièges :
+[references/warmbly.md](references/warmbly.md), à lire avant de toucher à une campagne.
 
-- **Gras par défaut**, sans que Julien le redemande : 3 ou 4 mots ou groupes de mots par mail,
-  ceux qui portent la promesse (gratuit, durée, livrable, le choix à faire). Jamais une phrase
-  entière de politesse, jamais l'accroche personnalisée. Balise `<b>` dans `body_html`, et la
-  même version sans balise dans `body_plain`.
-- **HTML léger** : campagne avec `text_only=false`, suivi des ouvertures et des clics coupé.
-  Du texte, des `<div>` et du gras. Ni image, ni logo, ni couleur de fond, ni bouton, ni tableau.
-- **Pas de logo ni d'image dans la signature** : une image fait basculer un mail à froid vers
-  « Promotions » ou le courrier indésirable, et beaucoup de messageries la bloquent. Signature
-  en texte : nom en gras, domaine, une ligne de statut en gris. Si Julien redemande un logo,
-  rappeler ce coût avant de le poser.
-- **Pas de lien au premier mail** quand Julien choisit la question finale (« On vous envoie le
-  lien ? ») : le lien part à ceux qui répondent.
-- **La signature est celle de la boîte** (`mailbox edit`, `signature_plain` et `signature_html`,
-  `signature_sync` à `true`, sinon elle n'est pas ajoutée en HTML). Ne pas la répéter dans le
-  corps : Warmbly l'ajoute après.
-- **Ligne de désinscription** : Warmbly en ajoute une après la signature (anglais par défaut).
-  Le texte se règle dans le tableau de bord, Settings > Sending > Unsubscribe > Wording ; par
-  campagne, Settings > Deliverability > Opt-out line (« Nothing » quand le corps porte déjà la
-  mention). `settings edit` et `campaign set-advanced` ne modifient pas ce texte (essayé le 26/11).
-- **Variables** : syntaxe Go, `{{.FirstName}}`, et `{{.nom_du_champ}}` pour un champ
-  personnalisé du contact. Accroche et objet propres à chaque contact se rangent en champs
-  personnalisés (`accroche`, `objet`), un champ `lot` sert à bâtir le segment.
-- **Dernière phrase du corps** : comment s'opposer (« Répondez "stop" et nous les supprimons »).
-  Ne jamais écrire que des coordonnées viennent de France Travail, ne jamais parler du CPF
-  (règle de Julien du 16/12/2026). Ne citer aucune donnée de santé ou de handicap.
-- **Toujours un test avant de rendre** : `campaign test <id> --mailbox … --to <adresse de
-  Julien> --contact <id>`, puis lire le mail reçu (corps, signature, mention, onglet d'arrivée).
-  Le contrôle avant envoi de Warmbly ne montre pas ces ajouts.
+- **Gras par défaut**, sans que Julien le redemande : 3 ou 4 mots ou groupes de mots par mail, ceux
+  qui portent la promesse (la promesse seule en vente à froid). Jamais l'accroche personnalisée ni
+  une phrase de politesse.
+- **Du texte et du gras, rien d'autre** : ni image, ni logo, ni couleur de fond, ni bouton, ni tableau, ni suivi des
+  ouvertures ou des clics. Si Julien redemande un logo en signature, rappeler d'abord ce que ça
+  coûte : le mail bascule vers « Promotions » ou le courrier indésirable.
+- **Pas de lien au premier mail** quand la question finale propose de l'envoyer : il part à ceux qui
+  répondent. Jamais de lien cliquable dans la signature.
+- **En-tête de désinscription coupé** (`unsubscribe_header: false`) : actif, il a envoyé 6 mails
+  sur 6 dans « Promotions » ; coupé, 20 sur 20 dans « Principale » (essais du 21/12/2026). La ligne
+  « stop » du corps le remplace.
+- **Interdits** (16/12/2026) : écrire que des coordonnées viennent de France Travail, parler du CPF,
+  citer une donnée de santé ou de handicap.
+- **Jamais la boîte principale d'une activité** : seulement les domaines secondaires.
+- **Toujours un test reçu et relu** avant de rendre : corps, signature, mention, onglet d'arrivée.
 - **La campagne reste en `draft`** : `campaign start` seulement sur l'accord explicite de Julien.
 
 ## Relance
 
-Une seule, 7 jours après, sans réponse : deux phrases, même offre, objet repris avec « Re : ».
-Après, on arrête.
+Une seule, 7 jours après, sans réponse : deux phrases, même offre, un fait ou un angle de plus que
+le premier mail. Après, on arrête.
 
-## Sources (relevées le 21/11/2026)
+« Re : » seulement si elle part dans le même fil (étape 2 de la même campagne, ou réponse à notre
+propre mail). Autre campagne ou autre boîte : objet neuf. Google classe un faux « Re : » parmi les
+objets trompeurs.
 
-Longueur, accroche, question finale : [Overloop](https://overloop.com/blog/whats-the-best-email-length-for-sales-outreach),
-[Gong](https://www.gong.io/blog/cold-email-stats), [Lavender](https://lavender.ai/blog/sales-email-frameworks),
-[lemlist](https://www.lemlist.com/fr/blog/cold-email-copywriting). Démarchage de blogs (montant et
-conditions annoncés, pas de contrôle éditorial) : [Seer Interactive](https://www.seerinteractive.com/insights/good-bad-blogger-outreach-examples),
+## Sources (relevées le 24/12/2026)
+
+Règles : [Google](https://support.google.com/mail/answer/81126),
+[CNIL](https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique). Longueur :
+[Sales.co](https://sales.co/research/how-long-should-a-cold-email-be),
+[Instantly](https://instantly.ai/cold-email-benchmark-report-2026). Question finale :
+[Sales.co](https://sales.co/research/cold-email-call-to-action). Pitch en ouverture :
+[Gong](https://www.gong.io/blog/does-cold-email-even-work-any-more-heres-what-the-data-says).
+Démarchage de blogs : [Seer Interactive](https://www.seerinteractive.com/insights/good-bad-blogger-outreach-examples),
 [G2](https://learn.g2.com/blog-outreach). Chiffres de vendeurs : des tendances, pas des lois.

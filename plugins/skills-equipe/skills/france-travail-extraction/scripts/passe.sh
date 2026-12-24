@@ -9,7 +9,7 @@
 #   bash passe.sh reprendre
 #       passe coupee en route (delai de commande) : repart du dernier tour, puis finit comme extraire.
 #   bash passe.sh cloturer
-#       lot, Notion, relecture, compte, passe notee, CV effaces, puis la passe suivante.
+#       lot, Notion, relecture, compte, passe notee, CV effaces, puis la passe suivante (Ecole seulement).
 #       Options transmises a « routine.js suivante » : --cible N --taille N --parmi "a;b"
 #   bash passe.sh abandonner  lot arrete avant « cloturer » : CV et fichiers de travail effaces, rien d'ecrit
 #   bash passe.sh filtres     profils sautes avant tout CV, avec la regle (avant « cloturer »)
@@ -147,19 +147,24 @@ elif [ "$CMD" = cloturer ]; then
   node "$W/assembler.js" lot --choix "$TW/choix.json" --requete "$REQ" --date "$AUJ" --sortie "$TW/lot.json" "$TW/cv.tsv" | cut -c1-260
   [ "${PIPESTATUS[0]}" -eq 0 ] || arret "lot refuse, rien ecrit : corriger choix.json puis relancer" 2
   node "$W/notion.js" publier "$TW/lot.json" | tee "$T/publier.txt"; C=${PIPESTATUS[0]}
+  # v11.25 : « cloturer » relance apres un code 2 ou 3 trouve ses propres fiches « deja en base ». Le bilan garde
+  # la premiere liste de doublons, sinon la passe comptait 0 fiche et sa requete sortait 14 jours.
+  [ -f "$T/publier-1.txt" ] || { grep -qE '^lot=|INDISPONIBLE' "$T/publier.txt" && cp "$T/publier.txt" "$T/publier-1.txt"; }
   [ "$C" -eq 0 ] || arret "publication Notion, code $C : les fichiers de la passe restent en place" "$C"
   node -e '
     const fs=require("fs"),[,t,w]=process.argv,R=require(w+"/routine.js"),att=R.attente(),r=f=>fs.readFileSync(t+"/"+f,"utf8");
-    const p=JSON.parse(r("passe.json")),lot=JSON.parse(r("lot.json")),txt=r("publier.txt"),n=s=>(s||"").trim();
+    const p=JSON.parse(r("passe.json")),lot=JSON.parse(r("lot.json")),txt=r("publier-1.txt"),n=s=>(s||"").trim();
     const hors=new Set([...txt.matchAll(/^  doublon retire : (.*?) \((?:deja en base|deux fois)/gm)].map(m=>m[1]));
     const ecrits=lot.filter(o=>!hors.has([o.Nom,o.Prenom].filter(Boolean).join(" ")));
     const pl=ecrits.filter(o=>R.complete(o));
     const q={date:p.date,requete:p.requete,cv:p.cv,fiches:ecrits.length,entrees:pl.filter(o=>!R.enAttente(o,att)).length,messagerie_en_attente:pl.filter(o=>R.enAttente(o,att)).length,avec_email:ecrits.filter(o=>n(o.Email)).length,parcourus:p.parcourus,sans_cv:p.sans_cv,filtres:p.filtres,secondes_extraction:p.secondes_extraction};
     fs.writeFileSync(t+"/note.json",JSON.stringify(q));
   ' "$TW" "$W" || arret "bilan de la passe" 1
-  node "$W/routine.js" passe "$(cat "$T/note.json")"
+  # v11.25 : sous un profil, rien pour la routine de l'Ecole (une passe mdc comptait dans ses 14 passes du jour).
+  if [ -n "${FT_PROJET:-}" ]; then echo "passe faite : $(cat "$T/note.json")"
+  else node "$W/routine.js" passe "$(cat "$T/note.json")"; fi
   effacer || echo "ATTENTION : des CV restent sur le PC, relancer passe.sh abandonner"
-  echo "suivante : $(node "$W/routine.js" suivante "$AUJ" "$@")"
+  [ -n "${FT_PROJET:-}" ] || echo "suivante : $(node "$W/routine.js" suivante "$AUJ" "$@")"
 else
   sed -n '2,21p' "$0"; exit 1
 fi

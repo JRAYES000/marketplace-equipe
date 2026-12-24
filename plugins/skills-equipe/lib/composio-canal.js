@@ -16,7 +16,9 @@
  *  - julien-partners passe sur le canal REST direct ("ak_",
  *    backend.composio.dev/api/v3.1) avec connected_account_id explicite :
  *    seule connexion LinkedIn au statut ACTIVE trouvee sur le projet "ak_"
- *    (ca_vn1-dhh8VcYf, contact@claudepartners.fr).
+ *    (ca_vn1-dhh8VcYf, contact@claudepartners.fr). FERME depuis le 04/12/2026
+ *    (profil restreint definitivement par LinkedIn) : resoudreRoutage le
+ *    refuse ; l'entree reste pour nommer le compte a partir de son URN.
  *
  * Ne pas ajouter ou deplacer un compte ici sans avoir verifie sa connexion
  * reelle sur le canal vise (GET /api/v3/connected_accounts pour REST,
@@ -29,6 +31,7 @@ const ROUTAGE_COMPTES = Object.freeze({
     authorUrn: 'urn:li:person:aFqu-W7ClW',
   }),
   'julien-partners': Object.freeze({
+    fermeLe: '04/12/2026',
     canal: 'rest',
     authorUrn: 'urn:li:person:ZvLHybJZhj',
     connectedAccountId: 'ca_vn1-dhh8VcYf',
@@ -96,10 +99,13 @@ function resoudreRoutage(compte) {
   const routage = ROUTAGE_COMPTES[compte];
   if (!routage) {
     throw new Error(
-      `Compte Composio inconnu : "${compte}". Comptes geres : ${Object.keys(ROUTAGE_COMPTES).join(', ')}. ` +
+      `Compte Composio inconnu : "${compte}". Comptes geres : ${Object.keys(ROUTAGE_COMPTES).filter((c) => !ROUTAGE_COMPTES[c].fermeLe).join(', ')}. ` +
       'Ajouter une entree dans ROUTAGE_COMPTES (plugins/skills-equipe/lib/composio-canal.js) ' +
       'seulement apres verification reelle de la connexion sur le canal vise.'
     );
+  }
+  if (routage.fermeLe) {
+    throw new Error(`Compte "${compte}" ferme par LinkedIn, retire le ${routage.fermeLe} : aucun appel Composio pour lui.`);
   }
   return routage;
 }

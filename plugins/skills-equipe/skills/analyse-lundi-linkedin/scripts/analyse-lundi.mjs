@@ -12,9 +12,10 @@ import { join } from 'node:path';
 import { parisVersUtc, utcVersParis } from './lib/calendrier.mjs';
 import { analyserTout, fusionnerReleves, lireCsvBuffer } from './lib/lundi.mjs';
 import { rendreRapport } from './lib/rapport.mjs';
-import { DOSSIER_TEST, lireArguments } from './lib/chemins.mjs';
+import { DOSSIER_TEST, aideSiDemandee, lireArguments } from './lib/chemins.mjs';
 import { lireHeureServeur } from './lib/heure.mjs';
 
+aideSiDemandee(process.argv.slice(2), 'Usage : node analyse-lundi.mjs [--plan calendrier.json] [--buffer releve.csv] [--sortie dossier] [--date AAAA-MM-JJ] [--maintenant ISO] [--a-blanc]');
 const a = lireArguments(process.argv.slice(2));
 const fichierPlan = a.plan || join(DOSSIER_TEST, 'calendrier.json');
 if (!existsSync(fichierPlan)) {

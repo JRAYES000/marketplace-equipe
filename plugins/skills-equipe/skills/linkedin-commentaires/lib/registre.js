@@ -5,16 +5,17 @@
  * faire respecter "5 par jour maximum" et "jamais deux fois la meme personne
  * le meme jour" (brief section 6) d'un lancement de la skill a l'autre.
  *
- * Stocke dans data/registre-commentaires.json (gitignore, comme le reste de
- * data/ dans ce paquet -- donnees d'usage reel, pas du code). Format :
+ * Stocke dans registre-commentaires.json, hors du depot (dossier choisi par
+ * lib/chemin-donnees.js -- donnees d'usage reel, pas du code). Format :
  *   { "<compte>": [ { "date": "AAAA-MM-JJ", "auteurCible": "...", "postId": "..." }, ... ] }
  */
 
 const fs = require('fs');
 const path = require('path');
 const { resoudreCompteParUrn } = require('../../../lib/composio-canal');
+const { cheminDonnees } = require('./chemin-donnees');
 
-const CHEMIN_PAR_DEFAUT = path.join(__dirname, '..', 'data', 'registre-commentaires.json');
+const CHEMIN_PAR_DEFAUT = cheminDonnees('registre-commentaires.json');
 
 /**
  * Audit adversarial du 15/09/2026 (sous-agent dédié) : un registre corrompu

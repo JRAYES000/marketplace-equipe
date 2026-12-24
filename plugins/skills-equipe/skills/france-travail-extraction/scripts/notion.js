@@ -196,7 +196,7 @@ function valider(lot) {
     }
     if (!o.Nom) die('ligne ' + i + ' : Nom absent');
     if (!o.Requete) die('ligne ' + i + ' : Requete absente');
-    if (!o.Note) die('ligne ' + i + ' : Note vide (jamais vide, voir SKILL.md Phase 5)');
+    if (!o.Note) die('ligne ' + i + ' : Note vide (jamais vide, voir references/pas-a-pas.md, Phase 5)');
     o.Statut = o.Statut || 'A importer';
     if (o.Statut === 'Ecarte') die('ligne ' + i + ' : jamais d ecriture en statut Ecarte (voir SKILL.md)');
     if (!STATUTS.includes(o.Statut)) die('ligne ' + i + ' : Statut invalide');

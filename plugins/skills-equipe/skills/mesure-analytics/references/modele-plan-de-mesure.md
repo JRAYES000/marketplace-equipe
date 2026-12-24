@@ -7,12 +7,12 @@ de chaque changement. Chaque ligne d'état porte sa date de vérification.
 
 | Outil | Identifiant | Accès |
 |---|---|---|
-| Google Tag Manager | `GTM-…` | |
+| Google Tag Manager | `GTM-…` ou « aucun, balise Google dans le code » | |
 | GA4 (flux web) | `G-…` | |
 | Google Ads (compte) | `…-…-…` ; balise `AW-…` | |
 | Clarity | | |
 | Pixel Meta | | |
-| Bandeau de consentement | | |
+| Bandeau de consentement | (« aucun » est un état normal) | |
 
 ## Chaîne
 
@@ -21,8 +21,8 @@ construit un aperçu sans balises.
 
 ## Événements
 
-| Événement `dataLayer` | Poussé par (fichier) | Moment | Envoyé à (GA4 / Ads / Meta) | Décision servie | Vérifié le |
-|---|---|---|---|---|---|
+| Événement `dataLayer` | Poussé par (fichier) | Moment | Envoyé à (GA4 / Ads / Meta) | Clé GA4 | Décision servie | Vérifié le |
+|---|---|---|---|---|---|---|
 
 ## Conversions Google Ads
 

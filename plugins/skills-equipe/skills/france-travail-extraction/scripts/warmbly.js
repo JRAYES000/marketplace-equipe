@@ -119,7 +119,7 @@ const REQUIS = (process.env.FT_WARMBLY_REQUIS || '').split(',').map(s => s.trim(
 const manque = f => REQUIS.filter(k => !String(f[k] || '').trim());
 (async () => {
   if (process.argv[2] !== 'importer') die('usage : node warmbly.js importer [--sec]');
-  if (!PROJET) die('FT_PROJET absent : l import Warmbly est reserve a un projet declare (voir SKILL.md, « Profils »)');
+  if (!PROJET) die('FT_PROJET absent : l import Warmbly est reserve a un projet declare (voir references/profils.md)');
   if (!DB) die('NOTION_DB_FT absent : jamais d import depuis la base par defaut');
   if (!TOKEN) die('NOTION_TOKEN_FT absent de l environnement : lancer charger-secrets.sh');
   if (!ESPACE) die('FT_WARMBLY_ESPACE absent (nom exact de l espace Warmbly attendu)');

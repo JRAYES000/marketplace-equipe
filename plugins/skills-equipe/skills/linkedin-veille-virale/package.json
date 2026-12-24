@@ -1,11 +1,12 @@
 {
   "name": "linkedin-veille-virale",
   "private": true,
-  "version": "0.6.0",
-  "description": "Veille des comptes suivis (Apify) et publication d'un post recycle/inspire (Composio)",
+  "version": "0.7.0",
+  "description": "Veille des comptes suivis (GetAnyAPI) et programmation d'un post inspire (workflow n8n 38)",
   "type": "commonjs",
   "scripts": {
     "test": "node --test",
+    "relever": "node relever.js",
     "dry-run": "node dry-run.js"
   }
 }

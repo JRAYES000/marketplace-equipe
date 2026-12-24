@@ -325,7 +325,10 @@ function construireDocument(compte, diapos) {
   const diapositives = diapos
     .map((diapo, index) => injecterDiapo(blocDiapo, diapo, index, { total: diapos.length }))
     .join('\n');
-  return `${entete}${diapositives}${pied}`;
+  // Titre du document : lu par les lecteurs d'ecran et affiche par les lecteurs PDF quand un
+  // membre telecharge le carrousel (sinon "Slide carrousel — ..." du gabarit).
+  const enteteTitree = entete.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${echapperHtml(titreDepuisDiapos(diapos))}</title>`);
+  return `${enteteTitree}${diapositives}${pied}`;
 }
 
 const TITRE_LONGUEUR_MAX = 80;
@@ -476,6 +479,9 @@ async function genererPdf({ compte, diapos, sortie }) {
       width: '1080px',
       height: '1350px',
       printBackground: true,
+      // PDF balise (titres, paragraphes, listes, langue) : LinkedIn n'offre aucun champ de
+      // description pour un document, le telechargement du PDF est la seule voie accessible.
+      tagged: true,
       margin: { top: '0px', bottom: '0px', left: '0px', right: '0px' },
     });
 

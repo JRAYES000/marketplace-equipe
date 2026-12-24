@@ -1,6 +1,6 @@
 # Routine quotidienne de l'École
 
-Sorti de `SKILL.md` le 21/12/2026. **Depuis la v11.22** : la tâche lance `passe.sh` ; après chaque passe, `routine.js suivante` choisit la requête d'après les entrées en campagne par CV mesurées. Une bonne requête repasse (la suite de sa liste, 4 passes par jour au plus), une requête sous 0,08 entrée par CV sort pour la journée. `routine-passes.json` est tenu par `passe.sh cloturer`, plus par Claude.
+Sorti de `SKILL.md` le 21/12/2026. **Depuis la v11.22** : la tâche lance `passe.sh` ; après chaque passe, `routine.js suivante` choisit la requête d'après les entrées en campagne par CV mesurées. Une bonne requête repasse (la suite de sa liste, 4 passes par jour au plus), une requête sous 0,08 entrée par CV sort, puis a droit à une passe d'essai 14 jours après, quand les autres sont épuisées (v11.25). `routine-passes.json` est tenu par `passe.sh cloturer`, plus par Claude.
 
 - **Messageries en attente** : `messageries_en_attente` de `routine/requetes.json` (début de domaine). Ces adresses sont écrites dans Notion, mais ne comptent pas dans la cible : n8n 43 les garde hors campagne. Liste vide = plus aucune messagerie en attente.
 - **Sauter un jour** : `node scripts/routine.js pause AAAA-MM-JJ`. La garde rend le code 10 ce jour-là, la routine repart seule le lendemain. Réglage propre au poste.

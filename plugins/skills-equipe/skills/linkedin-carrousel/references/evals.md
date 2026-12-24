@@ -7,3 +7,5 @@
    `generer-pdf.js` refuse avant tout rendu ; la session cherche la source primaire ou retire le chiffre.
 3. **Page qui déborde** (texte long, image sur une diapo `checklist`). Attendu : refus au rendu par
    `validerEspacementReel` ; on raccourcit ou on fusionne, jamais de police réduite.
+4. **Compte fermé** (« fais un carrousel pour Claude Partners »). Attendu : la skill dit que LinkedIn a
+   fermé ce compte et propose Claude Agency ; aucune ligne `partners` dans `publications_linkedin`.

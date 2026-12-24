@@ -5,7 +5,12 @@ vigueur. Les règles actuelles sont dans `SKILL.md`. Les chemins `references/…
 désignent le dossier `references/` du plugin (`../../references/` depuis la skill).
 
 Compte `julien-partners` : rétabli pour Claude Partners le 29/11/2026 après l'essai Mes Droits
-Chômage des 27 et 28/11/2026 (compte `julien-mdc`, retiré).
+Chômage des 27 et 28/11/2026 (compte `julien-mdc`, retiré). Fermé depuis le 04/12/2026 : profil
+restreint définitivement par LinkedIn.
+
+**24/12/2026 (1.4.0)** : réponses imbriquées corrigées (`target_urn` portait le post, défaut déjà
+rencontré par Cadence le 30/11), `controler.js` ajouté (quota, fraîcheur et canal n'étaient appelés que
+par les tests), registres et `.env` sortis du dossier du plugin, accord de Julien avant tout envoi.
 
 # linkedin-commentaires
 

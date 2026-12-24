@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.24.0'
+  version: '11.25.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'Mesures et incidents des passes réelles : hors de ce dépôt public, dans JRAYES000/claude-config (privé), docs/marketplace-equipe/journal-france-travail.md. En cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -51,10 +51,10 @@ seule base de la skill. Pour École Naturo, ces profils servent au recrutement d
 
 Trois questions en un seul appel, sauf si Julien ou le prompt de `lancer-lot.ps1` y a déjà répondu :
 
-1. **Requête.** Elle pèse plus que tout sur le rendement. Entrées en campagne pour 10 CV, mesurées en
-   décembre 2026 : « massage bien-être » 7, « professeur de yoga » et « praticienne bien-être » 6,
-   « formation réflexologie » et « aromathérapie » 3 à 4, « formation nutrition » 3, « phytothérapie » 2,
-   « Formation sophrologie » et « infirmière reconversion » 1.
+1. **Requête.** Elle pèse plus que tout sur le rendement, et elle s'use à mesure que sa liste est parcourue.
+   Entrées en campagne pour 10 CV, du 21 au 24/12/2026 : « massage bien-être » 7, puis 5, 4 et 3 trois jours
+   plus tard ; « professeur de yoga » et « praticienne bien-être » 5 à 7 ; réflexologie, phytothérapie et
+   auxiliaire vétérinaire 1 à 2 ; aromathérapie, nutrition, sophrologie et requêtes « reconversion », 1 au plus.
 2. **Nombre de nouveaux candidats avec CV.** Les profils connus et sans CV ne comptent pas.
 3. **Filtres** : « Disponibilité immédiate » + « Profil mis à jour < 3 mois » par défaut, sans lieu.
 
@@ -89,7 +89,16 @@ Première passe d'une requête, ou filtre modifié : `passe.sh filtres` montre l
 règle. Un bon profil sauté → corriger `filtres.json`, le dire.
 
 **2. Trier et écrire** `<dossier d'état>/passe/choix.json` (chemin exact donné par le script), avec
-**seulement les profils gardés**, règles plus bas.
+**seulement les profils gardés**, règles plus bas. Relire d'abord sur le CV toute adresse marquée
+« A RELIRE » ou presque égale au nom à une lettre près (la lecture optique se trompe d'une lettre), toutes en
+un appel, avec les noms de fichier donnés par la revue :
+
+```bash
+bash "<skill>/scripts/relire-cv.sh" "Document (3).pdf" "Document (17).pdf"
+```
+
+Une seule adresse, entière : c'est le texte du CV, elle fait foi. Rien, adresse signalée « recolle » ou plusieurs :
+ouvrir l'image (effacée avec les CV). Adresse corrigée : `Email`, forme longue. Toujours illisible : `!motif`.
 
 **3. Clôturer** :
 
@@ -100,10 +109,11 @@ bash "<skill>/scripts/passe.sh" cloturer --cible <N> --taille 40
 Écriture et relecture Notion, passe notée, CV et fichiers effacés définitivement, puis la ligne
 `suivante` : `fini: true` = arrêter, sinon la requête à lancer ensuite. `lot` refusé (code 2) : rien
 n'est écrit, corriger `choix.json` et relancer. Code 3 : Notion en panne, fiches gardées en file
-d'attente ; le dire en première ligne, une seule reprise (`notion.js reprendre`) après quelques minutes.
-Avant de clôturer, relire sur le CV toute adresse marquée « A RELIRE » ou presque égale au nom à une lettre
-près (`Email` corrigé dans `choix.json`, forme longue) : la lecture optique se trompe d'une lettre.
-**Ne jamais annoncer un lot écrit sans la ligne `relu=N attendu=N`.**
+d'attente ; le dire en première ligne, une seule reprise (`notion.js reprendre`) après quelques minutes. Réussie :
+relancer `cloturer`, qui note la passe et efface les CV. Encore 3 : `passe.sh abandonner`, la file reste.
+« publication Notion, code 2 » : relecture fausse ; compter par `notion.js verifier <AAAA-MM-JJ> "<requête>"`, puis
+relancer `cloturer` une fois (rien ne s'écrit en double).
+**Ne jamais annoncer un lot écrit sans la ligne `relu=N attendu=N`, ou ce compte s'il égale l'attendu.**
 
 **Fin du lot**, même après un échec (passe non clôturée : `passe.sh abandonner` d'abord) : `node "<skill>/scripts/navigateur.js" arreter`.
 
@@ -153,9 +163,12 @@ Clé = `pag` de la revue. Une ligne par profil, trois formes :
 1. **Avec email** : Fonction, Metier, Objet, fait lu, sujet de la relance. Le script ajoute « : c'est ce
    que j'ai lu sur votre profil France Travail. Il y a des métiers où ces compétences font l'essentiel du
    travail. » et « Je vous ai écrit la semaine dernière à propos de … ».
-2. **Lead douteux** : `!motif`. La fiche est écrite sans entrer en campagne : ligne `A RELIRE` de la revue
-   (email sans rapport avec le nom, domaine incomplet, recollé), appariement incertain, profil qui ne dit
-   rien de concret. Jamais d'accroche générique pour remplir.
+2. **Lead douteux** : `!motif`. La fiche est écrite sans entrer en campagne : adresse encore douteuse après
+   relecture, `[ordre …]` avec une adresse sans rapport avec le nom, profil qui ne dit rien de concret.
+   Jamais d'accroche générique pour remplir. **`[nom …]` sans « A RELIRE » n'est pas douteux**, même si
+   l'adresse ne ressemble pas au nom : le CV est bien le sien. Deux exceptions : l'écart d'une lettre se relit
+   (étape 2), et les coordonnées d'une école ou d'un employeur (un « CV » peut être un diplôme) se vident, forme
+   longue sans les trois textes : `"Email": "", "Telephone": "", "HorsCampagne": "adresse d'une école"`. Un hors-cible n'a pas de ligne, pas un `!`.
 3. **Sans email** : Fonction et Metier. La fiche sert au dédoublonnage.
 
 Forme longue si besoin, dont profil anonyme identifié par `scripts/nom-du-cv.sh <fichier.pdf>` :
@@ -165,7 +178,7 @@ Forme longue si besoin, dont profil anonyme identifié par `scripts/nom-du-cv.sh
 - **Metier** (métier d'origine) : `I` Infirmiere (IDE, puéricultrice), `P` Preparatrice en pharmacie,
   `S` Aide-soignante, `E` Estheticienne, `V` Auxiliaire de vie (AES, AMP, aide à domicile), `B` Vente bio
   ou parapharmacie, `A` Autre soin ou bien-etre (tout le reste, pharmacienne comprise).
-- **Objet** : 40 caractères au plus, minuscules, sans point, repris du profil.
+- **Objet** : 40 caractères au plus, sinon tout le lot est refusé (viser 30) ; minuscules, sans point, repris du profil.
 - **Fait lu** : une phrase concrète en « vous » (années de métier, projet, mots de la personne), sans
   point final. Accroche complète : 320 caractères au plus. Ne pas nommer la naturopathie. Projet arrêté
   ailleurs : le reconnaître dans un texte complet.

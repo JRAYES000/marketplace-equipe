@@ -9,7 +9,7 @@
  *   node etat.js [compte]
  *
  * Limite assumee, pour ne rien inventer : ce script lit uniquement le
- * registre reel (data/registre-commentaires.json) et reglages-comptes.json.
+ * registre reel (chemin : lib/chemin-donnees.js) et reglages-comptes.json.
  * Il ne sait pas combien de temps s'est ecoule depuis le dernier PASSAGE de
  * la skill (par opposition au dernier commentaire publie) -- aucune trace de
  * "derniere execution" n'est tenue independamment des publications reelles.
@@ -32,7 +32,7 @@ function etatPourCompte(compte, config, maintenant = new Date()) {
   lignes.push(
     derniere
       ? `Dernier commentaire publie pour ${compte} : le ${derniere.date} (aupres de "${derniere.auteurCible}").`
-      : `Aucun commentaire jamais publie pour ${compte} (registre vide).`
+      : `Aucun commentaire au registre de ce poste pour ${compte} (ne prouve pas qu'aucun n'est parti d'ailleurs).`
   );
   lignes.push(
     `Aujourd'hui (${aujourdhui}) : ${entreesAujourdhui.length}/${QUOTA_MAX_PAR_JOUR} commentaires deja publies pour ${compte}, ${Math.max(0, QUOTA_MAX_PAR_JOUR - entreesAujourdhui.length)} restants.`
@@ -65,6 +65,10 @@ function main() {
       continue;
     }
     console.log(`-- ${compte} --`);
+    if (config.canal_publication_reel !== true) {
+      console.log('Compte ferme (canal_publication_reel: false dans reglages-comptes.json) : ne rien preparer.\n');
+      continue;
+    }
     for (const ligne of etatPourCompte(compte, config)) {
       console.log(ligne);
     }

@@ -40,6 +40,13 @@ test('"partagez-si" (tiret) et "partagez : si" (ponctuation) toujours refuses --
   assert.throws(() => validerInterdits('Un vrai post. partagez : si vous etes d\'accord.'), /partagez si/);
 });
 
+test('« Commente MOT-CLÉ » refuse ; « commente » suivi d\'un mot ordinaire passe', () => {
+  for (const fin of ["Commente GUIDE et je te l'envoie.", 'Commentez « guide » pour le recevoir.', 'Commente **GUIDE** pour le recevoir.']) {
+    assert.throws(() => validerInterdits(`Un vrai post. ${fin}`), /MOT-CLÉ/);
+  }
+  assert.doesNotThrow(() => validerInterdits('Un vrai post. Un client commente chaque facture.'));
+});
+
 test('un texte qui contient reellement "commentez" et "oui" sans lien entre eux n\'est pas refuse a tort', () => {
   // Garde-fou contre un faux positif du correctif ci-dessus : la normalisation ne doit
   // pas refuser un texte qui n'a jamais forme la sequence "commentezoui" une fois compacte.

@@ -2,7 +2,7 @@
 
 Sorti de `SKILL.md` le 21/12/2026 (v11.22). À lire dès qu'un lot vise `mdc` ou `agency`.
 
-Avec `passe.sh`, charger le profil dans la même commande : `set -a; . "<skill>/profils/mdc.env"; set +a; bash "<skill>/scripts/passe.sh" extraire …`, puis pareil devant `cloturer`. `passe.sh` ne propose alors pas de requête suivante. L'import Warmbly se lance après `cloturer`, qui efface le jeton : relancer `charger-secrets.sh` avant.
+Avec `passe.sh`, charger le profil dans la même commande : `set -a; . "<skill>/profils/mdc.env"; set +a; bash "<skill>/scripts/passe.sh" extraire …`, puis pareil devant `cloturer`. `passe.sh` ne propose alors pas de requête suivante et ne note rien dans la routine de l'École. L'import Warmbly se lance après `cloturer`, qui efface le jeton : relancer `charger-secrets.sh` avant.
 
 Sans profil, la skill travaille pour l'École : base et dossier local historiques. Un autre
 projet se déclare par son fichier `profils/<projet>.env`, chargé **en tête de chaque commande
@@ -23,9 +23,9 @@ d'attente Notion, hors-cible et téléchargements ne se mélangent jamais avec c
 
 Sous un profil, quatre choses changent ; le reste du run est identique :
 
-- **Pertinence (Phase 4)** : la cible est celle que Julien donne en Phase 0. Les règles de
+- **Pertinence** : la cible est celle que Julien donne avant le lot. Les règles de
   l'École (naturopathie, bien-être animal) ne s'appliquent pas.
-- **Textes de l'Email 1 (Phase 4)**, si le profil pose `FT_WARMBLY_REQUIS=objet,accroche`
+- **Textes de l'Email 1**, si le profil pose `FT_WARMBLY_REQUIS=objet,accroche`
   (profil `mdc`) : chaque profil gardé **avec email** reçoit dans `choix.json` un `Objet` et une
   `Accroche`, rédigés par Claude. Le modèle Warmbly les insère tels quels (objet du mail ;
   « Je vous écris car <accroche> », depuis le 23/12/2026). Sans eux, l'e-mail part sans objet
@@ -49,7 +49,7 @@ Sous un profil, quatre choses changent ; le reste du run est identique :
   - Contrôles : `assembler.js lot` refuse le lot (rien écrit) si une fiche avec email n'a pas ses
     deux textes, dépasse un plafond ou contient une accolade ; `warmbly.js importer` laisse
     « A importer » toute fiche sans ces textes (ligne `sans texte`, compteur `sans_texte=`).
-- **Import Warmbly (fin de Phase 5)**, automatique, sans confirmation (CLI `warmbly` absente :
+- **Import Warmbly (après `cloturer`)**, automatique, sans confirmation (CLI `warmbly` absente :
   `warmbly_windows_amd64.zip` des releases de `warmbly/warmbly`, dans `~/.local/bin`) :
   `node "<skill>/scripts/warmbly.js" importer`. Il crée dans l'espace Warmbly du profil un contact
   par fiche `A importer` qui a un e-mail, puis passe la fiche en `Importe Warmbly`. Il refuse de
@@ -71,7 +71,7 @@ Sous un profil, quatre choses changent ; le reste du run est identique :
   des adresses à la main (« Re-verify ») : la sonde intégrée repasse des adresses `valides` en
   `inconnues`. Tout autre profil : aucune campagne n'est créée ni lancée, tout envoi se demande
   à Julien (exception : les requêtes « développeur full stack », « développeur IA », « data scientist » et « machine learning » du profil `agency`, voir le tableau).
-- **Récapitulatif (Phase 6)** : le lien de la base du profil, pas celui de l'École, et la ligne de
+- **Compte rendu** : le lien de la base du profil, pas celui de l'École, et la ligne de
   l'import Warmbly.
 
 Nouveau profil : copier `profils/mdc.env`, dupliquer la base (vide) avec le statut

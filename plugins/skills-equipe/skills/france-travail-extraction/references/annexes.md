@@ -11,7 +11,7 @@ Mesuré le 04/10/2026 sur le profil Playwright `~/.chrome-claude` :
   journal de juin (« Playwright bloque sur l'OTP ») date d'avant cet enrôlement.
 - **La session ne survit pas à la fermeture du navigateur** : ses cookies (`JSESSIONID_CVRECHERCHE`,
   `idtkes`) sont des cookies de session. Le navigateur Playwright se relance avec chaque
-  session Claude, donc Julien retape son mot de passe à chaque run. Elle est aussi tombée une fois
+  session Claude, donc chaque run se reconnecte : seul, si le mot de passe est prérempli (v11.13). Elle est aussi tombée une fois
   sans cause identifiée, alors qu'elle a tenu plus de 9 min sans activité le même jour.
 - **Pas d'onglet visible à tenir.** Playwright lance Chrome avec
   `--disable-backgrounding-occluded-windows` et `--disable-renderer-backgrounding` : fenêtre
@@ -24,7 +24,7 @@ Mesuré le 04/10/2026 sur le profil Playwright `~/.chrome-claude` :
 **Chromium de Playwright, pas Chrome** (v10.6, 08/10/2026). Le serveur MCP est lancé avec
 `--browser chromium --user-data-dir ~/.chromium-claude` (dans `~/.claude.json`).
 `chromium` y devient le canal `chrome-for-testing` : le binaire de `ms-playwright/chromium-<rev>`,
-qui ne change qu'avec le paquet `@playwright/mcp` (épinglé). Avant, `--browser chrome` suivait
+qui ne change qu'avec le paquet `@playwright/mcp` (version installée, jamais `@latest`). Avant, `--browser chrome` suivait
 les mises à jour du Chrome de Julien, et Chrome 154 a planté à chaque téléchargement sur
 l'ancien profil `.chrome-claude` (gardé, inutilisé). Si le paquet MCP est mis à jour, réinstaller
 son navigateur : `node node_modules/playwright/cli.js install chromium` dans
@@ -55,9 +55,9 @@ s'obtient que par le CV téléchargé. Un candidat sans CV n'a donc pas d'email 
 
 | Symptôme | Cause et geste |
 |---|---|
-| Retour vers la page de connexion en plein run | session expirée (inactivité ou navigateur relancé) : relancer `ft-connexion.js`, Julien se reconnecte, puis `ft-extraction.js` reprend (le journal saute les profils déjà vus) |
+| Retour vers la page de connexion en plein run | session expirée (inactivité ou navigateur relancé) : relancer `ft-connexion.js` (il se reconnecte seul, sinon Julien), puis `ft-extraction.js` reprend (le journal saute les profils déjà vus) |
 | `Connection closed` au premier CV, le serveur Playwright redémarre | **Chrome plante sur le profil** à chaque téléchargement (rapports dans `~/.chrome-claude/Crashpad/reports`), et le serveur sort sur l'erreur. Vu le 04/10/2026 après un redémarrage de Claude Desktop, réglé en vidant l'historique de téléchargements du profil : `browser_close`, vérifier qu'aucun `chrome.exe` ne tourne sur `.chrome-claude`, copier `Default/History` en `.bak`, puis vider les tables `downloads`, `downloads_url_chains` et `downloads_slices` (sqlite3 en Python). Cause exacte non prouvée. La session France Travail a survécu au plantage : relancer `ft-connexion.js`, puis reprendre la recherche. **Récidive le 08/10/2026** (85 lignes accumulées en 4 jours, Chrome 154.0.8037.98) : reproduit hors France Travail par un téléchargement sur serveur local avec ce profil, absent avec un profil neuf ou sans `History` ; ni les préférences ni les 3 téléchargements interrompus n'y sont pour rien. **Piège** : un `History-journal` laissé par un plantage annule la purge à l'ouverture suivante. Contrôle qui tranche : rouvrir la base, `downloads` doit compter 0 et `History-journal` ne doit plus exister ; sinon refaire la purge (suivie d'un `VACUUM`). À refaire tous les 2-3 lots tant que la cause n'est pas levée |
-| « Browser is already in use for ~/.chromium-claude » | **Le profil Chromium ne sert qu'à une session Claude à la fois** (mesuré le 08/10/2026 : la fenêtre d'un lot fini, restée ouverte dans une session, a bloqué Playwright dans la routine). Fermer le navigateur en fin de lot (`browser_close`, après `nettoyer-cv.sh`, même après un échec). Bloqué : demander à Julien de fermer la fenêtre Chromium de l'autre session ; ne jamais tuer de processus |
+| « Browser is already in use for ~/.chromium-claude » | **Le profil Chromium ne sert qu'à une session Claude à la fois** (mesuré le 08/10/2026 : la fenêtre d'un lot fini, restée ouverte dans une session, a bloqué Playwright dans la routine). Fermer le navigateur en fin de lot, même après un échec (`navigateur.js arreter` ; `browser_close` si le lot passait par les outils MCP). Bloqué : demander à Julien de fermer la fenêtre Chromium de l'autre session ; ne jamais tuer de processus |
 | `ERREUR : ecouteur de telechargements absent` | le navigateur Playwright a été relancé : relancer `ft-connexion.js` |
 | `erreurs` non vide dans le retour d'un tour | un CV n'a pas pu être enregistré : le noter, il sortira `non recu` à la revue |
 | `cv_enregistres` = 0 alors que `telecharges` > 0 | écouteur branché sur un autre onglet : relancer `ft-connexion.js` |
@@ -93,8 +93,7 @@ annexe 2 habilite le gérant, Antoine Rayes, et tous les salariés de l'École.
 formations de l'École, les contacter pour présenter ces formations et les orienter vers
 l'emploi, et constituer la base de l'École.
 
-**Obligations**, à tenir hors du run, dans la base Notion (`SKILL.md`, section « Après
-l'extraction ») :
+**Obligations**, à tenir hors du run, dans la base Notion (`references/suivi.md`) :
 
 - informer chaque candidat, au premier contact, du responsable du traitement, de la finalité et
   de ses droits (art. 4.2) ;
@@ -138,7 +137,7 @@ Dans l'espace recruteur (à tenir à jour à chaque nouvelle recherche enregistr
 **Créées par le script (v11.22)** : `passe.sh` lance la recherche enregistrée qui porte la requête, ou la
 crée avec les deux filtres, abonnement décoché (`playwright.js nouvelle`). Le nom vient de la requête en
 ASCII, ou du champ `recherche` de `routine/requetes.json` quand il diffère. Piège du 21/12/2026 : la sortie
-de `navigateur.js` recopie, après « ### Ran Playwright code », le script exécuté ; y chercher un mot comme
+de `navigateur.js` recopie, après « ### Ran Playwright code », le script exécuté (jusqu'à Playwright MCP 0.0.86) ; y chercher un mot comme
 « introuvable » donne un faux positif (3 recherches créées en double, supprimées). Ne lire que ce qui précède.
 
 - « Auxiliaire veterinaire reconversion dispo immediate maj 3 mois » (créée le 24/12/2026, 269 résultats, filtre `ecole`) ;
@@ -158,8 +157,7 @@ de `navigateur.js` recopie, après « ### Ran Playwright code », le script exé
   immediate maj 3 mois », « Vendeuse magasin bio reconversion dispo immediate maj 3 mois » (créées le
   05/12/2026, abonnement décoché ; mots-clés « esthéticienne reconversion » (331 résultats),
   « auxiliaire de vie reconversion » (1 100), « vendeuse magasin bio reconversion » (41), mêmes deux
-  filtres). Reste à créer : « conseillère parapharmacie reconversion » (filtre `vente-bio`, 59
-  résultats le 06/12/2026).
+  filtres).
 - « Formation reflexologie dispo immediate maj 3 mois », « Massage bien-etre dispo immediate maj 3
   mois », « Aromatherapie dispo immediate maj 3 mois », « Phytotherapie dispo immediate maj 3 mois »
   (créées le 06/12/2026, abonnement décoché ; mots-clés « formation réflexologie » (1 036
@@ -189,11 +187,8 @@ de `navigateur.js` recopie, après « ### Ran Playwright code », le script exé
   cherchent un poste de diététicien (écartés, Julien 06/12/2026 : la règle « reste dans son
   métier » vaut aussi pour eux) et des élèves de BTS diététique. Gardés sur la seconde : coachs
   en nutrition et projets de formation en nutrition hors BTS.
-- Sondées le 06/12/2026 avec les deux filtres, pas encore enregistrées ni parcourues :
-  « auxiliaire de puériculture reconversion » (345), « médecines douces » (286), « auxiliaire
-  vétérinaire reconversion » (270), « diététicienne reconversion » (95), « praticienne bien-être »
-  (3 478), « formation nutrition » (9 936), « sage-femme reconversion » (7). « relation d'aide »
-  (119 064) est trop large.
+- Sondées le 06/12/2026 avec les deux filtres, jamais parcourues : « sage-femme reconversion » (7) ;
+  « relation d'aide » (119 064), trop large.
 
 Profil `mdc` :
 
@@ -231,9 +226,8 @@ Profil `agency` (formation Claude Code, base « Leads France Travail — Claude 
 **Poste neuf (portable, 12/12/2026).** Trois écarts avec le PC fixe, mesurés au premier lot :
 `npm install @playwright/mcp@0.0.82` dans `~/Claude/Tools/playwright-mcp` ; le Chromium installé
 sous `%LOCALAPPDATA%\ms-playwright` ne se lance pas depuis Claude Desktop (`spawn UNKNOWN`, dossier
-redirigé par l'appli) : l'installer et le lancer avec
-`PLAYWRIGHT_BROWSERS_PATH=~/Claude/Tools/playwright-mcp/browsers`, exporté avant chaque appel à
-`navigateur.js`. La page de
+redirigé par l'appli) : le copier dans `~/Claude/Tools/ms-playwright`, que les scripts prennent seuls
+(`references/pas-a-pas.md`, « Chromium introuvable »). La page de
 recherche vit dans un cadre : un script Playwright écrit à la main doit chercher le cadre qui
 porte `#lancerRechercheCv`, et `li.tag` couvre aussi les filtres (ne pas tout supprimer).
 

@@ -4,6 +4,7 @@ usage : python verifier-emails.py adresses.json verdicts.json
         adresses.json  liste JSON d'adresses (ou une adresse par ligne)
         verdicts.json  ecrit : {"adresse": "valid" | "invalid" | "catch-all" | "do_not_mail" | ...}
         verdicts.json.sources.json  ecrit : {"adresse": "Icypeas" | "ZeroBounce"}
+        verdicts.json.sous-statuts.json  ecrit : {"adresse": "role_based" | ...} (ZeroBounce ; role_based = contact@ qui existe)
         python verifier-emails.py --self-check
 
 N'affiche que des nombres et des couts, jamais une adresse.
@@ -56,7 +57,7 @@ def call(slug, args):
 def zb_rows(o):
     if isinstance(o, dict):
         if "address" in o and "status" in o:
-            yield str(o["address"]).lower(), str(o["status"]).lower()
+            yield str(o["address"]).lower(), str(o["status"]).lower(), str(o.get("sub_status") or "").lower()
         for v in o.values():
             yield from zb_rows(v)
     elif isinstance(o, list):
@@ -66,7 +67,7 @@ def zb_rows(o):
 
 def verify(emails, call=call):
     emails = sorted({e.strip().lower() for e in emails if "@" in e})
-    verdict, source, cost, paid = {}, {}, collections.Counter(), []
+    verdict, source, sub, cost, paid = {}, {}, {}, collections.Counter(), []
 
     def icypeas(e):
         if paid:
@@ -84,23 +85,25 @@ def verify(emails, call=call):
     for i in range(0, len(rest), 200):
         data, c = call("ZEROBOUNCE_BATCH_VALIDATE_EMAILS", {"email_batch": [{"email_address": e} for e in rest[i:i + 200]]})
         cost["ZeroBounce"] += c
-        for e, s in zb_rows(data):
+        for e, s, ss in zb_rows(data):
             if e in rest:
                 verdict[e], source[e] = s, "ZeroBounce"
-    return emails, verdict, source, cost, bool(paid)
+                if ss:
+                    sub[e] = ss
+    return emails, verdict, source, sub, cost, bool(paid)
 
 
 def self_check():
     def fake(slug, a):
         if slug.startswith("ICYPEAS"):
             return {"result": {"status": "FOUND" if a["email"].startswith("ok") else "NOT_FOUND"}}, price
-        return {"email_batch": [{"address": x["email_address"], "status": "invalid"} for x in a["email_batch"]]}, 0.0032
+        return {"email_batch": [{"address": x["email_address"], "status": "invalid", "sub_status": "role_based" if x["email_address"].startswith("contact") else ""} for x in a["email_batch"]]}, 0.0032
     price = 0.0
-    _, v, s, _, paid = verify(["OK@a.fr", "non@a.fr", "contact@a.fr", "vide"], fake)
+    _, v, s, sub, _, paid = verify(["OK@a.fr", "non@a.fr", "contact@a.fr", "vide"], fake)
     assert v == {"ok@a.fr": "valid", "non@a.fr": "invalid", "contact@a.fr": "invalid"} and not paid
-    assert s == {"ok@a.fr": "Icypeas", "non@a.fr": "ZeroBounce", "contact@a.fr": "ZeroBounce"}
+    assert s == {"ok@a.fr": "Icypeas", "non@a.fr": "ZeroBounce", "contact@a.fr": "ZeroBounce"} and sub == {"contact@a.fr": "role_based"}
     price = 0.019
-    _, v, s, _, paid = verify(["non%d@a.fr" % i for i in range(50)], fake)
+    _, v, s, _, _, paid = verify(["non%d@a.fr" % i for i in range(50)], fake)
     assert paid and len(v) == 50 and set(s.values()) == {"ZeroBounce"}
     print("self-check ok")
 
@@ -113,9 +116,10 @@ if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     raw = open(sys.argv[1], encoding="utf-8").read()
-    emails, verdict, source, cost, paid = verify(json.loads(raw) if raw.lstrip().startswith("[") else raw.splitlines())
+    emails, verdict, source, sub, cost, paid = verify(json.loads(raw) if raw.lstrip().startswith("[") else raw.splitlines())
     json.dump(verdict, open(sys.argv[2], "w", encoding="utf-8"))
     json.dump(source, open(sys.argv[2] + ".sources.json", "w", encoding="utf-8"))
+    json.dump(sub, open(sys.argv[2] + ".sous-statuts.json", "w", encoding="utf-8"))
     print("adresses:", len(emails), "| verdicts:", dict(collections.Counter(verdict.values())),
           "| par:", dict(collections.Counter(source.values())), "| cout $:", {k: round(v, 4) for k, v in cost.items()})
     if paid:

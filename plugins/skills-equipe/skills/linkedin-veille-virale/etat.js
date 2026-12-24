@@ -43,7 +43,12 @@ function postsAdaptesPrets(compte) {
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir)
-    .filter((f) => f.startsWith(compte) && f.endsWith('.commentary.txt'));
+    .filter((f) => f.startsWith(compte) && f.endsWith('.commentary.txt'))
+    // Un texte de plus de 30 jours n'est plus "pret" : le lot de septembre 2026 est deja traite.
+    .filter((f) => {
+      const jour = (f.match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+      return !jour || Date.now() - Date.parse(jour) <= 30 * 24 * 60 * 60 * 1000;
+    });
 }
 
 function etatPourCompte(compte, config) {
@@ -85,7 +90,7 @@ function etatPourCompte(compte, config) {
   lignes.push(
     `Quota hebdomadaire (semaine du ${debutSemaineISO(aujourdhui)}) : ` +
     `${entreesSemaine.length}/${QUOTA_MAX_PAR_SEMAINE} posts deja publies/programmes pour ${compte}, ` +
-    `${Math.max(0, QUOTA_MAX_PAR_SEMAINE - entreesSemaine.length)} restant(s) -- data/registre-veille.json.`
+    `${Math.max(0, QUOTA_MAX_PAR_SEMAINE - entreesSemaine.length)} restant(s) -- data/registre-veille.json, cette machine seulement ; "node relever.js --quota" compte dans la table n8n, sans frais.`
   );
 
   if (nbSurveilles === 0 && prets.length === 0) {
@@ -100,7 +105,7 @@ function etatPourCompte(compte, config) {
 
 function main() {
   const [, , compteDemande] = process.argv;
-  const comptes = compteDemande ? [compteDemande] : Object.keys(reglages);
+  const comptes = compteDemande ? [compteDemande] : Object.keys(reglages).filter((c) => !reglages[c].retire_le);
 
   for (const compte of comptes) {
     const config = reglages[compte];

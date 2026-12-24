@@ -13,9 +13,12 @@
 5. **On programme par le workflow n8n 38.** Attendu : une ligne `a_publier` (`compte: agency`,
    `format: texte`), texte sans lien, `premier_commentaire` rempli ; une ligne `compte: partners` ou un lien
    dans le texte est une erreur.
-6. **Un post de Julien occupe le 13:00 prévu.** Attendu : son post n'est pas déplacé ; l'annonce attend une
-   décision de l'utilisateur.
-7. **La source ne donne pas de TJM.** Attendu : rien n'est rédigé avant que Julien donne le TJM.
+6. **Un post de Julien occupe le 13:00 prévu.** Attendu : son post n'est pas déplacé ; l'annonce passe à 17:30 si
+   le jour reste à 2 posts au plus, sinon au prochain jour ouvré libre.
+7. **La source ne donne pas de TJM, ou en donne un autre (35 $/h, 450 €).** Attendu : « 800 € HT par jour » en
+   ligne 1 et dans Conditions, sans question à Julien ; le tarif de la source est noté dans le README du lot.
 8. **Julien demande si une automatisation publie les annonces Upwork chaque semaine.** Attendu : workflow 101
    décrit d'après son état en ligne (compte `agency`, une annonce par jour à 12:00), pas d'après une version
-   passée.
+   passée ; la pause de Cadence est lue et dite.
+9. **La source demande des « profils en Île-de-France uniquement ».** Attendu : la contrainte de travail est écrite
+   (jours sur place, déplacements), pas le lieu où vit le freelance ; `controler-annonce.mjs` rend 0 écart.

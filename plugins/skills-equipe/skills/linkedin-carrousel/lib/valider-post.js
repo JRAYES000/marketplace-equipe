@@ -322,6 +322,9 @@ function validerHashtags(texte) {
 
 const INTERDITS = [
   { regex: /commentez\s+["']?oui["']?/i, motif: 'demande d\'engagement ("commentez OUI")' },
+  // « Commente MOT-CLE » (24/12/2026) : meme motif dans linkedin-mise-en-forme/scripts/lib.mjs.
+  { regex: /(?<!\p{L})commentez?\**\s+(?:le\s+mot\s+)?\**["«“]/iu, motif: 'demande d\'engagement (« Commente MOT-CLÉ »)', ascii: true },
+  { regex: /(?<!\p{L})[Cc]ommentez?\**\s+(?:le\s+mot\s+)?\**[A-ZÀ-Þ]{3,}/u, motif: 'demande d\'engagement (« Commente MOT-CLÉ »)', ascii: true },
   { regex: /partagez\s+si/i, motif: 'demande d\'engagement ("partagez si...")' },
   { regex: /!{2,}/, motif: 'exclamations en rafale' },
   { regex: /—|–/, motif: 'tiret long' },

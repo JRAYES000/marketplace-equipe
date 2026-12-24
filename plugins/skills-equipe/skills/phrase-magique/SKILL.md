@@ -75,7 +75,7 @@ Partent les vrais choix : argent, engagement envers un tiers, public visé, goû
 
 ### Les critères et le fichier de bord
 
-**Critères de réussite : 2 à 4, binaires**, écrits **avant la première modification** : juste après les réponses ou, sans question, **en tête du premier message, avant même de lire les fichiers**. Deux endroits : un bloc « Critères » dans ce message, et le plan de la session si l'outil existe (`update_plan`, `TodoWrite`), avec une ligne « Vérifier : … » par critère, en toutes lettres. L'utilisateur ne voit que tes messages et ce plan : des critères posés en réflexion, ou promis (« je lis, puis je pose les critères »), n'existent pas pour lui. Ce bloc est du contenu, pas un préambule : une consigne « pas de préambule » ne le supprime pas. Un critère précisé ou ajouté après lecture se signale ; à la clôture, on n'en invente pas.
+**Critères de réussite : 2 à 4, binaires**, écrits **avant la première modification** : juste après les réponses ou, sans question, **en tête du premier message, avant même de lire les fichiers**. Deux endroits : un bloc « Critères » dans ce message, et le plan de la session si l'outil existe (`update_plan`, `TaskCreate`), avec une ligne « Vérifier : … » par critère, en toutes lettres. L'utilisateur ne voit que tes messages et ce plan : des critères posés en réflexion, ou promis (« je lis, puis je pose les critères »), n'existent pas pour lui. Ce bloc est du contenu, pas un préambule : une consigne « pas de préambule » ne le supprime pas. Un critère précisé ou ajouté après lecture se signale ; à la clôture, on n'en invente pas.
 
 > ✅ « s'ouvre sans débordement à 390 px » · « chaque chiffre porte une source datée »
 > ❌ « c'est agréable » · « c'est de qualité »

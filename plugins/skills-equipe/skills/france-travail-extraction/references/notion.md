@@ -24,7 +24,7 @@ une connexion), sinon l'API répond 404 `object_not_found`.
 
 `NOTION_DB_FT` vise une autre base ; `FT_PROJET` range file d'attente, hors-cible et
 téléchargements dans un dossier local à part. Les deux se posent par un profil
-(`SKILL.md`, « Profils »), jamais l'un sans l'autre : le 26/11/2026, `situer` lancé sur la base
+(`references/profils.md`), jamais l'un sans l'autre : le 26/11/2026, `situer` lancé sur la base
 Mes Droits Chômage sans `FT_PROJET` a rendu les 134 hors-cible de l'École.
 
 Base « Leads France Travail — Mes Droits Chômage » : `424e7fe5dbf8815dabbad0a4b3a00cfa`, sous

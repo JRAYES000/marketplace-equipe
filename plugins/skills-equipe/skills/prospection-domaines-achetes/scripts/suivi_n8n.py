@@ -20,10 +20,14 @@ Si la lettre de la campagne d'envoi n'est pas la « Variante » de la ligne, l'e
 Une ligne sort du suivi quand son statut quitte les trois ci-dessus (« Répondu », « Intéressé »…), ou
 30 jours après son envoi.
 
-Usage : python scripts/suivi_n8n.py [id du workflow à mettre à jour] [--essai]
+Usage : python scripts/suivi_n8n.py ID_DU_WORKFLOW [--essai]     met à jour et active (le 115 : 35ghm1SiwLNiILSn)
+        python scripts/suivi_n8n.py --creer [--essai]            crée un NOUVEAU workflow actif
+  Ce script écrit toujours dans n8n : ni essai à blanc, ni --self-check. Tout autre appel affiche ce mode d'emploi.
   --essai : tourne chaque minute, le temps d'un contrôle. Relancer sans l'option ensuite."""
 import json, os, sys, urllib.request
 sys.stdout.reconfigure(encoding="utf-8")
+_ids = [a for a in sys.argv[1:] if not a.startswith("--")]
+if set(a for a in sys.argv[1:] if a.startswith("--")) - {"--essai", "--creer"} or len(_ids) + ("--creer" in sys.argv) != 1: sys.exit(__doc__)
 
 N8N = "https://n8n.claudeagency.fr/api/v1"
 CLE = open(os.path.expanduser("~/.ssh/n8n_api_key.txt"), encoding="utf-8").read().strip()
@@ -203,7 +207,7 @@ nodes = [
                                                   "queryParameters": {"parameters": [{"name": "thread_id", "value": "={{ $json.fil }}"}, {"name": "limit", "value": "100"}]},
                                                   "options": {"timeout": 30000, **LOT(2000)}}, onError="continueRegularOutput", **REESSAIS),
     code("Dernier reçu", [1980, -200], DERNIER_RECU),
-    http("Message reçu", [2200, -200], C_WARMBLY, {**A_WARMBLY, "method": "GET", "url": "=" + WARMBLY + "/unibox/{{ encodeURIComponent($json.message) }}",
+    http("Message reçu", [2200, -200], C_WARMBLY, {**A_WARMBLY, "method": "GET", "url": "=" + WARMBLY + "/unibox/{{ encodeURIComponent($json.message) }}?mark_seen=false",
                                                    "options": {"timeout": 30000, **LOT(2000)}}, onError="continueRegularOutput", **REESSAIS),
     code("Texte de la réponse", [2420, -200], TEXTE),
     http("Classer (Claude Haiku)", [2640, -200], C_OPENROUTER, {

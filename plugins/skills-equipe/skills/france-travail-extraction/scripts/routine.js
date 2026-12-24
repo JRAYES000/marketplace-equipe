@@ -52,7 +52,7 @@ const PASSES_MAX = 8;
 const PASSES_JOUR = 14;         // plafond de « suivante », toutes requetes confondues
 const PASSES_PAR_REQUETE = 4;
 const DECLIN = 0.85;            // rendement attendu d'une passe de plus sur la meme requete le meme jour
-const PLANCHER = 0.08;          // moins de 3 entrees pour 40 CV : la requete sort pour la journee
+const PLANCHER = 0.08;          // moins de 3 entrees pour 40 CV : la requete sort, une passe d'essai 14 jours apres
 
 const jour = d => { const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
 const plusJours = (j, n) => { const d = new Date(j + 'T12:00:00'); d.setDate(d.getDate() + n); return jour(d); };
@@ -63,6 +63,14 @@ function parCv(r, vu) {
   if (typeof (vu || {}).entrees_par_cv === 'number') return vu.entrees_par_cv;
   const fiches = typeof (vu || {}).rendement === 'number' ? vu.rendement : (typeof r.rendement === 'number' ? r.rendement : 0.5);
   return fiches * PART_EMAIL;
+}
+
+// v11.25 (24/12/2026) : une mesure sous le plancher ne vaut que 14 jours. Avant, elle excluait la requete pour
+// toujours : « professeur de yoga », 0 entree le 23/12 sur des CV mal lus, ne revenait plus. Une passe d'essai,
+// apres toutes les autres, refait la mesure.
+function attenduDuJour(r, vu, aujourdhui) {
+  const n = parCv(r, vu);
+  return n < PLANCHER && vu && vu.dernier && plusJours(vu.dernier, SUSPENSION_JOURS) <= aujourdhui ? PLANCHER : n;
 }
 
 // Prochaine passe du jour. `faites` = routine-passes.json : [{ requete, cv, fiches, entrees }], dans l'ordre.
@@ -76,7 +84,7 @@ function suivante(requetes, etat, faites, aujourdhui, { cible = 100, taille = 40
     .filter(r => !(e[r.requete] && e[r.requete].suspendue_jusqu && e[r.requete].suspendue_jusqu > aujourdhui))
     .map(r => {
       const deja = faites.filter(p => p.requete === r.requete), der = deja[deja.length - 1];
-      if (!der) return { requete: r.requete, filtre: r.filtre, attendu: parCv(r, e[r.requete]) };
+      if (!der) return { requete: r.requete, filtre: r.filtre, attendu: attenduDuJour(r, e[r.requete], aujourdhui) };
       // Moins de la moitie des CV demandes : la liste est au bout.
       if (deja.length >= PASSES_PAR_REQUETE || der.cv < taille / 2) return null;
       return { requete: r.requete, filtre: r.filtre, attendu: (der.entrees || 0) / der.cv * DECLIN, reprise: deja.length };

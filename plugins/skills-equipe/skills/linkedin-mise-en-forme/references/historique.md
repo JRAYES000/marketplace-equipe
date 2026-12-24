@@ -8,7 +8,32 @@ Les règles en vigueur sont dans `SKILL.md`. Changements du 2026-11-21 : activat
 Compte `julien-partners` : profil `linkedin.com/in/julien-rayes-claude-partners`, rétabli pour
 Claude Partners le 29/11/2026 après l'essai Mes Droits Chômage des 27 et 28/11 (compte `julien-mdc`,
 retiré). Le 04/12/2026 : compte désactivé par LinkedIn, posts Partners de la file n8n annulés et
-repris sur Claude Agency.
+repris sur Claude Agency. Fermeture définitive constatée le 07/12/2026.
+
+## Changements du 24/12/2026
+
+- Variété : `posts-nouveaux/` est lu. Avant, un post de décembre était comparé à cinq posts d'octobre ;
+  rejoués ce jour-là, les neuf posts de session du 07 au 11/12 avaient le même schéma sans aucune alerte.
+- Variété, `--n8n api` : la comparaison se fait avec les posts de la table n8n. Dans `posts-nouveaux/`, six
+  brouillons datés du 08 au 21/12 n'ont jamais été programmés : pour le post du 21/12, quatre des cinq posts
+  comparés n'existaient pas en ligne.
+- Lien d'une annonce de mission : l'exception du 28/11/2026 (lien dans le texte) est annulée par Julien le
+  06/12/2026.
+- Dictionnaire installé seul dans `~/.cache/skills-equipe/` ; file n8n lue par `--n8n api`.
+- Plafond de 3 000 compté comme le workflow 38 (`texte.length`, gras posé).
+- Critère 7 : « Commente MOT-CLÉ » refusé, ici et dans `linkedin-carrousel/lib/valider-post.js` (portée en
+  chute depuis le 27/07/2026). Rejoué sur 159 textes des livrables : aucun nouveau refus.
+- Notes de maintenance sorties des pièges de `SKILL.md` : un gras dans une troisième police Unicode
+  (Double-Struck, Fraktur…) n'est ni compté ni signalé, à traiter seulement si un post réel l'utilise ; une
+  accroche dans une autre langue passe ; `linkedin-veille-virale` appelle ces critères par son pont
+  `lib/valider-mise-en-forme.js`, à retester après tout changement de `lib.mjs`. Cœur du contrôle avant
+  programmation : `scripts/regles-julien.mjs` (fonctions pures). Son ancienne option `--file`, encore prise si
+  `--n8n` manque, lit la file Buffer, périmée.
+- Repères de forme, études d'éditeurs d'outils (corrélations) : gras sans effet sur la portée (MagicPost,
+  1,2 M posts : à taille égale, 13 likes contre 12 sous 5 000 abonnés, 33 contre 33 de 5 à 50 000) ; emojis,
+  gain au premier et au deuxième seulement (MagicPost, 1,2 M ; AuthoredUp, 843 470) ; texte seul sous 400
+  caractères, −14 % à auteur égal (AuthoredUp, 709 195). JAWS épelle le gras Unicode, NVDA et VoiceOver le
+  sautent (A. Roselli, 20/11/2026).
 
 # LinkedIn — mise en forme
 

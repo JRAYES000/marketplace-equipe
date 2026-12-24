@@ -5,16 +5,19 @@
 //
 // Ordre de recherche (consigne de Julien du 29/09/2026, 22h08) :
 //   1. les .final.txt les plus recents DU COMPTE (5 au plus) dans livrables-Claude-Agency/linkedin/
-//      (chemin configurable : option --dossier, ou variable LIVRABLES_LINKEDIN_DIR) ;
+//      (chemin configurable : option --dossier, ou variable LIVRABLES_LINKEDIN_DIR) : dossiers dates
+//      ET posts-nouveaux/ (depuis le 24/12/2026 : les posts n'arrivent plus que la, la comparaison
+//      se faisait donc encore contre des posts d'octobre) ;
 //   2. sinon : un avertissement, jamais un echec. (Le repli sur l'API Zernio est retire le
 //      21/11/2026 : Zernio est abandonne depuis le 08/10/2026 et ne voit pas les posts Buffer.)
 //
 // Compte : "a<N>.final.txt" = julien-agency, "p<N>.final.txt" = julien-partners (convention du
 // dossier livrables), ou --compte explicite.
 //
-// "Le plus recent" = ordre (dossier date, numero du fichier). Si le brouillon est lui-meme dans
-// ce dossier, on prend le dernier post STRICTEMENT AVANT lui : comparer un brouillon a lui-meme
-// ou a un post programme apres lui n'aurait aucun sens.
+// "Le plus recent" = ordre (date du dossier ou du nom, numero du fichier, nom). Si le brouillon est
+// lui-meme dans ce dossier, on prend le dernier post STRICTEMENT AVANT lui : comparer un brouillon a
+// lui-meme ou a un post programme apres lui n'aurait aucun sens. Un brouillon range ailleurs mais date
+// dans son nom (« AAAA-MM-JJ-agency-… ») se compare aux posts de sa date et d'avant.
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, basename, resolve } from "node:path";
 import { dossierLivrables } from "../../../lib/livrables.mjs";
@@ -32,10 +35,13 @@ export function compteDepuisNom(chemin) {
 }
 
 const cle = (dossierDate, fichier) => [dossierDate, Number(fichier.match(/(\d+)\.final\.txt$/)[1])];
-const compare = (x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
+const compare = (x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1] || (x[2] ?? "").localeCompare(y[2] ?? ""));
+const NOM_DATE = /^(\d{4}-\d{2}-\d{2})-.+\.final\.txt$/i;
+// posts-nouveaux/ : pas de numero ; le meme jour, apres les a<N>/p<N>, dans l'ordre des noms.
+const cleNouveau = (fichier) => [fichier.match(NOM_DATE)[1], Number.MAX_SAFE_INTEGER, fichier];
 
 // Tous les .final.txt du compte, tries du plus ancien au plus recent. Les dossiers qui ne sont pas
-// des dates (a-trier, ...) sont ignores : ce ne sont pas des posts a venir ni publies.
+// des dates (a-trier, posts-retires, ...) sont ignores : ce ne sont pas des posts a venir ni publies.
 export function postsLocauxDuCompte(dossier, compte) {
   if (!existsSync(dossier)) return [];
   const trouves = [];
@@ -45,6 +51,10 @@ export function postsLocauxDuCompte(dossier, compte) {
       if (/^[apm]\d+\.final\.txt$/i.test(f) && compteDepuisNom(f) === compte) trouves.push({ chemin: join(dossier, d, f), cle: cle(d, f) });
     }
   }
+  const nouveaux = join(dossier, "posts-nouveaux");
+  if (existsSync(nouveaux)) for (const f of readdirSync(nouveaux)) {
+    if (NOM_DATE.test(f) && compteDepuisNom(f) === compte) trouves.push({ chemin: join(nouveaux, f), cle: cleNouveau(f) });
+  }
   return trouves.sort((x, y) => compare(x.cle, y.cle));
 }
 
@@ -53,7 +63,11 @@ export function postsLocauxDuCompte(dossier, compte) {
 export function precedentsLocaux({ dossier, compte, brouillon, n = NB_POSTS_VARIETE }) {
   const posts = postsLocauxDuCompte(dossier, compte);
   const moi = brouillon ? posts.find((p) => resolve(p.chemin) === resolve(brouillon)) : null;
-  const candidats = moi ? posts.filter((p) => compare(p.cle, moi.cle) < 0) : posts;
+  const nom = brouillon ? basename(brouillon) : "";
+  const jour = moi ? null : nom.match(NOM_DATE)?.[1];
+  const candidats = moi ? posts.filter((p) => compare(p.cle, moi.cle) < 0)
+    : jour ? posts.filter((p) => p.cle[0].slice(0, 10) <= jour && basename(p.chemin) !== nom)
+      : posts;
   return candidats.slice(-n).reverse().map((p) => ({ chemin: p.chemin, texte: lireCorpsFichier(p.chemin) }));
 }
 

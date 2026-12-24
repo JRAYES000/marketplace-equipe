@@ -216,6 +216,12 @@ test('méthode d\'octobre : texte, image et carrousel, taux calculé, hors compa
   assert.match(md, /Test en cours : lecture provisoire/);
   assert.match(md, /\| image \| 1 \| \*\*1,0 %\*\*/);
 
+  // Relevé n8n, sans impressions : l'encadré donne réactions et commentaires, l'historique dit combien de posts en ont.
+  const sansImpressions = posts.map((p) => ({ ...p, impressions: null }));
+  const mdN8n = rendreRapport(analyserTout({ plan, posts: sansImpressions, maintenant: new Date('2026-10-12T06:00:00Z'), jour: '2026-10-12' }));
+  assert.match(mdN8n, /image 1 \(méd\. 4 réaction\(s\), 0 commentaire\(s\)\)/);
+  assert.match(mdN8n, /\| image \| 1 \(0 avec impressions\) \|/);
+
   plan.meta.fin = '2026-10-11'; // test terminé la veille
   const fin = analyserTout({ plan, posts, maintenant: new Date('2026-10-12T06:00:00Z'), jour: '2026-10-12', releves: [] });
   assert.equal(fin.decisionFinale, true);

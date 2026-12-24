@@ -9,6 +9,19 @@ Jusqu'au 21/11/2026, Buffer Insights était la **source unique** des chiffres (c
 uniquement sur les métriques de Buffer »). Même méthode de lecture que la routine 5 du dépôt des livrables
 (`linkedin/routines/5-releve-48h-annonces.md`). Lecture seule : ne rien programmer, modifier ni supprimer.
 
+## Sans la clé n8n
+
+Par le MCP `n8n`, `get_data_table_rows`, projet `2MVl33qcS1OYz0eZ`, 100 lignes par page ; enregistrer chaque réponse telle
+quelle (plusieurs pages : un tableau JSON).
+
+- `stats.json` : table `gjmnMzoFEmbefCtE`, filtre `releve_le` ≥ la date du dernier lundi relevé (sinon toute la table).
+- `publications.json` : table `GCjlt3vNRlqbBfUB`, filtre `publie_le` ≥ 28 jours avant ce lundi (sans filtre de statut : le script trie).
+- `file.json` : même table, filtre `statut` = `a_publier`.
+
+`node scripts/releve-depuis-n8n.mjs --entree stats.json --publications publications.json --tous`, puis à l'étape 4
+`node scripts/file-depuis-n8n.mjs --entree file.json`. Sans `--publications`, notre premier commentaire reste compté
+et les posts absents ne sont pas cherchés : le dire dans le compte rendu.
+
 ## Publications : `releve-buffer-AAAA-MM-JJ.csv`
 
 Une ligne par post publié, en-tête obligatoire, séparateur virgule, aucun champ entre guillemets :
@@ -27,6 +40,7 @@ julien-partners,2026-10-05 14:00,Europe/Minsk,T,114843,277,165,0.38,6aaac5b46140
 - Indicateurs : **seulement** ceux fixés par Julien (NOTES.md, mails des 03/10 et 08/10/2026) : impressions,
   réactions, commentaires, taux d'engagement. Pas de portée, ni enregistrements, ni envois (Buffer ne les donne
   pas par post). Une mesure absente reste vide.
+- `commentaires` : depuis le relevé n8n, sans le premier commentaire posé par le workflow 38 ; nos réponses restent comptées.
 - `taux_eng_buffer_pct` : la colonne « Eng. Rate » du **tableau** (deux décimales, sans « % ») ; le détail du post
   l'arrondit à l'entier.
 - `id_buffer` (l'identifiant de l'adresse `/posts/<id>`) : **à relever**, c'est lui qui distingue deux posts publiés à la même

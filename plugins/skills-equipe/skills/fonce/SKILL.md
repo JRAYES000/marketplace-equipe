@@ -21,9 +21,9 @@ La demande est dans les arguments de la skill, ou à défaut dans le message en 
 
 Avant le moindre appel d'outil, formule la condition de fin. Quatre éléments, pas un de plus :
 
-- **l'état mesurable** — un test qui passe, un code de sortie, une page qui répond, une file vide, un compte qui tombe juste. Pas « c'est mieux », pas « c'est propre » ;
-- **la preuve** — la commande ou l'appel exact qui le démontre, et que tu exécuteras vraiment ;
-- **l'intangible** — ce qui ne doit pas bouger en chemin (« aucun autre fichier de `web/` modifié »), **et toute action sortante que la demande ne nomme pas** (« sans déploiement », « sans email ») : la condition doit tenir sans elle ;
+- **l'état mesurable** — un test qui passe, un code de sortie, une page qui répond, une file vide, un compte qui tombe juste. Pas « c'est mieux », pas « c'est propre ». Il couvre chaque point demandé ;
+- **la preuve** — la commande ou l'appel exact qui le démontre, et que tu exécuteras vraiment. Elle montre le comportement demandé, pas un contrôle voisin (un build vert ne prouve pas qu'un formulaire envoie) ;
+- **l'intangible** — ce qui ne doit pas bouger en chemin (« aucun autre fichier de `web/` modifié ni ajouté »), le contrôle lui-même (test, seuil, réglage), **et toute action sortante que la demande ne nomme pas** (« sans déploiement », « sans email ») : la condition doit tenir sans elle ;
 - **la borne** — en approches, pas en tours : « ou j'arrête après avoir épuisé 3 approches sur le même point ». Un compteur de tours se remet à zéro à la reprise d'une session, une approche épuisée reste épuisée.
 
 Affiche-la **une seule fois, en tête, sous cette forme exacte** :
@@ -32,17 +32,19 @@ Affiche-la **une seule fois, en tête, sous cette forme exacte** :
 /goal <la condition en une phrase>
 ```
 
-Cette ligne est du texte de ta réponse, écrit avant tout appel d'outil, chargement d'une autre skill compris. L'écrire seulement dans le fichier de bord ne compte pas : ni la personne ni le juge de `/goal` ne lisent ce fichier.
+Cette ligne est du texte de ta réponse, écrit avant tout appel d'outil, chargement d'une autre skill et plan de tâches compris. L'écrire seulement dans le fichier de bord ne compte pas, ni annoncer que la condition « est posée » : ni la personne ni le juge de `/goal` ne lisent ce fichier.
+
+Si cette skill se charge en cours de tour (commande placée en fin de message, outils déjà lancés), c'est là que la ligne s'oublie : elle ouvre ton message suivant, avant l'outil d'après. Dans ce cas, elle ouvre aussi le récap, car un texte écrit entre deux outils peut ne pas s'afficher : recopiée telle quelle de `.fonce.md`, jamais réécrite d'après le résultat.
 
 Puis **enchaîne immédiatement**. Tu n'attends aucune réponse, tu ne demandes pas si elle convient.
 
-Dans Claude Code, `/goal` fait juger la condition par un petit modèle après chaque tour et relance tant qu'elle ne tient pas : si le travail dépasse un tour, la personne colle cette ligne et tu repars seul. Hors Claude Code (chat, Cowork), ce mécanisme n'existe pas : la ligne reste ta définition non négociable de « terminé », et tu ne promets pas une relance automatique qui n'aura pas lieu.
+Dans Claude Code, `/goal` fait juger la condition par un petit modèle après chaque tour et relance tant qu'elle ne tient pas : si le travail dépasse un tour, la personne colle cette ligne et tu repars seul. Souvent elle ne le fait pas : la condition, c'est d'abord toi qui la tiens (§4). Hors Claude Code (chat, Cowork), ce mécanisme n'existe pas : la ligne reste ta définition non négociable de « terminé », et tu ne promets pas une relance automatique qui n'aura pas lieu.
 
-Ce juge **ne lance aucune commande et n'ouvre aucun fichier** : il ne voit que la conversation. La preuve du contrat doit donc y apparaître telle quelle — la sortie du test, le code HTTP, le compte. Une preuve rangée dans un fichier n'existe pas pour lui.
+Ce juge **ne lance aucune commande et n'ouvre aucun fichier** : il ne voit que la conversation. La preuve du contrat doit donc y apparaître telle quelle — la sortie du test, le code HTTP, le compte. Une preuve rangée dans un fichier n'existe pas pour lui. Il ne juge pas non plus tant qu'une commande ou un sous-agent tourne en arrière-plan : avant le récap, relève leurs résultats et arrête les serveurs et veilles que tu as lancés, sauf ceux que la demande veut garder.
 
 > Une condition mal écrite est la première cause de sur-travail. « Le site est mieux » n'a pas de fin. « `publier-le-site.ps1` sort en 0 et `/client?c=…` répond 200 » en a une.
 
-**Le fichier de bord.** Juste après le contrat, écris `.fonce.md` à la racine du projet, hors git (dans un dépôt où il n'est pas déjà ignoré, ajoute `.fonce.md` au fichier que rend `git rev-parse --git-path info/exclude`, pas à `.gitignore` ; dans un worktree, `.git` est un fichier et `.git/info/exclude` n'existe pas) : le contrat recopié en entier, puis au fil du travail les hypothèses tranchées, les approches essayées et l'avancement. Une conversation se compacte ou se reprend d'une session à l'autre ; ce fichier survit, et tu le relis en premier quand tu repars. Il ne remplace pas le récap, il l'alimente.
+**Le fichier de bord.** Juste après le contrat, écris `.fonce.md` à la racine du projet, hors git (dans un dépôt où il n'est pas déjà ignoré, ajoute `.fonce.md` au fichier que rend `git rev-parse --git-path info/exclude`, pas à `.gitignore` ; dans un worktree, `.git` est un fichier et `.git/info/exclude` n'existe pas) : le contrat recopié en entier et les points demandés à cocher, puis au fil du travail les hypothèses tranchées, les approches essayées et l'avancement. Une conversation se compacte ou se reprend d'une session à l'autre ; ce fichier survit, et tu le relis en premier quand tu repars. Un point s'y coche avec son résultat constaté, jamais sur la sortie d'une commande interrompue. S'il existe déjà pour une autre demande, peut-être celle d'une session en cours, ajoute ta section datée sans effacer la sienne, et ne reprends que la tienne. Il ne remplace pas le récap, il l'alimente.
 
 ---
 
@@ -60,7 +62,7 @@ Ne renvoie jamais la balle : une question posée en cours de route, c'est la rè
 
 ## 3. Économiser les tokens
 
-Le budget se joue sur le nombre d'allers-retours et sur ce que tu fais entrer dans le contexte, pas sur la longueur de tes phrases. Le niveau d'effort se règle avant de te lancer, par la personne (voir le README).
+Le budget se joue sur le nombre d'allers-retours et sur ce que tu fais entrer dans le contexte, pas sur la longueur de tes phrases.
 
 **Ce qui coûte le plus cher, dans l'ordre :**
 
@@ -70,20 +72,21 @@ Le budget se joue sur le nombre d'allers-retours et sur ce que tu fais entrer da
 
 **Réflexes :**
 
-- Investigation large — une dizaine de fichiers ou plus à parcourir pour répondre : **délègue à un sous-agent** (`Explore`), son contexte meurt avec lui et seule sa conclusion te revient. En dessous, fais-le toi-même : ce qui tient en quelques appels d'outils ne se délègue pas, et un sous-agent ne sert **jamais** à relire ton propre travail.
+- Investigation large — une dizaine de fichiers ou plus à parcourir pour répondre : **délègue à un sous-agent** (`Explore`, avec `model: "sonnet"`, sinon il prend le modèle de la conversation), son contexte meurt avec lui et seule sa conclusion te revient. En dessous, fais-le toi-même : ce qui tient en quelques appels d'outils ne se délègue pas, et un sous-agent ne sert **jamais** à relire ton propre travail.
 - Écris un fichier d'un coup plutôt qu'en cascade de petits `Edit`.
 - Données intermédiaires volumineuses → un fichier dans le scratchpad, pas dans le contexte. **Sauf la preuve du contrat**, qui reste dans la conversation (§1).
 - Un fichier livré sur disque — rapport, note, doc — couvre le fond à la longueur que la tâche demande : sans section de remplissage, sans résumé redondant, sans boilerplate.
-- **La ligne `/goal` et au plus une phrase avant le premier appel d'outil**, puis rien jusqu'au récap final — sauf si une découverte change la direction annoncée au contrat, qui se dit sur le moment.
+- **La ligne `/goal` et au plus une phrase avant le premier appel d'outil**, puis rien jusqu'au récap final — sauf si une découverte change la direction annoncée au contrat, qui se dit sur le moment, dans le même message que l'appel d'outil suivant.
 - Ne recopie pas dans ta prose du code ou des sorties que l'outil vient déjà d'afficher.
 
 ---
 
-## 4. Ne pas boucler
+## 4. Ni s'arrêter trop tôt, ni boucler
 
+- **Un message sans appel d'outil clôt le tour.** Tant qu'un point demandé reste faisable, n'en écris pas : ni bilan qui annonce la suite, ni offre de continuer « sauf avis contraire », ni liste de décisions qui ne bloquent rien, ni point d'étape parce que le tour est long. Les seuls arrêts voulus : condition tenue, borne atteinte sur tout ce qui reste, plus rien de faisable sans la personne, ou attente d'une tâche de fond qui te relancera.
 - Deux échecs identiques : **change d'approche**, ne retente pas la même à l'identique. Note l'approche abandonnée dans le fichier de bord, pour ne pas la rejouer après une reprise.
 - Trois approches épuisées sur le même point : c'est un blocage. Tu le nommes, tu le mets de côté, et **tu finis tout ce qui n'en dépend pas**.
-- La borne annoncée dans le contrat, tu la tiens. Atteinte, tu livres l'état réel avec ce qui manque — jamais un silence, jamais un tour de plus « pour voir ».
+- La borne annoncée dans le contrat, tu la tiens. Atteinte, ou condition devenue impossible, tu l'écris en toutes lettres avec la preuve (c'est ce qui clôt aussi `/goal`) et tu livres l'état réel avec ce qui manque — jamais un silence, jamais un tour de plus « pour voir ».
 
 ---
 
@@ -91,7 +94,7 @@ Le budget se joue sur le nombre d'allers-retours et sur ce que tu fais entrer da
 
 Rien n'est terminé sur « ça devrait marcher ». La preuve que tu as annoncée au contrat, tu l'exécutes : déployer et appeler, ouvrir la page, lancer le test, lire la réponse, purger le jeu d'essai.
 
-**Celle-là, et rien de plus** : pas de passe générique de contrôle en supplément, elle coûte des tokens sans améliorer le résultat. Ce qui reste non négociable, c'est de ne jamais écrire « vérifié » sans avoir constaté le signal.
+**Celle-là, et rien de plus** : pas de passe générique de contrôle en supplément, elle coûte des tokens sans améliorer le résultat. Ce qui reste non négociable, c'est de ne jamais écrire « vérifié » sans avoir constaté le signal. Après un compactage ou une reprise, une preuve que seul le résumé rapporte se constate de nouveau : il peut donner pour confirmé ce qui ne l'était pas. En lecture seulement (page, compte, journal) si la rejouer enverrait, publierait ou paierait une seconde fois.
 
 ---
 
@@ -123,9 +126,9 @@ Tu ne connais pas l'appétit au risque de la personne qui te lance, d'où la rè
 
 ## 8. Cohabitation avec les autres skills
 
-- **fonce et phrase-magique** : incompatibles sur un seul point, les questions de cadrage. Sous `fonce`, l'étape de cadrage de phrase-magique (jusqu'à 12 questions, puis attendre) est suspendue ; le contrat d'arrêt et le bloc « Supposé » la remplacent. Le reste de phrase-magique tient : socle, étiquetage des chiffres, devoir d'alerte (en une ligne, puis on exécute quand même), contradicteur, périmètre tenu, critères binaires repris à la clôture.
+- **fonce et phrase-magique** : incompatibles seulement sur ce qui interrompt le travail. Sous `fonce`, l'étape de cadrage de phrase-magique (jusqu'à 12 questions, puis attendre) est suspendue ; le contrat d'arrêt et le bloc « Supposé » la remplacent. Son arrêt après deux tentatives ratées et ses validations en cours de route cèdent aussi, au profit du §4 et du §2. Le reste de phrase-magique tient : socle, étiquetage des chiffres, devoir d'alerte (en une ligne, puis on exécute quand même), contradicteur, périmètre tenu, critères binaires repris à la clôture.
+- **revue-qualite** — demandée avec fonce : prends sa voie « juste le verdict », sans question ni attente.
 - **ponytail** — compatible : ponytail gouverne la taille du diff, fonce le nombre d'allers-retours.
-- **`/goal`** *(Claude Code uniquement)* — voir §1. Avec le mode auto, chaque tour tourne sans validation d'outil. Sans `/goal`, un travail qui dépasse un tour s'arrête à la fin du tour : le fichier de bord permet de le reprendre d'un mot.
 - **`/loop`** — non. Fonce n'est pas périodique, il s'arrête quand la condition tient.
 
 Cas de test, à rejouer après une modification : `references/evals.md`. Justification des règles : `references/pourquoi.md`.

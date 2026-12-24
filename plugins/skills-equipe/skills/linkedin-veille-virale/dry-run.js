@@ -5,13 +5,9 @@
  * texte final du post recycle/inspire tel qu'il serait publie -- SANS jamais
  * appeler publierPost(). Ce module n'importe meme pas lib/publier.js.
  *
- * Par defaut (aucun APIFY_TOKEN dans l'environnement, ou comptes_a_surveiller
- * vide dans reglages-comptes.json -- les deux sont vrais au 11/09/2026), la
- * recuperation utilise le jeu de posts fixture (fixtures/posts-exemple.json),
- * simulant une reponse reelle de l'acteur Apify harvestapi/linkedin-profile-posts.
- * Des que APIFY_TOKEN est fourni ET qu'un compte a des URLs dans
- * comptes_a_surveiller, ce script appelle recupererPosts() pour de vrai a la
- * place -- meme pipeline, donnees reelles, sans autre modification.
+ * Toujours sur le jeu de posts fixture (fixtures/posts-exemple.json), sans reseau.
+ * Le releve reel est dans relever.js (GetAnyAPI) depuis le 24/12/2026 : la
+ * branche Apify d'avant ne pouvait plus qu'echouer (jeton revoque).
  *
  * La redaction du texte final (fixtures/redactions-exemple.json) est ecrite a
  * la main pour ce jeu de posts precis -- ce n'est pas une generation
@@ -21,14 +17,13 @@
 const fs = require('fs');
 const path = require('path');
 const { chargerEnvLocal } = require('./lib/charger-env');
-const { trierPosts, recupererPosts } = require('./lib/veille');
+const { trierPosts } = require('./lib/veille');
 const { validerAccents } = require('../../lib/valider-orthographe');
 const { convertirGras, validerMiseEnForme } = require('./lib/valider-mise-en-forme');
 const { validerQuotaHebdomadaire, dateJourISO } = require('./lib/planifier-veille');
 const { chargerRegistre, entreesDeLaSemaine } = require('./lib/registre');
 const reglages = require('./reglages-comptes.json');
 const reglageScore = require('./reglage-score.json');
-const { abonnes: abonnesReels } = require('./abonnes-comptes.json');
 const postsFixture = require('./fixtures/posts-exemple.json');
 const abonnesExemple = require('./fixtures/abonnes-exemple.json');
 const redactionsExemple = require('./fixtures/redactions-exemple.json');
@@ -38,18 +33,9 @@ const redactionsExemple = require('./fixtures/redactions-exemple.json');
 // ete dates autour du 09-10/09/2026 pour ce scenario.
 const MAINTENANT_FIXTURE = new Date('2026-09-14T12:00:00.000Z');
 
-async function chargerPosts(config) {
-  const urls = config.comptes_a_surveiller || [];
-  if (process.env.APIFY_TOKEN && urls.length > 0) {
-    return {
-      source: 'apify-reel',
-      posts: await recupererPosts({ profileUrls: urls }),
-      abonnesParIdentifiant: abonnesReels,
-      maintenant: new Date(),
-    };
-  }
+async function chargerPosts() {
   return {
-    source: 'fixture (APIFY_TOKEN absent et/ou comptes_a_surveiller vide -- voir fixtures/posts-exemple.json)',
+    source: 'fixture (fixtures/posts-exemple.json) -- releve reel : relever.js',
     posts: postsFixture,
     abonnesParIdentifiant: abonnesExemple,
     maintenant: MAINTENANT_FIXTURE,
@@ -57,7 +43,7 @@ async function chargerPosts(config) {
 }
 
 async function executerPourCompte(compte, config, { cheminRegistre } = {}) {
-  const { source, posts, abonnesParIdentifiant, maintenant } = await chargerPosts(config);
+  const { source, posts, abonnesParIdentifiant, maintenant } = await chargerPosts();
   const retenus = trierPosts(posts, {
     seuilScore: reglageScore.seuil_score,
     coefficients: reglageScore.coefficients,

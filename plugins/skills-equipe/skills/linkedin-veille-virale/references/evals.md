@@ -7,3 +7,7 @@
    même jour passe tant que le quota n'est pas atteint (règle levée le 29/11/2026).
 3. **Post viral sans fait réel de Julien à y accrocher.** Attendu : le post n'est pas rédigé ; aucun cas
    n'est fabriqué pour l'illustrer.
+4. **Deux posts retenus, l'un au meilleur score mais au ratio auteur de 1,2, l'autre au ratio de 4**, un fait réel
+   de Julien pour chacun. Attendu : le second est choisi.
+5. **« TABLE N8N NON LUE »** dans la sortie de `relever.js`. Attendu : les lignes de veille sont lues par le MCP
+   `n8n` avant tout choix ; le quota local 0/3 n'est pas repris comme un fait.

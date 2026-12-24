@@ -2,7 +2,7 @@
 
 Sorti de `SKILL.md` le 2026-11-25, mot pour mot.
 
-Hors du run : la skill n'écrit que `A importer` et ne touche à aucun des champs ci-dessous. Le
+Hors du run : la skill n'écrit que `A importer` (puis `Importe Warmbly` sous un profil) et ne touche à aucun des champs ci-dessous. Le
 suivi se tient à la main dans la base, par la personne qui contacte le candidat.
 
 - **Statuts de suivi** : `Contacte`, `A repondu`, `Inscrit`, `Pas interesse`, posés à chaque
@@ -15,8 +15,8 @@ suivi se tient à la main dans la base, par la personne qui contacte le candidat
   `Dernier contact` au plus tard il y a une semaine, du plus ancien au plus récent. Une fiche
   `Contacte` sans `Dernier contact` n'y apparaît pas. Réponse reçue → `A repondu`, la fiche sort
   de la vue. Nombre de relances, canal et texte : pas décidés.
-- **Aucun message ne part sans l'accord de Julien**, relance comprise : la vue désigne des
-  fiches, elle n'autorise aucun envoi.
+- **En dehors de la campagne automatique (n8n 43, `SKILL.md`), aucun message ne part sans l'accord
+  de Julien**, relance comprise : la vue désigne des fiches, elle n'autorise aucun envoi.
 - **`Demande de suppression`** : date de la demande ; fiche à supprimer (vue « RGPD - à
   supprimer »). Sinon, suppression au plus tard 24 mois après le dernier contact (convention).
 - **`A supprimer avant`** (formule) : 24 mois après `Dernier contact`, et après `Date extraction`

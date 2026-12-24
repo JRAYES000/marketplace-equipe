@@ -134,7 +134,8 @@ Elles vivent ici maintenant, une fois pour toutes, pour ne plus avoir à les ret
   envoyer un message ou un mail, modifier un réglage partagé : toujours attendre un accord
   explicite donné **dans la conversation en cours**, jamais déduit d'un accord donné une fois
   dans le passé pour un cas différent.
-  **Exception — posts LinkedIn des comptes `julien-agency` et `julien-partners`** : feu vert
+  **Exception — posts LinkedIn du compte `julien-agency`** (`julien-partners` est fermé depuis le
+  04/12/2026) : feu vert
   permanent donné par Julien par écrit (mail du 29/09/2026, 22h08). On corrige, programme et
   publie, puis on lui envoie les liens LinkedIn. Tout le reste (clients, autres comptes, mails)
   garde la règle du feu vert.
@@ -234,7 +235,7 @@ session au démarrage.
 
 Une skill qui se déclenche sans qu'on l'ait demandée est un bug.
 
-Depuis le 02/12/2026, chaque skill porte aussi `disable-model-invocation: true` dans son frontmatter (sauf `linkedin-mise-en-forme`, que les autres skills LinkedIn chargent) : elle sort de la liste chargée au démarrage des sessions et ne se lance que par `/skills-equipe:<nom>`. Toute nouvelle skill reprend cette ligne.
+Depuis le 02/12/2026, chaque skill porte aussi `disable-model-invocation: true` dans son frontmatter (sauf `linkedin-mise-en-forme`, que les autres skills LinkedIn chargent, et `email-prospection`, qui part sur une demande de mail de prospection) : elle sort de la liste chargée au démarrage des sessions et ne se lance que par `/skills-equipe:<nom>`. Toute nouvelle skill reprend cette ligne.
 
 **Cette règle ne vaut que pour nos skills.** Les modules externes listés dans le
 README — `superpowers` en particulier, qui se lance seul quand le travail est

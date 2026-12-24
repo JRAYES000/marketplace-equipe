@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { convertirStatsN8n, ENTETE, lignesDe } from '../scripts/lib/releve-n8n.mjs';
+import { absentsDuReleve, convertirStatsN8n, ENTETE, lignesDe, postsAvecNotreCommentaire } from '../scripts/lib/releve-n8n.mjs';
+import { lireTable } from '../scripts/lib/n8n-api.mjs';
 import { lireCsvBuffer } from '../scripts/lib/lundi.mjs';
 
 const ligne = (o) => ({
@@ -72,4 +73,76 @@ test('dossier des livrables : LIVRABLES_DIR, puis le premier emplacement existan
   assert.equal(dossierLivrables({ env: { LIVRABLES_DIR: 'X' }, home, existe: () => false }), 'X');
   assert.equal(dossierLivrables({ env: {}, home, existe: (d) => !d.includes('OneDrive') }), join('H', 'Documents', 'GitHub', 'livrables-Claude-Agency'));
   assert.equal(dossierLivrables({ env: {}, home, existe: () => false }), join('H', 'OneDrive', 'Documents', 'GitHub', 'livrables-Claude-Agency'));
+});
+
+const publication = (o) => ({ compte: 'agency', format: 'texte', statut: 'publie', post_id: 'urn:li:share:1', premier_commentaire: 'Le lien', publie_le: '2026-11-20T09:15:00.000Z', ...o });
+
+test('notre premier commentaire est retiré, jamais celui d’un post sans commentaire posé', () => {
+  const notre = postsAvecNotreCommentaire([
+    publication({}),
+    publication({ post_id: 'urn:li:share:2', statut: 'publie_alerte' }),
+    publication({ post_id: 'urn:li:share:3', premier_commentaire: '' }),
+    publication({ post_id: 'urn:li:share:4' }),
+  ]);
+  const rows = [1, 2, 3].map((n) => ligne({ post_id: `urn:li:share:${n}`, commentaires: 1 })).concat(ligne({ post_id: 'urn:li:share:4', commentaires: 0 }));
+  const { csv, corriges } = convertirStatsN8n(rows, { notreCommentaire: notre });
+  assert.equal(corriges, 1);
+  assert.deepEqual(Object.fromEntries(lireCsvBuffer(csv).map((p) => [p.idBuffer.at(-1), p.commentaires])), { 1: 0, 2: 1, 3: 1, 4: 0 });
+});
+
+test('posts publiés absents du relevé : à reprendre, ou sortis de la fenêtre de 28 jours', () => {
+  const { aReprendre, tropAnciens } = absentsDuReleve([
+    publication({}),
+    publication({ post_id: 'b' }),
+    publication({ post_id: 'c', publie_le: '2026-10-01T09:00:00.000Z' }),
+    publication({ post_id: 'd', publie_le: '2026-11-23T12:00:00.000Z' }), // parti après le relevé
+    publication({ post_id: 'e', statut: 'a_publier' }),
+    publication({ post_id: 'f', compte: 'mdc' }),
+  ], [ligne({})]);
+  assert.deepEqual([aReprendre.map((p) => p.post_id), tropAnciens.map((p) => p.post_id)], [['b'], ['c']]);
+});
+
+test('lecture directe : toutes les pages, erreur HTTP dite', async () => {
+  const vues = [];
+  const recuperer = async (url) => {
+    vues.push(url);
+    return { ok: true, json: async () => (vues.length === 1 ? { data: [1], nextCursor: 'x=' } : { data: [2] }) };
+  };
+  assert.deepEqual(await lireTable('stats', { cle: 'k', recuperer }), [1, 2]);
+  assert.match(vues[1], /cursor=x%3D$/);
+  await assert.rejects(lireTable('stats', { cle: 'k', recuperer: async () => ({ ok: false, status: 401 }) }), /HTTP 401/);
+});
+
+test('commande --tous : un fichier par relevé manquant, relançable', () => {
+  const dossier = mkdtempSync(join(tmpdir(), 'releve-tous-'));
+  const entree = join(dossier, 'stats.json');
+  writeFileSync(entree, JSON.stringify({ rows: [ligne({}), ligne({ releve_le: '2026-11-16T06:30:00.000Z' })] }));
+  const script = fileURLToPath(new URL('../scripts/releve-depuis-n8n.mjs', import.meta.url));
+  const lancer = () => spawnSync(process.execPath, [script, '--entree', entree, '--tous', '--sortie', dossier], { encoding: 'utf8' });
+  assert.equal(lancer().status, 0);
+  assert.deepEqual(readdirSync(dossier).sort(), ['releve-buffer-2026-11-16.csv', 'releve-buffer-2026-11-23.csv', 'stats.json']);
+  const encore = lancer();
+  assert.equal(encore.status, 0);
+  assert.equal(encore.stdout.match(/Déjà là/g).length, 2);
+  assert.match(encore.stderr, /Dernier relevé de la table : 2026-11-23/);
+});
+
+test('--help n’écrit rien, le calendrier existant n’est pas écrasé', () => {
+  const livrables = mkdtempSync(join(tmpdir(), 'livrables-'));
+  const dossier = join(livrables, 'linkedin', 'test-formats-2026-10');
+  mkdirSync(dossier, { recursive: true });
+  writeFileSync(join(dossier, 'calendrier.json'), '{}');
+  const lancer = (nom, ...args) => spawnSync(process.execPath, [fileURLToPath(new URL(`../scripts/${nom}.mjs`, import.meta.url)), ...args], { encoding: 'utf8', env: { ...process.env, LIVRABLES_DIR: livrables } });
+  for (const nom of ['analyse-lundi', 'file-depuis-n8n', 'generer-calendrier', 'objectif-julien', 'releve-depuis-n8n', 'verifier-creneaux']) {
+    const r = lancer(nom, '--help');
+    assert.equal(r.status, 0, nom);
+    assert.match(r.stdout, /^Usage : /, nom);
+  }
+  const config = join(livrables, 'plan-config.json');
+  writeFileSync(config, '{}');
+  const r = lancer('generer-calendrier', '--config', config);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /existe déjà/);
+  assert.equal(readFileSync(join(dossier, 'calendrier.json'), 'utf8'), '{}');
+  assert.deepEqual(readdirSync(dossier), ['calendrier.json']);
 });

@@ -13,7 +13,8 @@
  *    connected_account_id explicite (ca_vn1-dhh8VcYf) -- une connexion
  *    LinkedIn ACTIVE existe reellement pour ce compte sur ce canal (verifie
  *    via GET /api/v3/connected_accounts). L'implementation REST vit dans
- *    plugins/skills-equipe/lib/composio-canal.js.
+ *    plugins/skills-equipe/lib/composio-canal.js. FERME depuis le 04/12/2026 :
+ *    resoudreRoutage refuse ce compte avant tout appel.
  *
  * Historique : ce fichier a utilise le REST direct jusqu'au 16/09/2026, sans
  * jamais fonctionner (pas de cle de projet ak_ alors disponible) -- migre
@@ -33,7 +34,7 @@
  * cout d'un aller-retour supplementaire par appel, assume pour la simplicite.
  */
 
-const path = require('path');
+const { cheminDonnees } = require('./chemin-donnees');
 const { resoudreRoutage, executerActionRest, journaliserEchec } = require('../../../lib/composio-canal');
 
 const MCP_URL = 'https://connect.composio.dev/mcp';
@@ -41,10 +42,10 @@ const MCP_URL = 'https://connect.composio.dev/mcp';
 /**
  * Registre des echecs Composio/LinkedIn (17/09/2026, suite) -- comble le
  * manque signale par le rapport du 16/09 (seuls les succes etaient
- * enregistres, voir lib/registre.js). Meme convention gitignore que
- * data/registre-commentaires.json (voir .gitignore racine).
+ * enregistres, voir lib/registre.js). Meme dossier que le registre des
+ * commentaires (lib/chemin-donnees.js).
  */
-const CHEMIN_REGISTRE_ECHECS = path.join(__dirname, '..', 'data', 'registre-echecs.json');
+const CHEMIN_REGISTRE_ECHECS = cheminDonnees('registre-echecs.json');
 
 /**
  * Refuse explicitement une cle du mauvais format AVANT tout appel reseau --

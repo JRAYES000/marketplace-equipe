@@ -30,7 +30,6 @@ const { resoudreModele, champsVisibles } = require('./modeles');
 // refonte des 6 modeles -- oubli corrige ici.
 const DIAPOS_MIN = 6;
 const DIAPOS_MAX = 10;
-const DIAPOS_DEFAUT = 8;
 const MOTS_MAX_PAR_DIAPO = 60;
 // Audit adversarial du 15/09/2026 : filet de securite en caracteres, en plus
 // du compte de "mots" -- voir compterMots ci-dessous pour pourquoi le compte
@@ -191,7 +190,7 @@ function validerDiapos(diapos) {
   if (diapos.length < DIAPOS_MIN || diapos.length > DIAPOS_MAX) {
     throw new Error(
       `Carrousel refuse : ${diapos.length} diapo(s) fournies, attendu entre ${DIAPOS_MIN} et ` +
-      `${DIAPOS_MAX} (${DIAPOS_DEFAUT} par defaut). Ajoutez ou retirez des diapos pour rentrer ` +
+      `${DIAPOS_MAX}. Ajoutez ou retirez des diapos pour rentrer ` +
       `dans cette fourchette -- ni la police ni le format ne compensent un ecart de nombre.`
     );
   }
@@ -312,7 +311,6 @@ module.exports = {
   validerImagePrompt,
   DIAPOS_MIN,
   DIAPOS_MAX,
-  DIAPOS_DEFAUT,
   MOTS_MAX_PAR_DIAPO,
   CARACTERES_MAX_PAR_DIAPO,
   SUJETS_IMAGE_INTERDITS,

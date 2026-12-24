@@ -1,24 +1,28 @@
 """Notion base "Domaines achetés". Prints counts and domain names only, never an address.
 
-usage: python base.py ajouter rows.json [--write]        add new rows (known domain or address, >50 employees skipped)
+usage: python base.py dates                              count the rows already in the base, by creation date of the domain
+       python base.py ajouter rows.json [--write]        add new rows (known domain or address, >50 employees skipped)
        python base.py emails out.json                    export addresses still "Non vérifié" (for verifier-emails.py)
        python base.py verdicts verdicts.json [--write]   write {"email": "status"} (ZeroBounce words), archive non-valid rows
-       python base.py lot "Nom du lot" N [--write]       name a lot: N lines "Valide", "Site en ligne", without a lot yet
+       python base.py lot "Nom du lot" N [--jour=2026-12-22,2026-12-23] [--write]   name a lot: N lines "Valide", "Site en
+                                                         ligne", without a lot yet; --jour keeps the domains created on these days
        python base.py resonder "Nom du lot" sites.json [--write]   re-read the sites of a lot on sending day
        python base.py etat domaine.fr "Site en ligne" [--write]    set one site's state by hand (after opening it in a browser)
+       python base.py ecarter domaine.fr "raison" [--write]        take a row out of its lot before loading: lot of discarded rows, dated reason in "Notes"
        python base.py statut "Nom du lot" "Statut" [--write]       set the status of every line of a lot (after sending)
        python base.py compteur                           rewrite the row count shown at the top of the base
        python base.py --self-check
 """
-import datetime, json, sys, time
+import collections, datetime, json, re, sys, time
 sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 from lib import DB, notion, notion_token, query_all, plain, rt, sel, probe, refresh_count
 
 EFF = {"NN": "Non renseigné", None: "Non renseigné", "00": "0 salarié", "01": "1 à 9", "02": "1 à 9", "03": "1 à 9", "11": "10 à 49", "12": "10 à 49"}
 ZB = {"valid": "Valide", "catch-all": "Accepte tout", "invalid": "Invalide", "spamtrap": "À éviter", "abuse": "À éviter", "do_not_mail": "À éviter", "unknown": "Inconnu"}
 OFFER = {"Site en ligne": "Référencement Google et IA", "Redirection": "Aucune"}
+LOT_ECARTES = "Écartés à la lecture"   # option already in the base
 STATES = ("Site en ligne", "Page d'attente", "Redirection", "Erreur", "Aucune réponse")
-NEED = {"ajouter": 1, "emails": 1, "verdicts": 1, "lot": 2, "resonder": 2, "etat": 2, "statut": 2}
+NEED = {"dates": 0, "ajouter": 1, "emails": 1, "verdicts": 1, "lot": 2, "resonder": 2, "etat": 2, "ecarter": 2, "statut": 2}
 TODAY = datetime.date.today().isoformat()
 
 
@@ -54,6 +58,12 @@ def keep_state(old, new):
     return old == "Site en ligne" and new != "Site en ligne"
 
 
+def discard(P, why):
+    """The lot of discarded rows keeps the row away from the audience and from the next "lot"; earlier notes stay."""
+    old = plain(P["Notes"])
+    return {"Lot": sel(LOT_ECARTES), "Notes": rt((old + "\n" if old else "") + "%s : écarté, %s" % (datetime.date.today().strftime("%d/%m/%Y"), why))}
+
+
 def self_check():
     r = {"site": {"state": "Site en ligne", "final": "https://x.fr", "title": "X"}, "email": "A@x.fr", "email_kind": "Nominatif professionnel", "fn": "A", "org": "X", "sirene": {"effectif": "21"}}
     assert skip_reason("x.fr", r, set()) == "plus de 50 salaries"
@@ -63,7 +73,18 @@ def self_check():
     assert row_props("x.fr", r, "20261216")["Date d'achat"]["date"]["start"] == "2026-12-16"
     assert ZB["catch-all"] == "Accepte tout"
     assert keep_state("Site en ligne", "Page d'attente") and not keep_state("Page d'attente", "Site en ligne") and not keep_state("Site en ligne", "Site en ligne")
+    n = discard({"Notes": {"type": "rich_text", "rich_text": [{"plain_text": "avant"}]}}, "annuaire")
+    assert n["Lot"]["select"]["name"] == LOT_ECARTES and n["Notes"]["rich_text"][0]["text"]["content"].startswith("avant\n") and n["Notes"]["rich_text"][0]["text"]["content"].endswith("écarté, annuaire")
     print("self-check OK")
+
+
+def bought(p):
+    return (((p["properties"].get("Date d'achat") or {}).get("date") or {}).get("start") or "")[:10]
+
+
+def is_free(p):
+    P = p["properties"]
+    return plain(P["Vérification"]) == "Valide" and not plain(P["Lot"]) and plain(P["État du site"]) == "Site en ligne"
 
 
 def patch(tok, page_id, props, label):
@@ -78,8 +99,15 @@ if __name__ == "__main__":
     if a == ["compteur"]: refresh_count(notion_token()); sys.exit(0)
     if not a or a[0] not in NEED or len(a) != NEED[a[0]] + 1: sys.exit(__doc__)
     cmd, WRITE = a[0], "--write" in sys.argv
+    days = {j for x in sys.argv if x.startswith("--jour=") for j in x[7:].split(",")}
+    unknown = [x for x in sys.argv[1:] if x.startswith("--") and x != "--write" and not (cmd == "lot" and x.startswith("--jour="))]
+    if unknown or any(not re.fullmatch(r"\d{4}-\d\d-\d\d", j) for j in days): sys.exit("option refusee : %s\n%s" % (unknown or sorted(days), __doc__))
     tok = notion_token()
-    if cmd == "ajouter":
+    if cmd == "dates":
+        base = query_all(tok); every = collections.Counter(map(bought, base))
+        free = collections.Counter(bought(p) for p in base if is_free(p))
+        for j in sorted(every): print(j or "sans date", "|", every[j], "ligne(s) en base |", free[j], "libre(s) pour un lot")
+    elif cmd == "ajouter":
         J = json.load(open(a[1], encoding="utf-8"))
         base = query_all(tok)
         known = {plain(p["properties"]["Domaine"]) for p in base}
@@ -122,8 +150,9 @@ if __name__ == "__main__":
         if WRITE and done != sum(count.values()): sys.exit(1)
     elif cmd == "lot":
         name, n = a[1], int(a[2])
-        free = [p for p in query_all(tok, {"property": "Vérification", "select": {"equals": "Valide"}})
-                if not plain(p["properties"]["Lot"]) and plain(p["properties"]["État du site"]) == "Site en ligne"]
+        free = [p for p in query_all(tok, {"property": "Vérification", "select": {"equals": "Valide"}}) if is_free(p)]
+        print("libres par date de creation:", dict(sorted(collections.Counter(map(bought, free)).items())))
+        if days: free = [p for p in free if bought(p) in days]
         take = free[:n]
         print("lignes Valide, en ligne, sans lot:", len(free), "| prises pour « %s »:" % name, len(take))
         for p in take: print("  ", plain(p["properties"]["Domaine"]))
@@ -152,6 +181,13 @@ if __name__ == "__main__":
         if len(hit) != 1: sys.exit("%d ligne(s) pour %s" % (len(hit), a[1]))
         print(a[1], ":", plain(hit[0]["properties"]["État du site"]), "->", a[2], "| date du controle:", TODAY, "" if WRITE else "(a blanc)")
         if WRITE and not patch(tok, hit[0]["id"], {"État du site": sel(a[2]), "Date du contrôle": {"date": {"start": TODAY}}}, a[1]): sys.exit(1)
+    elif cmd == "ecarter":
+        hit = query_all(tok, {"property": "Domaine", "title": {"equals": a[1]}})
+        if len(hit) != 1: sys.exit("%d ligne(s) pour %s" % (len(hit), a[1]))
+        P = hit[0]["properties"]
+        if plain(P["Statut"]) not in ("À qualifier", "À contacter"): sys.exit("%s est deja « %s » : rien n'est change" % (a[1], plain(P["Statut"])))
+        print(a[1], ": lot «", plain(P["Lot"]), "» -> « %s » |" % LOT_ECARTES, a[2], "" if WRITE else "(a blanc)")
+        if WRITE and not patch(tok, hit[0]["id"], discard(P, a[2]), a[1]): sys.exit(1)
     elif cmd == "statut":
         st, db = notion(tok, "GET", "/databases/" + DB)
         options = [o["name"] for o in db["properties"]["Statut"]["select"]["options"]]

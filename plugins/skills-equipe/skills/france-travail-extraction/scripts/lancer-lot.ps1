@@ -51,17 +51,17 @@ $cible = if ($Profil) { "profil $Profil" } else { 'Ecole Naturo (sans profil)' }
 $prompt = @"
 /skills-equipe:france-travail-extraction
 
-Lot France Travail, $cible, lance par scripts/lancer-lot.ps1 le $date. Reponses de la Phase 0, donnees par Julien : ne lui pose aucune question.
+Lot France Travail, $cible, lance par scripts/lancer-lot.ps1 le $date. Reponses aux trois questions de la skill, donnees par Julien : ne lui pose aucune question.
 
 Chaque passe tient en trois gestes, depuis le dossier de travail courant (skill, « Une passe ») :
 a. ``extraire`` (commandes ci-dessous), avec un delai de 600000 ms ; delai depasse : ``bash $passe reprendre`` ;
-b. lis la revue, trie (Phase 4) et ecris ``choix.json`` en forme courte ;
+b. lis la revue, trie (skill, « Trier ») et ecris ``choix.json`` en forme courte (longue si l'adresse est corrigee ou sous un profil) ;
 c. ``bash $passe cloturer``.
 
 Passes, dans cet ordre :
 $($passes -join "`n")
 
-- Cible : celle de la skill (Phase 4), stricte. Doute -> ecarte.
+- Cible : celle de la skill (« Trier »), stricte. Doute -> ecarte.
 - Connexion : le script clique seul si le mot de passe est prerempli. Code 4 : relance ``extraire`` une fois ; encore 4 : arrete le lot et dis-le dans le compte rendu. Ne tape jamais d'identifiant ni de mot de passe.
 - Aucun envoi, aucun outil d'envoi.
 - Fin : ``node $navigateur arreter``. Puis compte rendu : une ligne par passe (parcourus, sans CV, filtres, CV, fiches, entrees en campagne) et le total. Si le script dit avoir cree une recherche enregistree, ajoute-la a references/annexes.md dans le clone de la skill, commit et push sur main.

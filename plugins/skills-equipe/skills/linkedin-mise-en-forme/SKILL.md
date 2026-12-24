@@ -1,27 +1,27 @@
 ---
 name: linkedin-mise-en-forme
 description: >
-  Règles de forme et contrôle par script de tout post LinkedIn de Julien (Claude Agency, Claude
-  Partners) : règles du 14/10, accroche, gras, blocs, variété, lisibilité. Chargée par les autres
-  skills linkedin-* ou sur « écris un post LinkedIn », « relis ce post », « mets ça en forme pour
-  LinkedIn ». Pas pour un commentaire ni un carrousel. Activation manuelle : sur demande explicite
-  uniquement.
+  Met en forme et contrôle un post LinkedIn. À utiliser pour « mets ça en forme pour LinkedIn »,
+  « vérifie le gras », « contrôle ce post avant de le programmer » ; aussi pour « écris un post
+  LinkedIn » ou « relis ce post », avec contenu-linkedin (le fond) si elle est là, et depuis une autre
+  skill linkedin-*. Règles du 14/10, accroche, gras, blocs, emojis, variété, lisibilité, script.
+  Pas pour un commentaire ni un carrousel. Activation manuelle : sur demande explicite uniquement.
 ---
 
 # LinkedIn — mise en forme
 
-> **Compte `julien-partners`** : profil `linkedin.com/in/julien-rayes-claude-partners` (le compte `julien-mdc` est retiré). Au 04/12/2026, LinkedIn l'avait désactivé et ses posts programmés étaient annulés : vérifier qu'il publie de nouveau avant d'y programmer un post.
+> **Un seul compte actif : `julien-agency`** (profil `julien-rayes`). LinkedIn a fermé `julien-partners` le
+> 04/12/2026, sans retour possible, et le workflow n8n 38 le refuse : n'y programmer aucun post.
 
 Sommaire : 0. Règles de Julien du 14/10 · Ordre de travail · 1. Accroche · 2. Gras · 3. Blocs ·
 4. Emojis · 5. Lecture à 13 ans · 6. Arbitrage anti-IA · 7. Tournures interdites et variété ·
-Contrôle par script · Pièges · Ce que la skill ne fait pas.
+Contrôle par script · Pièges · Ce que la skill ne fait pas (dépôt et programmation).
 
-Ces règles valent pour les comptes Claude Agency et Claude Partners, au même niveau. Elles
-sont la source de vérité de la forme pour toutes les skills linkedin-* (gras, formulations
+Ces règles sont la source de vérité de la forme pour toutes les skills linkedin-* (gras, formulations
 interdites, accents, anglicismes). Seule exception : la légende d'un carrousel (5 lignes, 60 à 700
 caractères, gras facultatif) suit ses propres limites, dans `linkedin-carrousel`. La règle 0 vaut pour tous.
-Historique des décisions : [references/historique.md](references/historique.md). Cas de test :
-[references/evals.md](references/evals.md).
+À lire seulement pour modifier la skill : [references/historique.md](references/historique.md) (décisions)
+et [references/evals.md](references/evals.md) (cas de test).
 
 ## 0. Les 6 règles de Julien du 14/10/2026 — elles priment sur tout le reste
 
@@ -39,8 +39,7 @@ Une règle plus ancienne, d'une autre skill ou d'un calendrier, qui les contredi
 5. **Le lien va en premier commentaire, jamais dans le post.** On peut écrire « le lien est en
    commentaire ». Aucune précaution du type « ce texte ne donne pas un avis juridique » ou « cette
    liste ne remplace pas un audit ».
-   **Exception (Julien, 28/11/2026)** : les annonces de mission (`annonce-mission-linkedin`) gardent le lien
-   de la fiche dans leur phrase finale ; l'échec « règle 5 lien » y est attendu.
+   Les annonces de mission aussi (Julien, 06/12/2026).
 6. **Le client visé s'arrêterait-il de faire défiler pour lire ?** Sans oui franc, on ne publie pas.
    Aucun code ne le juge : écrire la réponse, en une phrase, à côté du brouillon.
 
@@ -49,17 +48,17 @@ Une règle plus ancienne, d'une autre skill ou d'un calendrier, qui les contredi
 Obligatoire avant de programmer, sortie brute montrée avec le brouillon :
 
 ```bash
-node "<dossier de la skill>/scripts/controle-avant-publication.mjs" --brouillon "$LIVRABLES_LINKEDIN_DIR/2026-11-03/a50.final.txt" --date 2026-11-03 --heure 13:00 --sujet "libellé du sujet" --n8n file.json --maintenant <UTC d'une source fiable>
+node "<dossier de la skill>/scripts/controle-avant-publication.mjs" --brouillon "$LIVRABLES_LINKEDIN_DIR/2026-11-03/a50.final.txt" --date 2026-11-03 --heure 13:00 --sujet "libellé du sujet" --n8n api
 ```
 
-`file.json` : réponse de `get_data_table_rows` (MCP `n8n`, table `GCjlt3vNRlqbBfUB`, filtre
-`statut = a_publier`, limite 100), enregistrée telle quelle (objet `{ "rows": [...] }` ou tableau de
-lignes). `--maintenant` : l'en-tête `Date` de `https://n8n.claudeagency.fr` (`curl -sI`), en ISO UTC.
+`--n8n api` lit la table n8n `publications_linkedin` en direct (lecture seule, clé
+`~/.ssh/n8n_api_key.txt` ou `N8N_API_KEY`), prend l'heure du serveur et compte les posts déjà publiés du jour.
+Sans la clé : `--n8n file.json --maintenant <ISO UTC>`, où `file.json` est la réponse de
+`get_data_table_rows` (MCP `n8n`, table `GCjlt3vNRlqbBfUB`, filtre `statut = a_publier`, limite 100)
+enregistrée telle quelle, et l'heure l'en-tête `Date` de `https://n8n.claudeagency.fr` (`curl -sI`).
 
-Il lit la file des posts programmés dans la table n8n `publications_linkedin` (`--n8n`, texte complet
-de chaque post ; l'ancienne option `--file` lit encore un `file-attente-buffer.txt`), retrouve le
-fichier de chaque post dans les `.final.txt` (y compris `linkedin/posts-nouveaux/`) pour son sujet, et refuse (code 1, une ligne `ALERTE regle N` par constat, avec la
-phrase en cause) :
+Il retrouve le fichier de chaque post dans les `.final.txt` (y compris `linkedin/posts-nouveaux/`) pour
+son sujet, et refuse (code 1, une ligne `ALERTE règle N` par constat, avec la phrase en cause) :
 
 - un jour à 3 posts sur un compte ;
 - « inventé » ou un cas ouvert par « Exemple : », « Ma position », un lien ou une précaution dans
@@ -72,20 +71,20 @@ phrase en cause) :
   un post dont seul le début est connu n'est pas contrôlé ; les annonces de mission
   (`fichier;sujet;type=annonce-mission` dans `sujets.csv`) sont exclues.
 
-Sans `--brouillon`, il contrôle toute la file. Cœur : `scripts/regles-julien.mjs` (fonctions
-pures, `test/regles-julien.test.mjs`). Un sujet ne se reconnaît pas par code : sans étiquette, le
+Sans `--brouillon`, il contrôle toute la file. Un sujet ne se reconnaît pas par code : sans étiquette, le
 script signale seulement un sujet « probablement répété, à confirmer ». L'étiquette du registre
 fait foi.
 
 ## Ordre de travail
 
-1. Si `contenu-linkedin` est disponible (dépôt `visibilite-ops`), la charger pour le fond ; sinon
-   rédiger le fond à la main.
+1. Si `contenu-linkedin` est dans la liste des skills, la charger pour le fond ; sinon rédiger le
+   fond à la main.
 2. Rédiger le fond, puis appliquer les règles 1 à 7.
 3. Passe `humanizer` (la skill).
 4. `verif-post.mjs verif` sur le brouillon (voir « Contrôle par script »).
 5. Avant de programmer : inscrire le sujet dans `linkedin/sujets.csv`, passer
-   `controle-avant-publication.mjs` et écrire la réponse à la question de la règle 0.6.
+   `controle-avant-publication.mjs` et écrire la réponse à la question de la règle 0.6. Créneau déjà
+   connu : lancer les deux scripts dans le même appel, séparés par `;`.
 
 ## 1. L'accroche : libre, mais elle fait cliquer
 
@@ -95,7 +94,8 @@ donner envie de cliquer sur « … plus ». C'est le temps de lecture qui décid
     "Un recrutement lent coûte plus cher qu'une mauvaise embauche."     ->  prise de position
     "Lundi, un candidat a relancé mon équipe pour la quatrième fois."  ->  situation concrète
 
-- **140 caractères au maximum** (seuil du « voir plus » sur mobile), comptés en points de code.
+- **140 caractères au maximum** (seuil du « voir plus » sur mobile), comptés en points de code. La
+  coupure se fait en lignes, deux environ sur mobile, ligne vide comprise : la ligne 1 doit suffire seule.
 - **L'accroche n'énonce pas la réponse** : le hook ouvre, le corps referme.
 - Trois mots au moins (le script n'attrape que l'accroche dégénérée).
 - **Jamais toute l'accroche en gras** : le gras de la ligne 1 se pose sur le chiffre ou le TJM.
@@ -113,7 +113,7 @@ métier, sa situation) ; une prise de position nette plutôt qu'une question ouv
 
 ## 2. Gras : 1 à 4 passages, sans accent
 
-LinkedIn n'a pas d'éditeur riche : le gras se fabrique en Unicode **Mathematical Sans-Serif Bold**.
+L'API de publication n'accepte aucun gras : il se fabrique en Unicode **Mathematical Sans-Serif Bold**.
 Ce bloc n'a aucune lettre accentuée : un segment accentué rend `𝗺𝗲𝘀𝘂𝗿é`, l'accent retombe en
 maigre au milieu du mot. Ne mettre en gras que des segments sans accent ; sinon reformuler.
 
@@ -122,9 +122,12 @@ maigre au milieu du mot. Ne mettre en gras que des segments sans accent ; sinon 
 **1 à 4 passages par post.** Un post sans gras se lit mal dans le fil : en mettre au moins un.
 Dans l'ordre : le chiffre qui frappe (dans une annonce, le TJM de la ligne 1 est toujours en
 gras), la phrase qui porte la leçon (une seule), un ou deux titres de bloc (ils comptent dans les 4).
-Pas en gras : un paragraphe entier, toute l'accroche, des mots isolés sans rapport.
+Pas en gras : un paragraphe entier, toute l'accroche, des mots isolés sans rapport. Le gras aide à lire, il
+n'augmente pas la portée ; la recherche et certains lecteurs d'écran ne le lisent pas : un métier, un
+outil ou une marque à retrouver s'écrit aussi en lettres ordinaires.
 
-Toujours par le script, jamais à la main :
+**Post programmé par n8n : laisser `**ainsi**`** dans le `.final.txt` et dans la table, le workflow 38
+pose ce gras à la publication. Pour un texte collé à la main seulement, par le script :
 
 ```bash
 node "<dossier de la skill>/scripts/verif-post.mjs" gras "Trois mois pour rien"
@@ -146,7 +149,8 @@ Un post compte 1 à 4 blocs (groupes de paragraphes), chacun avec ou sans titre.
 ## 4. Emojis : facultatifs, 6 au maximum, en tête de ligne
 
 S'il y en a, ils remplacent les tirets de liste ou marquent un titre, en début de ligne, jamais au
-milieu d'une phrase. Au-delà de 6, le post passe pour un gabarit.
+milieu d'une phrase. Un ou deux suffisent : au-delà, aucun gain mesuré (12/2026). Au-delà de 6, le post
+passe pour un gabarit.
 
 ## 5. Niveau de lecture : 13 ans
 
@@ -180,7 +184,7 @@ nommant le post en cause :
 - une même phrase en gras (deux mots au moins) ;
 - un troisième post de suite fini par une question ;
 - la même tranche de longueur (court < 700, moyen 700-1 500, long > 1 500 caractères) que les
-  3 derniers posts.
+  3 derniers posts. Un post texte sous 400 caractères est moins vu : même court, viser 400.
 
 Types d'accroche calculés (premier qui convient) : question (finit par « ? »), citation (ouvre sur
 un guillemet), échéance (date + mot d'échéance), chiffre (chiffre ou quantité en lettres : « la
@@ -190,34 +194,28 @@ en gras, ou varier le schéma.
 
 **Posts précédents** (`scripts/precedent.mjs`) : compte déduit du nom (`a<N>.final.txt` =
 julien-agency, `p<N>.final.txt` = julien-partners, `AAAA-MM-JJ-agency-….final.txt`), sinon
-`--compte`. Le script prend les 5 derniers `a<N>`/`p<N>.final.txt` du compte dans les dossiers datés
-des livrables (strictement avant le brouillon s'il y est). Sans post trouvé : un avertissement, la
-variété n'est pas mesurée, le script n'échoue pas.
-
-Limite : les posts de `linkedin/posts-nouveaux/` ne sont pas lus pour la variété. Lire la ligne
-`Posts compares` de la sortie : si elle cite des posts plus vieux que les derniers publiés du
-compte, relancer avec `--precedent <dernier post réel>` et comparer à l'œil accroche, fin et gras
-avec les quatre précédents.
+`--compte`. Avec `--n8n api`, le script compare aux 5 derniers posts réellement publiés ou programmés
+(table n8n, annonces de mission exclues), jusqu'à la date du nom du brouillon. Sans cette option, il prend les
+5 derniers `.final.txt` des dossiers datés et de `linkedin/posts-nouveaux/`, dont certains n'ont jamais été
+programmés : lire la ligne `Posts compares` et, si elle ne cite pas les derniers posts publiés, relancer avec
+`--precedent <dernier post réel>`. Sans post trouvé : un avertissement, la variété n'est pas mesurée, le
+script n'échoue pas.
 
 ## Contrôle par script
 
 ```bash
-node "<dossier de la skill>/scripts/verif-post.mjs" verif "$LIVRABLES_LINKEDIN_DIR/2026-10-01/a8.final.txt"
+node "<dossier de la skill>/scripts/verif-post.mjs" verif "$LIVRABLES_LINKEDIN_DIR/2026-10-01/a8.final.txt" --n8n api
 ```
 
-Avant le premier lancement, deux vérifications :
-
-- **Dépendance** : si `node_modules/an-array-of-french-words` manque dans le dossier de la skill
-  (cas du plugin synchronisé par Claude Desktop), les scripts sortent en `ENOENT … index.json`.
-  Copier le dossier du plugin entier dans le scratchpad (les scripts importent son dossier `lib/`),
-  lancer `npm install` dans `skills/linkedin-mise-en-forme` de la copie, puis appeler les scripts
-  de la copie.
+- **Rien à installer ni à copier** : au premier lancement, le script pose seul son dictionnaire dans
+  `~/.cache/skills-equipe/` (une fois par poste, environ 25 s, réseau requis).
 - **Livrables** : `LIVRABLES_LINKEDIN_DIR` est en général vide. Les brouillons, `sujets.csv` et
   `noms-propres-autorises.txt` sont dans `linkedin/` du dépôt `livrables-Claude-Agency`, que les
   scripts cherchent seuls : `LIVRABLES_DIR`, sinon sous `~/OneDrive/Documents/GitHub`,
-  `~/Documents/GitHub`, `~/GitHub`.
+  `~/Documents/GitHub`, `~/GitHub`. Avant d'écrire : `git pull --ff-only` dans ce dépôt, ou le cloner s'il manque ou
+  est vide ; sans lui, les sujets déjà traités (règle 4) ne sont pas contrôlés.
 
-Options : `--precedent <fichier>` (prioritaire), `--compte <compte>`, `--dossier <dossier>` (sinon
+Options : `--n8n api`, `--precedent <fichier>` (prioritaire), `--compte <compte>`, `--dossier <dossier>` (sinon
 `LIVRABLES_LINKEDIN_DIR`, sinon le dossier `linkedin` du dépôt des livrables trouvé par `../../lib/livrables.mjs`),
 `--sans-precedent`, `--noms-propres <fichier>`, `--offre <url>`. Le brouillon s'accepte en markdown
 `**gras**` ou déjà converti en Unicode : mêmes mesures. Code 1 si un critère échoue. Montrer la
@@ -231,9 +229,10 @@ Critères mesurés (seul le niveau de lecture se relit) :
 3. 4 titres de bloc en gras au plus.
 4. 6 emojis au plus, tous en tête de ligne.
 5. Aucune phrase de plus de 20 mots.
-6. Longueur jusqu'à 3 000 caractères (3 001 refusé).
-7. Aucune formulation interdite : demande d'engagement (« commentez OUI », « partagez si… », même
-   espacée), exclamations en rafale, tiret long, « ce n'est pas X, c'est Y », « ravi de vous
+6. Longueur jusqu'à 3 000 caractères (3 001 refusé), comptés comme n8n : une lettre en gras ou un
+   emoji vaut 2.
+7. Aucune formulation interdite : demande d'engagement (« commentez OUI », « Commente MOT-CLÉ »,
+   « partagez si… », même espacée), exclamations en rafale, tiret long, « ce n'est pas X, c'est Y », « ravi de vous
    annoncer », « taguez quelqu'un », critique de LinkedIn, mot en MAJUSCULES.
 8. Accroche non dégénérée (3 mots au moins). La force du hook reste un jugement.
 9. Gras dans la bonne police : Sans-Serif Bold. Un gras à empattement (Mathematical Bold) est
@@ -252,17 +251,23 @@ Critères mesurés (seul le niveau de lecture se relit) :
 ## Pièges
 
 - Sous Windows, passer à node un chemin `C:/…`, pas `/c/Users/…`.
-- Une lettre en gras Unicode occupe deux unités UTF-16 : tout se compte en points de code.
+- Une lettre en gras Unicode occupe deux unités UTF-16 : tout se compte en points de code, sauf le
+  plafond de 3 000.
 - L'apostrophe dans un run gras est de la ponctuation, pas un accent.
-- Un gras dans une troisième police Unicode (Double-Struck, Fraktur…) n'est ni compté ni signalé :
-  à traiter seulement si un post réel l'utilise.
-- Une accroche dans une autre langue passe : le contrôle est mécanique, sans restriction de langue.
-- `linkedin-veille-virale` appelle ces critères par son pont `lib/valider-mise-en-forme.js`.
 - Dans un lot, finir plusieurs posts par « Le lien est en commentaire. » déclenche `regle fin` :
   écrire une dernière phrase différente pour chaque post du lot.
 
 ## Ce que cette skill ne fait pas
 
-Elle ne publie pas. Dans `visibilite-ops`, le brouillon va dans `sortants/linkedin/` : le clic
-« Valider » de Julien le publie, et un `publier_le:` le fait partir à sa date. Ailleurs, il va dans
-`docs/prive/sortants/` et attend sa validation.
+Elle ne publie pas. Le brouillon va dans `linkedin/posts-nouveaux/` du dépôt `livrables-Claude-Agency`,
+sous `AAAA-MM-JJ-agency-<sujet>.final.txt`, et attend Julien, sauf s'il a demandé de le programmer.
+
+Programmation demandée, contrôles passés : pas d'autre accord à demander pour `julien-agency` (Julien,
+29/09/2026). Une annonce de mission écrite à la main garde ses trois accords.
+
+- Grille de qualité par post (pas pour une annonce de mission) : `CLAUDE.md` du dépôt des livrables. Un seul « non » : on réécrit, on ne
+  programme pas.
+- Un jour de semaine, sauf demande contraire (Julien, 13/12/2026).
+- Une ligne dans la table n8n `publications_linkedin`, que publie le workflow 38. Lire d'abord
+  [../../references/publication-linkedin-n8n.md](../../references/publication-linkedin-n8n.md) :
+  colonnes, pause, statuts, pièges.

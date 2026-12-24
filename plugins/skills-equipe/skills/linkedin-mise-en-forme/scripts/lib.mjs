@@ -24,6 +24,7 @@ import { createRequire } from "node:module";
 // precautions). Dependance circulaire voulue et sans risque : regles-julien.mjs n'appelle versAscii
 // (declaration de fonction, donc hissee) qu'a l'execution, jamais au chargement.
 import { controlerTexte } from "./regles-julien.mjs";
+import { lireDictionnaire } from "./dictionnaire.mjs";
 
 // Liste d'anglicismes PARTAGEE avec linkedin-carrousel (ajoutee le 29/09/2026, apres un
 // "process" passe dans le post A1 du 28/09) : on importe la fonction et la liste du
@@ -52,8 +53,8 @@ const SERIF = { maj: 0x1d400, min: 0x1d41a, chiffres: 0x1d7ce };
 // du module. Source : package "an-array-of-french-words" (MIT), installe en dependance
 // de cette skill le 28/09/2026 pour ce garde-fou precisement. Jamais de liste maison :
 // une liste ecrite a la main aurait couvert les 4 cas connus et rate le 5e.
-const CHEMIN_DICTIONNAIRE = new URL("../node_modules/an-array-of-french-words/index.json", import.meta.url);
-const DICTIONNAIRE = JSON.parse(readFileSync(CHEMIN_DICTIONNAIRE, "utf8"));
+// Emplacements et installation automatique : dictionnaire.mjs.
+const DICTIONNAIRE = lireDictionnaire();
 const DICT_SET = new Set(DICTIONNAIRE.map((m) => m.toLowerCase()));
 
 const sansAccent = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -384,6 +385,10 @@ function compacter(texte) {
 
 export const INTERDITS = [
   { regex: /commentez\s+["']?oui["']?/i, motif: "demande d'engagement (\"commentez OUI\")" },
+  // « Commente MOT-CLE » (24/12/2026) : le mot suit en guillemets ou en majuscules. Meme motif dans
+  // linkedin-carrousel/lib/valider-post.js et contenu-linkedin.
+  { regex: /(?<!\p{L})commentez?\**\s+(?:le\s+mot\s+)?\**["«“]/iu, motif: "demande d'engagement (« Commente MOT-CLÉ »)", enGrasAussi: true },
+  { regex: /(?<!\p{L})[Cc]ommentez?\**\s+(?:le\s+mot\s+)?\**[A-ZÀ-Þ]{3,}/u, motif: "demande d'engagement (« Commente MOT-CLÉ »)", enGrasAussi: true },
   { regex: /partagez\s+si/i, motif: "demande d'engagement (\"partagez si...\")" },
   { regex: /!{2,}/, motif: "exclamations en rafale" },
   { regex: /—|–/, motif: "tiret long" },
@@ -575,10 +580,12 @@ export function verifierTexte(corps, { precedent, precedents, nomsPropres = [], 
 
   // Regle 3 de Julien (14/10/2026) : longueurs variees. La fourchette 1300-1900 (09/09) est
   // abandonnee : elle donnait des posts tous de la meme taille. Reste le plafond de saisie de
-  // LinkedIn (3 000 caracteres, valeur non revérifiee le 14/10/2026) ; la variete de longueur se
-  // mesure contre les posts precedents (varieteSur).
+  // LinkedIn (3 000 caracteres, aide LinkedIn relue le 24/12/2026) ; la variete de longueur se
+  // mesure contre les posts precedents (varieteSur). Le workflow n8n 38 compte en unites UTF-16, gras
+  // pose : une lettre en gras ou un emoji y vaut 2. Meme compte ici, pour ne pas etre refuse la-bas.
   const nu = [...corps.replace(/\*\*/g, "")].length;
-  resultats.push(dire(nu > 0 && nu <= 3000, "longueur <= 3000 (longueur libre)", `${nu} caracteres, tranche ${trancheLongueur(corps)}`));
+  const compteN8n = corps.replace(/\*\*(.+?)\*\*/gs, (_, s) => enGras(s)).length;
+  resultats.push(dire(nu > 0 && compteN8n <= 3000, "longueur <= 3000 (longueur libre)", `${nu} caracteres, tranche ${trancheLongueur(corps)}` + (compteN8n > 3000 ? ` (${compteN8n} une fois le gras pose, compte de n8n)` : "")));
 
   // Deux formes acceptees pour compter un gras : le markdown, et le gras Unicode deja
   // converti -- dans l'une ou l'autre police (voir UNICODE_GRAS plus haut). Depuis le

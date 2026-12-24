@@ -334,8 +334,15 @@ test("un mot en gras n'est jamais confondu avec un chiffre", () => {
 
 // Borne exacte du plafond de longueur (14/10/2026, la fourchette 1300-1900 est abandonnee) :
 // 3000 passe, 3001 refuse, verifie au caractere pres.
+test("plafond de longueur : une lettre en gras compte double, comme dans le workflow n8n 38", () => {
+  const longueur = (corps) => verifierTexte(corps).resultats.find((r) => r.nom.startsWith("longueur"));
+  assert.ok(longueur("x".repeat(2990) + "**gras**").bon, "2990 + 4 x 2 = 2998");
+  assert.ok(!longueur("x".repeat(2993) + "**gras**").bon, "2993 + 4 x 2 = 3001");
+});
+
 test("le plafond de longueur inclut sa borne (3000 passe, 3001 refuse)", () => {
-  const auBout = (n) => CONFORME + "x".repeat(n - [...CONFORME.replace(/\*\*/g, "")].length);
+  const poids = CONFORME.replace(/\*\*(.+?)\*\*/gs, (_, s) => enGras(s)).length;
+  const auBout = (n) => CONFORME + "x".repeat(n - poids);
   for (const [n, ok] of [[3000, true], [3001, false]]) {
     const r = critere(auBout(n), NOM_LONGUEUR);
     assert.equal(r.bon, ok, `attendu a ${n} caracteres : ${ok}, obtenu : ${r.bon} (${r.detail})`);
@@ -364,6 +371,12 @@ test("\"commentez OUI\" espacee lettre par lettre, ou separee par un tiret/de la
     const r = resultats.find((x) => x.nom === "aucune formulation interdite");
     assert.equal(r.bon, false, `variante non detectee : "${variante}"`);
   }
+});
+
+test("« Commente MOT-CLÉ » refuse, en clair comme en gras ; « commente » suivi d'un mot ordinaire passe", () => {
+  const refus = (fin) => !verifierTexte(CONFORME.replace("Personne ne s'en rend compte a temps.", `Personne ne s'en rend compte a temps. ${fin}`)).resultats.find((x) => x.nom === "aucune formulation interdite").bon;
+  for (const fin of ["Commente GUIDE et je te l'envoie.", "Commentez « guide » pour le recevoir.", "Commente le mot DEVIS.", "**Commente DEVIS** pour le recevoir.", "Commente **GUIDE** pour le recevoir."]) assert.ok(refus(fin), fin);
+  for (const fin of ["Un client commente chaque facture.", "Racontez-le en commentaire."]) assert.ok(!refus(fin), fin);
 });
 
 test("un texte qui contient reellement \"commentez\" et \"oui\" sans lien entre eux n'est pas refuse a tort", () => {

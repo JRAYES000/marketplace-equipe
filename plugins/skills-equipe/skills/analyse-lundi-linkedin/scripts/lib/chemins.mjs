@@ -5,6 +5,13 @@ import { dossierLivrables } from '../../../../lib/livrables.mjs';
 export const LIVRABLES = dossierLivrables();
 export const DOSSIER_TEST = join(LIVRABLES, 'linkedin', 'test-formats-2026-10');
 
+/** `--help` ou `-h` : affiche l'usage et sort, avant toute lecture ou écriture. */
+export function aideSiDemandee(argv, usage) {
+  if (!argv.includes('--help') && !argv.includes('-h')) return;
+  console.log(usage);
+  process.exit(0);
+}
+
 /** `--cle valeur` et `--drapeau` → objet. */
 export function lireArguments(argv) {
   const sortie = {};

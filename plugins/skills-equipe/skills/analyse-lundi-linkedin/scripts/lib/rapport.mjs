@@ -54,7 +54,7 @@ function sectionFormats(c, r) {
 }
 
 const LIGNE_FORMAT = (nom, r) =>
-  `| ${nom} | ${r.n} | **${n0(r.impressions.mediane)}** | ${n0(r.impressions.q1)} à ${n0(r.impressions.q3)} | ${n0(r.impressions.min)} / ${n0(r.impressions.max)} | ${n0(r.reactions)} | ${n0(r.commentaires)} | ${pct(r.tauxEngagement)} |`;
+  `| ${nom} | ${r.n}${r.impressions.n < r.n ? ` (${r.impressions.n} avec impressions)` : ''} | **${n0(r.impressions.mediane)}** | ${n0(r.impressions.q1)} à ${n0(r.impressions.q3)} | ${n0(r.impressions.min)} / ${n0(r.impressions.max)} | ${n0(r.reactions)} | ${n0(r.commentaires)} | ${pct(r.tauxEngagement)} |`;
 const ENTETE_FORMAT = [
   '| Format | Posts | Impressions médianes | Quartiles (Q1 à Q3) | Min / max | Réactions méd. | Commentaires méd. | Taux d’engagement méd. |',
   '|---|---|---|---|---|---|---|---|',
@@ -97,18 +97,24 @@ export function rendreRapport(r) {
   L.push(`# Analyse du lundi ${r.dateAnalyse} — test des formats LinkedIn`);
   L.push('');
   L.push(`Heure de référence : ${r.heureServeur} (en-tête Date du serveur n8n, pas l'horloge de la machine) — ${parisLong(r.heureServeur)}.`);
-  L.push(`Test : ${r.plan.debut} au ${r.plan.fin}, ${r.plan.semaines} semaines, jours ${r.plan.jours.join('/')}. Source unique : table n8n stats_linkedin (relevés ${r.releves.map((f) => f.split(/[\/]/).pop()).join(', ') || 'aucun'}). Indicateurs : impressions, réactions, commentaires, taux d’engagement (métriques Buffer, consigne de Julien du 08/10/2026).`);
+  L.push(`Test : ${r.plan.debut} au ${r.plan.fin}, ${r.plan.semaines} semaines, jours ${r.plan.jours.join('/')}. Source unique : table n8n stats_linkedin (relevés ${r.releves.map((f) => f.split(/[\\/]/).pop()).join(', ') || 'aucun'}). Indicateurs : impressions, réactions, commentaires, taux d’engagement (métriques Buffer, consigne de Julien du 08/10/2026).`);
   L.push('');
   L.push('## 1. À retenir');
   L.push('');
   L.push(`- **${resumeSynthese(r)}**`);
   L.push(`- Avancement : ${r.echus} créneau(x) échu(s) sur ${r.total}, ${r.apparies} publié(s) et rapproché(s) du plan, ${r.manquants.length} manquant(s).`);
   for (const c of r.semaine.comptes) {
-    const imp = c.formats.map((f) => `${f.format} ${f.n} (méd. ${n0(f.impressions.mediane)})`).join(', ') || 'aucun post';
+    // Sans impressions (relevé n8n), la médiane lisible est celle des réactions et des commentaires.
+    const med = (f) => (f.impressions.mediane === null
+      ? `méd. ${n0(f.reactions)} réaction(s), ${n0(f.commentaires)} commentaire(s)` : `méd. ${n0(f.impressions.mediane)} impressions`);
+    const imp = c.formats.map((f) => `${f.format} ${f.n} (${med(f)})`).join(', ') || 'aucun post';
     L.push(`- Semaine du ${r.semaine.du} au ${r.semaine.au}, ${c.compte} : ${c.n} post(s) — ${imp}.`);
   }
   const alertes = [];
-  if (r.manquants.length) alertes.push(`créneaux manquants : ${r.manquants.map((c) => c.id).join(', ')}`);
+  if (r.manquants.length) {
+    alertes.push(r.decisionFinale ? `${r.manquants.length} créneaux du test sans post relevé (liste dans « Écarts au plan »)`
+      : `créneaux manquants : ${r.manquants.map((c) => c.id).join(', ')}`);
+  }
   if (r.anomalies.length) alertes.push(`anomalies de format : ${r.anomalies.length}`);
   if (r.sansMesure) alertes.push(`${r.sansMesure} post(s) relevé(s) sans impressions`);
   L.push(`- Alertes : ${alertes.length ? alertes.join(' ; ') : 'aucune'}.`);
@@ -210,6 +216,7 @@ export function rendreRapport(r) {
     L.push(`- Peu de posts par format : une médiane sur 8 posts bouge beaucoup avec un seul post viral. La règle de décision exige donc trois signaux concordants (rapport, intervalle, paires de même sujet).`);
   }
   L.push(`- Un post compte dans les médianes ${REGLES.maturiteHeures} h après sa publication ; avant, ses chiffres sont incomplets.`);
+  L.push('- Commentaires relevés par n8n : le premier commentaire posé par le workflow 38 est retiré, nos réponses restent comptées.');
   L.push("- Le commentaire quotidien sous les posts d'autres comptes continue pendant le test ; il n'est pas neutralisé, il est constant.");
   L.push('- Le relevé n8n (workflow 39) passe le lundi : un post publié la veille n’a pas encore mûri, ses chiffres restent provisoires.');
   L.push('- Le relevé ne donne ni impressions, ni enregistrements, ni envois par post : ils ne font pas partie des chiffres suivis.');

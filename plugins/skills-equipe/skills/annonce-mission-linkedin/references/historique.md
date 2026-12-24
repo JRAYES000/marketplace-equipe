@@ -61,3 +61,22 @@
   puis la fiche et les critères. Aucune promesse de réponse. Appliqué aux workflows 100 et 101 et aux six
   annonces `a_publier` en file (lignes 74, 92, 99, 100, 101, 103). Génération test du 100 : 1 714 caractères,
   aucune alerte. Gain de portée inconnu : à lire au relevé à 48 h (commentaires).
+- 13/12/2026 : Julien fixe le tarif affiché à 800 € par jour pour toutes les missions, quel que soit celui de la
+  source ; hors taxe depuis le 16/12 (« 800 € HT par jour », jamais TTC). Remplace, pour le tarif affiché, le
+  « 1 dollar = 1 euro » du 02/12. Le même jour, la veille LinkedIn (workflow 109) publie des annonces « mission
+  repérée par Claude Agency ».
+- 24/12/2026 (1.7.0) : la skill reprend ces deux décisions, qu'elle ignorait, l'interrupteur de pause et le 109.
+  Ligne 1 sans « IA » admise pour une mission qui n'en comporte pas (annonce du plombier, 17/11). « Un jour libre
+  entre deux annonces » ne vise que celles écrites à la main : les routines en publient une par jour.
+  Nouveau `controler-annonce.mjs`. Critères de sélection interdits par la loi : l'annonce publiée le 18/12 (ligne
+  100) demandait de vivre en Île-de-France. Mesure des annonces du 05 au 21/12 (`upwork_annonces`, relevé à 48 h) :
+
+  | Tarif affiché | Annonces | Réactions, médiane (étendue) | Commentaires, médiane (étendue) |
+  |---|---|---|---|
+  | 800 € par jour | 8 (du 14 au 21/12) | 92 (28 à 157) | 34 (8 à 107) |
+  | horaire, forfait ou « sur devis » | 9 (du 05 au 13/12) | 1 (0 à 20) | 3 (1 à 15) |
+
+  Limites : les deux groupes ne sont pas publiés aux mêmes dates, 3 des 9 avaient une image, les impressions ne sont
+  pas relevées. Le métier en tête ne suffit pas seul (6, 13 et 20 réactions sans le tarif). Le bloc final du 16/12
+  n'explique pas la hausse : 150, 127 et 55 réactions avec l'ancien, les 14, 15 et 16/12. Rien ne dit combien de
+  candidatures valables en sortent.

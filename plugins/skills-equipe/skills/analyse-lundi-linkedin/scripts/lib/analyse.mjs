@@ -56,6 +56,7 @@ export function resumer(posts) {
   return {
     n: posts.length,
     impressions: {
+      n: imp.length,
       mediane: mediane(imp), q1: quantile(imp, 0.25), q3: quantile(imp, 0.75),
       min: imp.length ? Math.min(...imp) : null, max: imp.length ? Math.max(...imp) : null,
     },

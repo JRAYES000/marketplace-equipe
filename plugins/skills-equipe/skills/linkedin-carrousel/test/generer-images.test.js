@@ -30,6 +30,8 @@ test('genererImagesParDiapo produit une image 1080x1350 par diapo, dans l\'ordre
       resultat.chemins.map((c) => path.basename(c)),
       ['diapo-01.png', 'diapo-02.png', 'diapo-03.png', 'diapo-04.png']
     );
+    // Planche : 4 pages de 375 px par ligne, ecarts de 12 px.
+    assert.equal(lireDimensionsPng(resultat.planche).largeur, 1560);
 
     for (const chemin of resultat.chemins) {
       const { largeur, hauteur, tailleOctets } = lireDimensionsPng(chemin);
@@ -107,6 +109,8 @@ test('genererPdf produit un PDF reel et non vide pour le carrousel de test julie
     // quelques dizaines de Ko -- un fichier plus petit signalerait un rendu
     // casse (pages vides, polices non chargees).
     assert.ok(tailleOctets > 20000, `PDF suspicieusement petit (${tailleOctets} octets)`);
+    // PDF balise : seule voie de lecture par un lecteur d'ecran une fois le document telecharge.
+    assert.ok(fs.readFileSync(cheminSortie, 'latin1').includes('/StructTreeRoot'), 'PDF non balise');
   } finally {
     fs.rmSync(dossierSortie, { recursive: true, force: true });
   }

@@ -2,6 +2,12 @@
 
 Registre verifie des actions ("tools") enregistrees par Composio pour le toolkit `linkedin`, destine a servir de reference aux skills `linkedin-carrousel`, `linkedin-veille-virale`, `linkedin-commentaires` (workspace `jrayes000_workspace`).
 
+> **Etat au 24/12/2026.** Seul le tableau des 24 actions sert encore de reference. Le reste est un journal de
+> septembre 2026 : tout ce qui y concerne julien-partners (compte ferme par LinkedIn, retire le 04/12/2026) et Buffer
+> (resilie) est perime. Un post se programme par `publication-linkedin-n8n.md`, un commentaire se publie par la skill
+> `linkedin-commentaires`. Lire la suite seulement si un appel par la cle `ck_` echoue : section « 15/09/2026 -- le
+> client MCP ».
+
 ## Methode de verification
 
 **La cle `COMPOSIO_API_KEY` de production (`ak_… (clé révoquée)`) ne permet PAS de lister les actions via l'API REST v3/v3.1** (`GET /api/v3/tools`, `GET /api/v3/toolkits`) : elle renvoie HTTP 403 `APIKey_InsufficientPermissions` -- "the key has no access for 'tools'" / "has write access" (mais pas read) pour `toolkits` et `connected_accounts`. Teste sur v3, v3.1 et l'ancien v1 (`/api/v1/actions` -> HTTP 410, endpoint retire). Julien devra ajouter la permission `tools:read` (et idealement `toolkits:read`) a cette cle, ou fournir une cle differente, pour que cette liste puisse un jour etre revérifiee directement via l'API.
@@ -35,6 +41,11 @@ Registre verifie des actions ("tools") enregistrees par Composio pour le toolkit
 - **Description (verbatim API)** : Tool to create a first-level or nested comment on a LinkedIn share, UGC post, or parent comment via the Social Actions Comments API. Use when you need to engage with posts by adding comments or replying to existing comments. Supports text comments with optional @-mentions and image attachments.
 - **Parametres requis** : `actor`, `object`, `message`, `target_urn`
 - **Parametres optionnels** : `content`, `parent_comment`
+- **Commentaire sous un post** : `object` et `target_urn` portent le post (`urn:li:share:` ou `urn:li:ugcPost:`, jamais
+  `urn:li:activity:`).
+- **Reponse a un commentaire** : `object` porte le post, `target_urn` **et** `parent_comment` portent le commentaire,
+  `urn:li:comment:(<urn du post>,<id du commentaire>)`. Avec le post dans `target_urn`, la reponse part au premier niveau
+  (Cadence, 30/11/2026). Schema relu le 24/12/2026.
 - **Scopes OAuth** : w_member_social, w_organization_social
 - **Tags Composio** : openWorldHint, createHint
 - **Portee compte propre / tiers** : Compte connecte pour l'auteur du commentaire (`actor`), mais la cible (`target_urn`/`object`) peut etre n'importe quel post/commentaire LinkedIn, y compris d'un tiers -- c'est le principe meme d'un commentaire. Tag `openWorldHint` confirme un univers de cibles non restreint.
@@ -287,7 +298,7 @@ POST /api/v3.1/tools/execute/LINKEDIN_GET_MY_INFO   body: {"arguments":{}}
 
 Composio exige un `user_id`/`entity_id` pour savoir quel compte connecte utiliser. Six
 valeurs plausibles testees (toutes en lecture seule, aucune n'a atteint LinkedIn) :
-`default`, `jrayes000_workspace`, `julien`, `nomena`, `nomenaf.pro@gmail.com`,
+`default`, `jrayes000_workspace`, `julien`, `nomena`, une adresse e-mail,
 `nomena-linkedin-cle` -- toutes en **HTTP 404 `ActionExecute_ConnectedAccountNotFound`**
 ("No connected account found for user ID X for toolkit linkedin").
 

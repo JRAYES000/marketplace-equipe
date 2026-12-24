@@ -2,6 +2,27 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 24/12/2026 (1.99.0)
+
+Revue des seize skills, une par une, contre la documentation et les sources à jour.
+
+- fonce 1.6.0 : la condition de fin s'affiche aussi quand la commande est en fin de message ; plus d'arrêt sur un point d'étape tant qu'il reste du travail faisable ; le sous-agent de lecture tourne sur Sonnet.
+- phrase-magique 1.18.1 : noms d'outils et réglages par défaut remis à jour, aucune règle changée.
+- revue-qualite 1.2.0 : n'invente plus de défauts pour arriver à trois ; chaque constat est retrouvé dans le livrable, et ce qui bloque est séparé d'un simple plus.
+- parallelisation-et-routage 1.5.0 : regroupe les petites tâches, lance moins d'agents, surveille mieux les gros lots, un seul fichier de bord avec fonce et phrase-magique.
+- creation-page-web 1.2.0 : une seule relecture du design, mieux cadrée ; marques visuelles de l'IA mises à jour ; règles allégées pour les pages internes.
+- linkedin-mise-en-forme 1.18.0 : un post est comparé aux derniers posts réels du compte, les contrôles se lancent sans préparation, « Commente MOT-CLÉ » est refusé.
+- linkedin-carrousel 1.13.0 : compte Claude Partners retiré, 9 ou 10 pages quand le sujet s'y prête, relecture sur une planche unique, PDF lisible par un lecteur d'écran.
+- linkedin-commentaires 1.4.0 : les réponses visent le bon commentaire, un script trouve les posts du jour, un autre contrôle chaque texte, et rien n'est envoyé sans accord. Le compte julien-partners, fermé, est refusé.
+- linkedin-veille-virale 0.7.0 : la veille à la main refonctionne. Un script relève les posts, compte le quota de la semaine et montre ceux qui sortent du lot pour leur auteur.
+- analyse-lundi-linkedin 1.6.0 : relevé lu directement dans n8n, notre premier commentaire n'est plus compté, lundis sautés rattrapés.
+- annonce-mission-linkedin 1.7.0 : tarif fixe de décembre et contrôle automatique de la structure avant programmation.
+- france-travail-extraction 11.25.0 : une recherche au rendement trop bas revient après 14 jours au lieu d'être exclue pour toujours ; une passe sous un profil ne compte plus dans la routine de l'École ; une adresse déjà vérifiée n'est plus mise hors campagne à tort ; la consigne du lot automatique et les références suivent le SKILL.md.
+- prospection-domaines-achetes 1.9.0 : la collecte annonce sa vraie durée (21 minutes), reprend après une coupure et sait tirer d'autres domaines du même jour ; un lot se choisit par date ; une ligne s'écarte par une commande ; les pages de parking IONOS sont reconnues ; réglages d'envoi à jour (8 boîtes).
+- email-prospection 1.1.0 : mails plus courts, règles de vente à jour, « Re : » réservé aux vraies réponses, réglages d'envoi en série dans une page à part.
+- mesure-analytics 1.1.0 : lit aussi les sites sans Google Tag Manager, et prouve une conversion de test par la dernière balise reçue par Ads, sans attendre le lendemain. Elle ne supprime plus d'action de conversion et demande un accord avant d'en rendre une principale.
+- veille-fusacq-of 1.2.0 : contrôle public d'un organisme par son SIREN, et règles 2026 sur Qualiopi et l'accès CPF après un rachat de parts.
+
 ## 24/12/2026 (1.98.0)
 
 - prospection-domaines-achetes 1.8.0 : les adresses passent d'abord par Icypeas (gratuit), puis par ZeroBounce pour celles qu'il ne valide pas (`scripts/verifier-emails.py`). Même tri sur 14 rebonds réels, moins de vérifications payées.

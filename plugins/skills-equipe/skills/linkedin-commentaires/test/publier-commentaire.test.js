@@ -12,7 +12,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { publierCommentaire, verifierConnexionAvantPublication } = require('../lib/publier-commentaire');
+const { publierCommentaire, construireArguments, verifierConnexionAvantPublication } = require('../lib/publier-commentaire');
 
 function reponseMcp(json) {
   return {
@@ -74,7 +74,7 @@ test('verifierConnexionAvantPublication accepte quand la connexion reelle corres
 });
 
 test('verifierConnexionAvantPublication refuse quand la connexion MCP reelle ne correspond pas (compte force explicitement)', async () => {
-  // Depuis le 17/09/2026, julien-partners (ZvLHybJZhj) route vers REST, pas MCP -- ce
+  // julien-partners (ZvLHybJZhj) est ferme et n'a jamais route vers MCP -- ce
   // test force `compte: 'julien-agency'` pour continuer a couvrir la logique de
   // detection de mismatch sur le canal MCP lui-meme (le risque documente le
   // 17/09/2026 : une connexion partagee qui ne resout pas vers l'identite attendue).
@@ -131,38 +131,60 @@ test('publierCommentaire (julien-agency, MCP) appelle bien la creation du commen
   }
 });
 
-/**
- * Ajoute le 17/09/2026 -- publierCommentaire(julien-partners) doit passer
- * par le canal REST (backend.composio.dev), jamais par le mock MCP, et
- * transmettre connected_account_id.
- */
-test('publierCommentaire (julien-partners, REST) appelle LINKEDIN_CREATE_COMMENT_ON_POST via backend.composio.dev avec connected_account_id', async () => {
+test('compte ferme : refuse par le routage meme si le reglage canal_publication_reel est rouvert', async () => {
   const fetchOriginal = global.fetch;
-  const urlsAppelees = [];
-  const corpsCreation = [];
-  global.fetch = async (url, opts) => {
-    urlsAppelees.push(String(url));
-    const corps = JSON.parse(opts.body);
-    if (String(url).includes('LINKEDIN_GET_MY_INFO')) {
-      return { ok: true, status: 200, text: async () => JSON.stringify({ successful: true, data: { id: 'ZvLHybJZhj' } }) };
-    }
-    if (String(url).includes('LINKEDIN_CREATE_COMMENT_ON_POST')) {
-      corpsCreation.push(corps);
-      return { ok: true, status: 200, text: async () => JSON.stringify({ successful: true, data: { id: 'comment-rest-test' } }) };
-    }
-    throw new Error(`Mock fetch : requete inattendue -- ${url}`);
-  };
+  let appels = 0;
+  global.fetch = async () => { appels += 1; throw new Error('aucun appel attendu'); };
   try {
-    const resultat = await publierCommentaire({
-      actorUrn: 'urn:li:person:ZvLHybJZhj',
-      targetUrn: 'urn:li:share:456',
-      message: 'texte de test',
-      apiKey: 'ak_test',
-    });
-    assert.equal(resultat.data.id, 'comment-rest-test');
-    assert.ok(urlsAppelees.every((u) => u.startsWith('https://backend.composio.dev/')), 'julien-partners ne doit jamais appeler le canal MCP');
-    assert.equal(corpsCreation[0].connected_account_id, 'ca_vn1-dhh8VcYf');
+    await assert.rejects(
+      () => publierCommentaire({
+        actorUrn: 'urn:li:person:ZvLHybJZhj', targetUrn: 'urn:li:share:456', message: 'texte de test', apiKey: 'ak_test',
+        reglages: { 'julien-partners': { canal_publication_reel: true } },
+      }),
+      /ferme par LinkedIn/
+    );
+    assert.equal(appels, 0);
   } finally {
     global.fetch = fetchOriginal;
   }
+});
+
+test('compte ferme : publierCommentaire(julien-partners) refuse avec les vrais reglages, sans aucun appel reseau', async () => {
+  const fetchOriginal = global.fetch;
+  let appels = 0;
+  global.fetch = async () => { appels += 1; throw new Error('aucun appel attendu'); };
+  try {
+    await assert.rejects(
+      () => publierCommentaire({
+        actorUrn: 'urn:li:person:ZvLHybJZhj', targetUrn: 'urn:li:share:456', message: 'texte de test', apiKey: 'ak_test',
+      }),
+      /n'a pas de canal de publication reel/
+    );
+    assert.equal(appels, 0);
+  } finally {
+    global.fetch = fetchOriginal;
+  }
+});
+
+test('reponse imbriquee : target_urn et parent_comment portent le commentaire, object le post', () => {
+  const parent = 'urn:li:comment:(urn:li:activity:111,222)';
+  assert.deepEqual(
+    construireArguments({ actorUrn: 'urn:li:person:x', targetUrn: 'urn:li:share:123', message: 'm', parentCommentUrn: parent }),
+    { actor: 'urn:li:person:x', object: 'urn:li:share:123', target_urn: parent, parent_comment: parent, message: { text: 'm' } }
+  );
+});
+
+test('commentaire de premier niveau : object et target_urn portent le post, sans parent_comment', () => {
+  assert.deepEqual(
+    construireArguments({ actorUrn: 'urn:li:person:x', targetUrn: 'urn:li:ugcPost:123', message: 'm' }),
+    { actor: 'urn:li:person:x', object: 'urn:li:ugcPost:123', target_urn: 'urn:li:ugcPost:123', message: { text: 'm' } }
+  );
+});
+
+test('construireArguments refuse une activity comme post et un parent mal forme', () => {
+  assert.throws(() => construireArguments({ targetUrn: 'urn:li:activity:1', message: 'm' }), /jamais une urn:li:activity/);
+  assert.throws(
+    () => construireArguments({ targetUrn: 'urn:li:share:1', message: 'm', parentCommentUrn: '222' }),
+    /parentCommentUrn refuse/
+  );
 });

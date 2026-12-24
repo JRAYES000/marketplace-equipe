@@ -7,10 +7,15 @@ critères** :
 | Livrable | Skill de référence |
 |---|---|
 | Post LinkedIn | `linkedin-mise-en-forme` (forme), `contenu-linkedin` si présente (fond) |
+| Annonce de mission LinkedIn | `annonce-mission-linkedin` |
 | Carrousel LinkedIn | `linkedin-carrousel` |
 | Commentaire LinkedIn | `linkedin-commentaires` |
 | Post recyclé d'une veille | `linkedin-veille-virale` |
 | Post Instagram | `contenu-instagram` si présente |
+
+`annonce-mission-linkedin`, `linkedin-carrousel`, `linkedin-commentaires` et `linkedin-veille-virale`
+sont refusées par l'outil Skill (activation manuelle). Si la session ne les a pas déjà, lis leurs
+critères dans le `SKILL.md` du dossier voisin de cette skill, sans dérouler leur travail.
 
 ## Contrôle par script d'abord
 
@@ -21,10 +26,8 @@ Lance-le sur le texte final et recopie sa sortie brute comme preuve :
 node "<dossier de linkedin-mise-en-forme>/scripts/verif-post.mjs" verif "C:/chemin/vers/post.final.txt"
 ```
 
-Si le script s'arrête sur un fichier introuvable dans `node_modules` (`ENOENT`), lance une fois
-`npm ci` dans le dossier de `linkedin-mise-en-forme` (`npm install` réécrirait
-`package-lock.json`). Ajoute
-`--compte julien-agency` ou `--compte julien-partners` pour comparer aux posts précédents.
+Rien à installer : au premier lancement sur un poste, le script pose seul son dictionnaire
+(environ 25 s, réseau requis). Ajoute `--compte julien-agency` pour comparer aux posts précédents.
 
 Le chemin du fichier s'écrit en `C:/...` : node ne comprend pas `/c/Users/...`. Le
 carrousel et les commentaires ont leurs propres contrôles, décrits dans leur skill
@@ -32,8 +35,9 @@ carrousel et les commentaires ont leurs propres contrôles, décrits dans leur s
 
 ## Ce que les scripts ne mesurent pas
 
-1. **Le bon compte.** Claude Agency ou Claude Partners : le sujet et le ton
-   correspondent-ils au public de ce compte ?
+1. **Le bon compte.** Sur LinkedIn, seul `julien-agency` publie (`julien-partners` fermé par LinkedIn le
+   04/12/2026) : un post prévu sur `julien-partners` est `À REPRENDRE`. Le sujet et le ton correspondent-ils au public du
+   compte ?
 2. **L'accroche tient sa promesse.** Ce que la première ligne annonce, le corps le
    livre. Une accroche qui promet un chiffre ou une méthode sans la donner est
    `À REPRENDRE`.

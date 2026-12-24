@@ -4,7 +4,7 @@ disable-model-invocation: true
 description: >
   Revue de fin de tâche avant de rendre un travail : relit la demande et les livrables réels,
   contrôle le socle et la grille du type (web/SEO, réseaux sociaux), donne 3 corrections
-  prioritaires, pose 4 à 8 questions de challenge et rend PRÊT ou À REPRENDRE. Pour
+  prioritaires au plus, pose 4 à 8 questions de challenge et rend PRÊT ou À REPRENDRE. Pour
   « /revue-qualite », « revue qualité », « challenge mon travail avant que je le rende », « relis
   mon travail avant que je le rende ». Activation manuelle : sur demande explicite uniquement.
 ---
@@ -19,8 +19,8 @@ Une exigence tenue toute la session (cadrage, contradicteur) relève de `phrase-
 skill revoit un livrable terminé.
 
 Le travail est fini. Cette skill répond à une seule question : **est-ce le meilleur résultat
-possible pour cette demande, ou seulement un résultat correct ?** Entre les deux, il y a
-presque toujours quelque chose à gagner. La revue le trouve, le dit, et aide à le faire.
+possible pour cette demande, ou seulement un résultat correct ?** S'il y a un écart, la revue le
+trouve, le dit, et aide à le combler.
 
 Elle s'adresse à la personne qui a réalisé la tâche. Tutoiement.
 
@@ -33,8 +33,8 @@ Elle s'adresse à la personne qui a réalisé la tâche. Tutoiement.
   fois.
 - **Tu relis un travail que cette session a produit.** C'est le piège principal : tu as
   tendance à valider tes propres choix. Traite chaque décision prise pendant la session
-  comme une hypothèse à justifier, pas comme un acquis. Si tu ne critiquerais pas le
-  livrable venant de quelqu'un d'autre, tu ne le critiques pas assez.
+  comme une hypothèse à justifier, pas comme un acquis. Juge ce que le livrable contient, pas
+  ce que tu te souviens d'avoir voulu faire.
 - **Aucun « vérifié » sans preuve.** Un contrôle est `OK` seulement si tu viens de le
   constater : fichier relu, page ouverte, script lancé, post visible dans l'outil. Sinon
   il est `NON VÉRIFIÉ`, avec la raison.
@@ -42,9 +42,13 @@ Elle s'adresse à la personne qui a réalisé la tâche. Tutoiement.
 ## Ce que la revue ne fait pas
 
 - Elle **ne modifie pas** le livrable pendant le diagnostic. Les corrections viennent après
-  le verdict, si la personne le demande.
+  le verdict, si la personne le demande. Même lancée au milieu d'un travail ou par une autre
+  skill, la revue se rend avant toute correction.
 - Elle **ne publie rien, n'envoie rien**, ne programme rien.
-- Elle **n'invente pas** de critère : un défaut se montre en citant le livrable.
+- Elle **n'invente pas** de critère ni de défaut : un défaut se montre en citant le livrable.
+  Avant d'afficher un constat, retrouve son extrait mot pour mot dans le livrable ; si
+  l'extrait n'y est pas ou ne pose pas problème, retire le constat. Un manque n'a pas d'extrait :
+  cite l'élément de la demande ou le contrôle non tenu, et dis où tu as cherché.
 
 ---
 
@@ -53,34 +57,39 @@ Elle s'adresse à la personne qui a réalisé la tâche. Tutoiement.
 1. **Retrouver la demande d'origine**, mot pour mot : le premier message de la session, le
    mail ou le brief du demandeur collé, le fichier de consignes. Si elle est introuvable,
    demande-la en une seule question et arrête-toi là : une revue sans la demande juge le
-   travail contre lui-même.
+   travail contre lui-même. Découpe-la tout de suite en éléments à contrôler, avant de rouvrir
+   les livrables.
 2. **Lister les livrables** : fichiers créés ou modifiés, pages publiées, posts programmés,
    brouillons. Pour chacun, l'emplacement exact (chemin, URL, outil).
 3. **Ouvrir chaque livrable pour de vrai**, dans son état final : relire le fichier, ouvrir
    l'URL publiée, relire le post dans l'outil de programmation. Ce que la session « a
    écrit » et ce qui est en ligne peuvent différer. Si c'est déjà publié, la revue se
    fait quand même : les corrections deviennent des propositions à soumettre au demandeur.
+   Livrables, grille et scripts indépendants se lancent dans un même message.
 4. **Classer la tâche** : `web` (article, page, SEO), `social` (post, carrousel,
    commentaire), ou `autre`. Une tâche peut cumuler deux types.
 5. **Charger la grille** du type dans `references/` :
    - `web` → `references/grille-web-seo.md`
    - `social` → `references/grille-reseaux-sociaux.md`
-   - `autre` → socle commun seul.
+   - `autre` → socle commun, plus les critères de la skill métier si la session en a une
+     (e-mail, document, vidéo).
 
 ## Étape 2 — Contrôler
 
 Chaque contrôle reçoit un statut et une preuve :
 
 - `OK` — avec ce que tu as constaté (sortie de commande, extrait cité, valeur mesurée).
-- `À REPRENDRE` — avec l'extrait exact du livrable qui pose problème.
+- `À REPRENDRE` — avec l'extrait exact du livrable qui pose problème, ou le manque constaté. Seulement si le défaut
+  trahit la demande, trompe ou gêne le lecteur final, ou enfreint le socle, la grille ou la skill
+  métier. Un détail de goût ou un simple « mieux » est une piste : il ne bloque pas le verdict.
 - `NON VÉRIFIÉ` — avec ce qui manque pour trancher.
 
 Rien entre les trois. « Globalement bon » n'est pas un statut.
 
 ### Socle commun (toutes les tâches)
 
-1. **Tout ce qui est demandé est fait.** Découpe la demande en éléments. Chaque élément
-   pointe vers un livrable. Un élément sans livrable est `À REPRENDRE`.
+1. **Tout ce qui est demandé est fait.** Chaque élément de la demande pointe vers un
+   livrable. Un élément sans livrable est `À REPRENDRE`.
 2. **Rien de plus que ce qui est demandé.** Un ajout non demandé n'est pas un bonus :
    c'est un risque que le demandeur doit relire. Le signaler.
 3. **Rien d'inventé.** Chaque chiffre, citation, nom, date et URL renvoie à une source
@@ -94,7 +103,8 @@ Rien entre les trois. « Globalement bon » n'est pas un statut.
    ce qui reste ouvert et pourquoi. « C'est fait » ne suffit pas.
 8. **Niveau d'exigence.** Compare le livrable au meilleur exemple comparable que tu
    connais (un livrable précédent réussi, un concurrent, le modèle de la skill métier).
-   Est-ce le premier jet acceptable ou le meilleur possible ? Dis précisément l'écart.
+   Est-ce le premier jet acceptable ou le meilleur possible ? Dis précisément l'écart :
+   `À REPRENDRE` si le lecteur final le remarquerait, sinon une piste.
 
 ### Grille du type de tâche
 
@@ -114,7 +124,7 @@ une revue qu'on survole ne fait progresser personne.
 **Relu** : <livrables, avec chemin ou URL>
 **Contrôles** : <n> à reprendre · <n> non vérifiés · <n> OK
 
-### Les 3 corrections prioritaires
+### Corrections prioritaires
 1. **<constat>** — « <extrait court du livrable> »
    → <action concrète, faisable maintenant>
    → À retenir : <le principe, en une ligne>
@@ -128,7 +138,7 @@ Réponds à chaque question par son numéro. Je juge ensuite tes réponses et je
 verdict. Tape « détail » pour voir tous les contrôles et toutes les pistes.
 ```
 
-- **3 corrections**, choisies parmi tout ce qui est `À REPRENDRE` et toutes les pistes, par
+- **3 corrections au plus**, choisies parmi tout ce qui est `À REPRENDRE` et toutes les pistes, par
   impact sur le lecteur final. Un `NON VÉRIFIÉ` qui compte (publication, chiffre, lien)
   peut en faire partie : la correction est alors « vérifier X ».
 - Rien d'autre dans ce message : pas de tableau, pas de conseils de méthode, pas de
@@ -150,7 +160,7 @@ brute complète ne s'affiche que si on la demande)
 1. **<constat>** — « <extrait du livrable> »
    → À faire : <action concrète, faisable maintenant>
    → À retenir : <le principe, pour les prochaines tâches>
-(3 à 5 pistes, les 3 déjà données comprises)
+(5 pistes au plus, celles déjà données comprises)
 
 ### Pour faire mieux la prochaine fois
 <1 ou 2 conseils de méthode : comment cadrer, quelle skill existante utiliser, quoi
@@ -167,8 +177,8 @@ Puis rappeler en une ligne que les questions attendent leurs réponses.
 - L'action se fait dans la session. « Approfondir le sujet » n'est pas une action ;
   « ajouter une source chiffrée au deuxième paragraphe, qui affirme X sans preuve » en est
   une.
-- Moins de 3 pistes possibles seulement si le livrable est réellement excellent. Le dire
-  alors clairement, sans en inventer.
+- Moins de 3, ou aucune, si le livrable n'en mérite pas plus : le dire en une ligne, sans en
+  inventer pour remplir.
 
 ### Les questions de challenge
 
@@ -243,6 +253,6 @@ Veux-tu qu'on les fasse maintenant ?
 
 ## Si la personne veut aller vite
 
-« Juste le verdict » ou « pas le temps » : fais les étapes 1 et 2, donne les 3 corrections
+« Juste le verdict » ou « pas le temps » : fais les étapes 1 et 2, donne les corrections
 prioritaires et le verdict, **sans** les questions. Signale en une ligne que le
 challenge a été sauté.

@@ -15,7 +15,10 @@
  *   - genererImageCouverture : une seule image PNG, la diapo hook (ou la
  *     premiere) (mode "couverture").
  *
- * Usage CLI :
+ * Le mode "par-diapo" ajoute planche.png : toutes les pages sur une image, a la largeur
+ * d'un telephone (375 px), pour relire l'ensemble d'un coup.
+ *
+ * Usage CLI (par-diapo controle d'abord les diapos, comme generer-pdf.js) :
  *   node generer-images.js par-diapo   <compte> <fichier-diapos.json> [dossier-sortie]
  *   node generer-images.js couverture  <compte> <fichier-diapos.json> [sortie.png]
  */
@@ -29,12 +32,17 @@ const {
   titreDepuisDiapos,
   validerEspacementReel,
 } = require('./generer-pdf');
+const { validerDiapos } = require('./lib/valider-diapos');
+const { dataUriDepuisChemin } = require('./lib/assets');
 
 const SKILL_DIR = __dirname;
 const SORTANTS_DIR = path.join(SKILL_DIR, 'sortants');
 
 const LARGEUR_PX = 1080;
 const HAUTEUR_PX = 1350;
+const PLANCHE_LARGEUR_PAGE_PX = 375;
+const PLANCHE_COLONNES = 4;
+const PLANCHE_ECART_PX = 12;
 
 function construireDocumentUneDiapo(compte, diapo, index, { contexte, total } = {}) {
   const { entete, blocDiapo, pied } = chargerGabarit(compte);
@@ -72,6 +80,24 @@ function cheminCouvertureParDefaut(compte, diapos) {
   return path.join(SORTANTS_DIR, compte, `${base} - couverture.png`);
 }
 
+/** Toutes les pages deja rendues sur une seule image, 4 par ligne, a la largeur d'un telephone. */
+async function rendrePlanche({ navigateur, chemins, cheminSortie }) {
+  const largeur = PLANCHE_COLONNES * PLANCHE_LARGEUR_PAGE_PX + (PLANCHE_COLONNES + 1) * PLANCHE_ECART_PX;
+  const images = chemins.map((c) => `<img src="${dataUriDepuisChemin(c)}" alt="">`).join('');
+  const page = await navigateur.newPage({ viewport: { width: largeur, height: 600 } });
+  try {
+    await page.setContent(
+      `<style>body{margin:0;padding:${PLANCHE_ECART_PX}px;box-sizing:border-box;background:#777;display:flex;` +
+      `flex-wrap:wrap;gap:${PLANCHE_ECART_PX}px}img{width:${PLANCHE_LARGEUR_PAGE_PX}px;display:block}</style>${images}`,
+      { waitUntil: 'load' }
+    );
+    await page.screenshot({ path: cheminSortie, type: 'png', fullPage: true });
+    return cheminSortie;
+  } finally {
+    await page.close();
+  }
+}
+
 /**
  * Mode "par-diapo" : une image PNG par diapo, numerotees comme dans le PDF
  * (01, 02, ...). Ce script ne fait QUE le rendu local, zero appel reseau.
@@ -91,7 +117,8 @@ async function genererImagesParDiapo({ compte, diapos, dossierSortie }) {
       const cheminSortie = path.join(dossier, `diapo-${numero}.png`);
       chemins.push(await rendreDiapoEnPng({ navigateur, compte, diapo: diapos[index], index, cheminSortie, total: diapos.length }));
     }
-    return { dossier, chemins, nombreImages: chemins.length };
+    const planche = await rendrePlanche({ navigateur, chemins, cheminSortie: path.join(dossier, 'planche.png') });
+    return { dossier, chemins, planche, nombreImages: chemins.length };
   } finally {
     await navigateur.close();
   }
@@ -176,11 +203,13 @@ async function main() {
   const diapos = JSON.parse(fs.readFileSync(cheminDiapos, 'utf-8'));
 
   if (mode === 'par-diapo') {
+    validerDiapos(diapos);
     const resultat = await genererImagesParDiapo({ compte, diapos, dossierSortie: sortie });
     for (const chemin of resultat.chemins) {
       const { largeur, hauteur, tailleOctets } = lireDimensionsPng(chemin);
       console.log(`${chemin} -- ${largeur}x${hauteur}px, ${tailleOctets} octets`);
     }
+    console.log(`Planche (toutes les pages, largeur telephone) : ${resultat.planche}`);
   } else {
     const resultat = await genererImageCouverture({ compte, diapos, sortie });
     const { largeur, hauteur, tailleOctets } = lireDimensionsPng(resultat.cheminSortie);
@@ -190,7 +219,7 @@ async function main() {
 
 if (require.main === module) {
   main().catch((err) => {
-    console.error(err);
+    console.error(err.message);
     process.exitCode = 1;
   });
 }

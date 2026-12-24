@@ -118,6 +118,33 @@ test("resoudrePrecedent : renvoie aussi `textes` (5 au plus, du plus recent au p
   assert.match(r.sources[0], /a6\.final\.txt$/);
 });
 
+// ---- posts-nouveaux/ (24/12/2026) ----
+test("posts-nouveaux/ compte pour la variete : trie par la date du nom, apres les a<N> du meme jour ; posts-retires/ ignore", () => {
+  const { racine, poser } = livrables();
+  poser("posts-nouveaux", "2026-10-01-agency-q2.final.txt");
+  poser("posts-nouveaux", "2026-12-08-agency-ag14.final.txt");
+  poser("posts-nouveaux", "2026-12-09-agency-ag15.final.txt");
+  poser("posts-nouveaux", "2026-12-08-partners-pt3.final.txt");
+  poser("posts-nouveaux", "offre-diagnostic.final.txt");
+  poser("posts-nouveaux", "2026-12-08-agency-ag14.md");
+  poser("posts-retires", "2026-12-07-agency-ag13.final.txt");
+  const agency = { dossier: racine, compte: "julien-agency", n: 3 };
+  assert.deepEqual(noms(precedentsLocaux({ ...agency, brouillon: join(racine, "posts-nouveaux", "2026-12-09-agency-ag15.final.txt") })),
+    ["posts-nouveaux/2026-12-08-agency-ag14.final.txt", "posts-nouveaux/2026-10-01-agency-q2.final.txt", "2026-10-01/a8.final.txt"]);
+  assert.match(precedentLocal({ dossier: racine, compte: "julien-partners" }).chemin, /2026-12-08-partners-pt3/);
+});
+
+test("brouillon date range hors du dossier : compare aux posts de sa date et d'avant, jamais a sa propre copie ni a un post programme apres", () => {
+  const { racine, poser } = livrables();
+  poser("posts-nouveaux", "2026-12-08-agency-ag14.final.txt");
+  poser("posts-nouveaux", "2026-12-09-agency-ag15.final.txt");
+  poser("posts-nouveaux", "2027-01-06-agency-ag23.final.txt");
+  const premier = (nom) => precedentLocal({ dossier: racine, compte: "julien-agency", brouillon: join(tmpdir(), "ailleurs", nom) }).chemin;
+  assert.match(premier("2026-12-09-agency-neuf.final.txt"), /ag15/);
+  assert.match(premier("2026-12-09-agency-ag15.final.txt"), /ag14/);
+  assert.match(premier("a99.final.txt"), /ag23/, "sans date dans le nom : le plus recent du compte, comme avant");
+});
+
 // ---- CLI de bout en bout ----
 // Post valide (1300-1900 caracteres, aucun gras accentue, pas de tournure interdite).
 const POST = (accroche, fin, gras = "retard trop long") => [

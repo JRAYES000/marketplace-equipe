@@ -1,5 +1,12 @@
 # linkedin-veille-virale : historique et décisions datées
 
+**24/12/2026** : relevé réel remis en marche par `relever.js` (GetAnyAPI, `linkedin.profile_posts_full`) ;
+jeton Apify confirmé révoqué (401). `lib/veille.js` (`recupererPosts`, acteur Apify, champ `targetUrls` et
+non `profiles`, sinon zéro post sans erreur) n'est plus appelé que par ses tests. Ratio à la médiane de
+l'auteur ajouté pour choisir : le taux d'engagement médian va de 0,93 % sous 10 000 abonnés à 0,02 % au-delà
+de 500 000 (Favikon, 09/2026), alors que `seuil_score` est le même pour tous. Seuil et formule du brief
+inchangés. Constats : `controle-avant-publication.mjs` lancé sans option relisait une file Buffer périmée.
+
 **04/12/2026** : compte `julien-partners` retiré (profil restreint par LinkedIn, le workflow 38
 refuse `partners`). Il avait été rétabli pour Claude Partners le 29/11/2026
 (`linkedin.com/in/julien-rayes-claude-partners`) après l'essai Mes Droits Chômage des 27 et 28/11

@@ -88,3 +88,60 @@ test('passe.sh : un lot abandonne ou interrompu ne laisse aucun CV, un lot recen
   assert.match(rc.stdout, /lot interrompu : 1, effaces/); assert.match(rc.stdout, /ARRET : jeton Notion/);
   assert.deepEqual(reste(b.d), []);
 });
+
+test('passe.sh cloturer : une passe sous un profil n entre pas dans la routine de l Ecole', { skip: !(windows && fs.existsSync(bash)) }, t => {
+  const u = f => f.replace(/\\/g, '/'), faux = path.join(dossier(t), 'faux-notion.js');
+  // Notion remplace par une base vide : aucun appel reseau.
+  fs.writeFileSync(faux, 'globalThis.fetch = async () => new Response(JSON.stringify({ results: [], has_more: false }), { status: 200 });\n');
+  const cloturer = projet => {
+    const d = dossier(t), ecrire = (f, s) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), s); };
+    ecrire('telechargements/ft-journal.json', '[]'); ecrire('telechargements/_cv-lot100/.debut-lot', '');
+    ecrire('passe/cv.tsv', ''); ecrire('passe/choix.json', '{}');
+    ecrire('passe/passe.json', JSON.stringify({ date: '2026-12-28', requete: 'essai', cv: 40, parcourus: 60, sans_cv: 3, filtres: 0, secondes_extraction: 9 }));
+    const env = { ...process.env, FT_DOSSIER: u(d), NOTION_TOKEN_FT: 'faux', FT_PROJET: projet, NODE_OPTIONS: '--require "' + u(faux) + '"' };
+    const r = spawnSync(bash, [u(path.join(SCRIPTS, 'passe.sh')), 'cloturer'], { cwd: d, env, encoding: 'utf8', timeout: 50000 });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    return { sortie: r.stdout, notee: fs.existsSync(path.join(d, 'routine-passes.json')), reste: fs.existsSync(path.join(d, 'passe')) };
+  };
+  const mdc = cloturer('mdc'), ecole = cloturer('');
+  assert.deepEqual([mdc.notee, mdc.reste, ecole.notee, ecole.reste], [false, false, true, false]);
+  assert.doesNotMatch(mdc.sortie, /suivante :/); assert.match(mdc.sortie, /passe faite.*"cv":40/);
+  assert.match(ecole.sortie, /passe notee/); assert.match(ecole.sortie, /suivante : \{/);
+});
+
+test('passe.sh cloturer : relance apres une relecture fausse, la passe garde son compte de fiches', { skip: !(windows && fs.existsSync(bash)) }, t => {
+  const u = f => f.replace(/\\/g, '/'), d = dossier(t), base = path.join(d, 'base.json'), faux = path.join(dossier(t), 'faux-notion.js');
+  // Notion remplace par un fichier : la relecture ne voit rien au premier « cloturer », tout au second.
+  fs.writeFileSync(faux, `const fs = require('fs'), f = ${JSON.stringify(base)};
+const lire = () => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return []; } };
+const type = v => { const k = Object.keys(v)[0]; return { type: k, [k]: Array.isArray(v[k]) ? v[k].map(x => ({ plain_text: x.text.content })) : v[k] }; };
+globalThis.fetch = async (url, o) => {
+  const b = JSON.parse(o.body);
+  if (/\\/pages$/.test(url)) { fs.writeFileSync(f, JSON.stringify([...lire(), { id: 'p', properties: Object.fromEntries(Object.entries(b.properties).map(([k, v]) => [k, type(v)])) }])); return new Response('{}'); }
+  return new Response(JSON.stringify({ results: process.env.FAUX_VIDE ? [] : lire(), has_more: false }));
+};
+`);
+  const ecrire = (f, s) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), s); };
+  ecrire('telechargements/ft-journal.json', JSON.stringify([{ pag: 1, recherche: 'essai', nom: 'Camille ESSAI', titre: 'Praticienne', presentation: 'Presentation inventee', aCV: true, telecharge: true, dlRang: 0 }]));
+  ecrire('telechargements/_cv-lot100/.debut-lot', '');
+  ecrire('passe/cv.tsv', '=== TOUR 1 ===\n0\tDocument.pdf\tcamille.essai@example.com\t06 12 34 56 78\tCamille ESSAI camille.essai@example.com\tcouche\n');
+  ecrire('passe/choix.json', '{"1":["Praticienne","A","votre projet","Vous massez depuis deux ans","votre projet"]}');
+  ecrire('passe/passe.json', JSON.stringify({ date: '2026-12-28', requete: 'essai', cv: 40, parcourus: 60, sans_cv: 3, filtres: 0, secondes_extraction: 9 }));
+  const cloturer = vide => spawnSync(bash, [u(path.join(SCRIPTS, 'passe.sh')), 'cloturer'], { cwd: d, env: { ...process.env, FT_DOSSIER: u(d), NOTION_TOKEN_FT: 'faux', FT_PROJET: '', FAUX_VIDE: vide, NODE_OPTIONS: '--require "' + u(faux) + '"' }, encoding: 'utf8', timeout: 60000 });
+  const un = cloturer('1');
+  assert.equal(un.status, 2, un.stdout + un.stderr); assert.match(un.stdout, /relu=0 attendu=1/);
+  const deux = cloturer('');
+  assert.equal(deux.status, 0, deux.stdout + deux.stderr); assert.match(deux.stdout, /doublons=1 a ecrire=0/);
+  assert.equal(JSON.parse(fs.readFileSync(base, 'utf8')).length, 1);
+  const [p] = JSON.parse(fs.readFileSync(path.join(d, 'routine-passes.json'), 'utf8')).slice(-1);
+  assert.deepEqual([p.fiches, p.entrees], [1, 1]);
+});
+test('relire-cv : texte et image du CV, meme avec MSYS_NO_PATHCONV', { skip: !(windows && fs.existsSync(bash)) }, t => {
+  const u = f => f.replace(/\\/g, '/'), d = dossier(t), tour = path.join(d, 'telechargements', '_cv-lot100', 'tour-1', 'Downloads');
+  fs.mkdirSync(tour, { recursive: true });
+  fs.writeFileSync(path.join(tour, 'Document (3).pdf'), pdf('Camille Essai camille.essai@example.com'), 'latin1');
+  const r = spawnSync(bash, [u(path.join(SCRIPTS, 'relire-cv.sh')), 'Document (3).pdf', 'Document (4).pdf'], { cwd: d, env: { ...process.env, FT_DOSSIER: u(d), MSYS_NO_PATHCONV: '1' }, encoding: 'utf8', timeout: 50000 });
+  if (/absent/.test(r.stderr)) return t.skip('poppler absent');
+  assert.match(r.stdout, /camille\.essai@example\.com/); assert.match(r.stdout, /== Document \(4\)\.pdf\nABSENT/); assert.equal(r.status, 1);
+  assert.ok(fs.existsSync(r.stdout.match(/image : (.*)/)[1].trim()));
+});

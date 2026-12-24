@@ -19,7 +19,7 @@ async function main() {
   if (!parentPageId) {
     console.error(
       'NOTION_PARENT_PAGE_ID manquant. A definir dans l\'environnement (meme methode que ' +
-      'NOTION_TOKEN et APIFY_TOKEN, voir .env.example) : c\'est l\'ID de la page Notion, deja ' +
+      'NOTION_TOKEN, voir .env.example) : c\'est l\'ID de la page Notion, deja ' +
       'partagee avec l\'integration (bouton "..." de la page -> "Connexions" -> ajouter ' +
       'l\'integration), sous laquelle creer cette base -- copiez-le depuis l\'URL de la page ' +
       '(le bloc de 32 caracteres apres le dernier tiret).'

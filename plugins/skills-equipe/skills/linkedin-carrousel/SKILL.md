@@ -2,10 +2,10 @@
 name: linkedin-carrousel
 disable-model-invocation: true
 description: >
-  Compose, rend en PDF et publie un carrousel LinkedIn pour Claude Agency ou Claude Partners à
-  partir d'un sujet, avec garde-fous d'écriture et contrôle du rendu. Pour « fais-moi un
-  carrousel », « génère le carrousel du jour », « carrousel LinkedIn sur [sujet] ». Activation
-  manuelle : sur demande explicite uniquement.
+  Compose, rend en PDF et publie un carrousel LinkedIn pour Claude Agency à partir d'un sujet, avec
+  garde-fous d'écriture et contrôle du rendu. Pour « fais-moi un carrousel », « génère le carrousel
+  du jour », « carrousel LinkedIn sur [sujet] ». Activation manuelle : sur demande explicite
+  uniquement.
 ---
 
 # linkedin-carrousel
@@ -20,13 +20,11 @@ Le dossier du plugin est remplacé à chaque version : `node_modules` disparaît
 
 ```bash
 npm ci
-(cd ../linkedin-mise-en-forme && npm ci)
 npx playwright install chromium
 ```
 
-Sans la première, `playwright` et le dictionnaire français manquent ; sans la deuxième, le contrôle
-de l'étape 7 plante (dictionnaire introuvable) ; sans la troisième, tout rendu de PDF échoue
-(« Executable doesn't exist »). `npm ci` et non `npm install`, qui réécrirait `package-lock.json`.
+Sans la première, `playwright` et le dictionnaire français manquent ; sans la seconde, tout rendu
+échoue (« Executable doesn't exist »). `npm ci` et non `npm install`, qui réécrirait `package-lock.json`.
 Tests : `npm test`.
 
 Lancer les scripts depuis ce dossier. Ils chargent le dossier `lib/` du plugin, deux niveaux plus
@@ -34,16 +32,17 @@ haut : une copie de la skill seule échoue. Si le dossier refuse l'écriture, co
 
 ## Déroulé
 
-1. **Point de situation** : `node etat.js [compte]` affiche le dernier carrousel généré, les
-   brouillons en attente et l'état de publication. Sans brouillon, il propose un repli
-   (`fixtures/diapos-exemple.json` ou un sujet déjà publié repris sous un angle propre au compte).
-   Il ne lit que `a-publier/` et `sortants/` de ce dossier, donc surtout les brouillons de
-   septembre 2026 livrés avec le plugin. Ce qui est programmé ou publié se lit dans la table n8n
-   `publications_linkedin` (`format = carrousel`).
-2. **Composer** le fichier de diapos JSON (6 à 10 diapos, voir « Modèles de page ») dans le ton du
+1. **Point de situation**, dans un même message : `n8n:get_data_table_rows` (table
+   `publications_linkedin` : `dataTableId` `GCjlt3vNRlqbBfUB`, `projectId` `2MVl33qcS1OYz0eZ`, filtre
+   `format = carrousel`) pour ce qui est programmé ou publié, et
+   `node etat.js julien-agency` pour les brouillons de `a-publier/` (ceux livrés avec le plugin
+   datent de septembre 2026). Sans brouillon, il propose un repli.
+2. **Composer** le fichier de diapos JSON (6 à 10 diapos, voir « Règles de contenu ») dans le ton du
    compte, à partir d'un fait réel (règles de Julien : `linkedin-mise-en-forme`, règle 0).
 3. **Rendre et inspecter** : `node generer-images.js par-diapo <compte> <diapos.json> [dossier]`
-   produit un PNG par diapo. Inspecter chaque page à l'œil. Donner un `[dossier]` et un
+   refuse d'abord les diapos hors règles, puis produit un PNG par diapo et `planche.png` (toutes les
+   pages à la largeur d'un téléphone). À chaque itération, inspecter la planche ; ouvrir en grand
+   les pages douteuses et, avant le PDF final, chaque page. Donner un `[dossier]` et un
    `[sortie.pdf]` dans le projet en cours : `sortants/` par défaut est dans le dossier du plugin,
    effacé à la mise à jour suivante. Y garder aussi le JSON des diapos et le texte du post.
    Un `[sortie.pdf]` donné remplace le nom automatique : nommer le fichier comme le titre du hook,
@@ -55,16 +54,15 @@ haut : une copie de la skill seule échoue. Si le dossier refuse l'écriture, co
 6. **Texte du post** : brouillon avec le gras en `**étoiles**`, puis
    `node generer-post.js <brouillon.txt> [sortie.txt]` qui valide et convertit le gras
    (code de sortie 1 au premier refus).
-7. **Contrôle avant programmation**, sur la file réelle : enregistrer telle quelle dans `file.json`
-   la réponse de `n8n:get_data_table_rows` (table `publications_linkedin`, filtre
-   `statut = a_publier`, limite 100), puis
+7. **Contrôle avant programmation**, sur la file réelle :
 
    ```bash
-   node ../linkedin-mise-en-forme/scripts/controle-avant-publication.mjs --n8n file.json --brouillon <post.txt> --compte <compte> --date <AAAA-MM-JJ> --heure <HH:MM> --sujet "<sujet>"
+   node ../linkedin-mise-en-forme/scripts/controle-avant-publication.mjs --n8n api --brouillon <post.txt> --compte julien-agency --date <AAAA-MM-JJ> --heure <HH:MM> --sujet "<sujet>"
    ```
 
-   (règles 1, 2, 4, 5 ; code 1 au moindre constat). Sans `--n8n`, le script relit l'ancienne file
-   Buffer : « 0 constat » à tort, ou « file introuvable » (code 2).
+   (règles 1, 2, 4, 5 ; code 1 au moindre constat). Date : un jour de semaine, sauf demande contraire. `--n8n api` lit la table en direct ; sans clé n8n
+   sur le poste, passer un export (`linkedin-mise-en-forme`, « Contrôle avant programmation »). Sans
+   `--n8n`, le script relit l'ancienne file Buffer : « 0 constat » à tort.
    Ce script ne lit pas les diapos : relire chaque diapo contre la règle 2 (fait réel) avant le rendu.
 8. **Publier** (voir « Publication »). Terminé quand la ligne relue dans la table porte
    `format: carrousel`, le bon `publier_le` et un `media_url` qui rend `200 application/pdf`.
@@ -73,9 +71,10 @@ haut : une copie de la skill seule échoue. Si le dossier refuse l'écriture, co
 
 ## Comptes
 
-- **julien-agency** et **julien-partners** : actifs, gabarits `templates/julien-agency.html` et
-  `templates/julien-partners.html`, ton du compte dans `reglages-comptes.json`. `julien-partners`
-  publie sur le profil `linkedin.com/in/julien-rayes-claude-partners`.
+- **julien-agency** : seul compte actif (profil `julien-rayes`), gabarit
+  `templates/julien-agency.html`, ton dans `reglages-comptes.json`.
+- **julien-partners** : fermé définitivement par LinkedIn (12/2026), refusé par n8n 38. N'y composer
+  ni programmer aucun carrousel ; le gabarit `templates/julien-partners.html` reste en place.
 - **page-claude** : en pause sur décision de Julien (autorisation d'organisation LinkedIn non
   validée). Ne pas publier dessus.
 
@@ -110,6 +109,9 @@ titre + texte.
 
 ## Règles de contenu
 
+- **Nombre de pages** : 6 à 10. Viser 9 ou 10 quand chaque page apporte une idée neuve : de 9 à 12
+  pages, les likes médians sont près du double de ceux de 6 à 8 (MagicPost, 69 864 carrousels,
+  06/2026, corrélation). Jamais de remplissage : mieux vaut 6 pages pleines.
 - **Aucune citation ni témoignage inventé**, même attribué à « un dirigeant de PME ». Une diapo
   `citation` n'affiche `auteur` que si `citationSource` (URL où la phrase apparaît mot pour mot)
   est fourni ; sinon elle reste un propos éditorial sans attribution.
@@ -165,8 +167,8 @@ Refus explicite, jamais un avertissement.
   fermée).
 - Plus de 6 emojis, emoji au milieu d'une phrase ou deux consécutifs. Aucun n'est imposé.
 - Plus de 2 mots-dièses, ou ailleurs qu'en toute fin (dièse pleine chasse « ＃ » compris).
-- Formulations interdites, en clair comme en gras : demande d'engagement (y compris espacée,
-  « C O M M E N T E Z »), tiret long, « ce n'est pas X, c'est Y » / « mais plutôt Y », « ravi de
+- Formulations interdites, en clair comme en gras : demande d'engagement (« Commente MOT-CLÉ », y compris
+  espacée, « C O M M E N T E Z »), tiret long, « ce n'est pas X, c'est Y » / « mais plutôt Y », « ravi de
   vous annoncer », « taguez quelqu'un », critique de LinkedIn, MAJUSCULES, « inventé »,
   « Ma position », « Je prends position », lien dans le corps, précaution du type « ne remplace
   pas un audit ».
@@ -195,8 +197,9 @@ réellement concret, image conforme à son prompt. Seule la relecture visuelle l
 ## Publication
 
 **Voie réelle : workflow n8n 38** (remplace Buffer et Zernio) : une ligne `format: carrousel`
-dans la table `publications_linkedin` (`compte` : `agency` ou `partners`), le PDF déposé à une URL https publique (`media_url`), le
-titre du document dans `titre`. Colonnes, statuts et pièges : `../../references/publication-linkedin-n8n.md`.
+dans la table `publications_linkedin` (`compte` : `agency`), le PDF déposé à une URL https publique
+(`media_url`), le titre du document dans `titre`. Avant d'écrire la ligne, lire
+`../../references/publication-linkedin-n8n.md` (colonnes, pause, statuts, pièges).
 
 - **Dépôt du PDF** (`media_url`) : bucket R2 public `linkedin-medias` du compte Cloudflare de Julien,
   dossier `carrousels/`, nom en minuscules sans espace ni accent :
@@ -214,8 +217,8 @@ titre du document dans `titre`. Colonnes, statuts et pièges : `../../references
   du hook, point final retiré (`retirerPointFinal`), et ce titre est déjà passé par les contrôles
   d'accents et d'anglicismes des diapos. Un autre titre n'est contrôlé par aucun script : le relire.
 
-Feu vert : publication sans accord poste par poste pour julien-agency et julien-partners
-seulement (décision de Julien, rappelée dans le `CLAUDE.md` du dépôt). Les contrôles des étapes 5 à
+Feu vert : publication sans accord poste par poste pour julien-agency seulement (décision de
+Julien, rappelée dans le `CLAUDE.md` du dépôt). Les contrôles des étapes 5 à
 7 du déroulé restent obligatoires avant la publication. Tout autre compte suit la règle générale du
 feu vert explicite.
 
@@ -236,10 +239,13 @@ refus si le rendu déborde) et un `.verif.png` de contrôle à ne pas commiter.
   380 px, et `validerEspacementReel` attrape le reste.
 - Nombre coupé en fin de ligne (« 1 / 000 $ », « 3 / mois », « crédits / API ») : mettre une espace
   insécable (U+00A0) dans le JSON entre le nombre et son unité, puis rerendre.
+- LinkedIn ne permet ni d'ajouter un PDF à un post déjà publié, ni de le remplacer : seul le texte se
+  modifie. « Ajoute un carrousel à ce post » = nouveau post. Une faute vue après coup oblige à
+  supprimer et republier, donc à demander à Julien.
 - LinkedIn gèle parfois le lecteur multi-pages dans le navigateur piloté : inspecter les PNG
   locaux plutôt que le rendu LinkedIn.
 
-## Annexes
+## Annexes, à lire seulement pour modifier la skill ou retrouver une décision
 
 - [references/historique.md](references/historique.md) : ancien corps complet (refonte des
   modèles, corrections du 24 et 25/09, audits adversariaux, publications réelles, décisions).

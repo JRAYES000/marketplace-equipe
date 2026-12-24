@@ -252,9 +252,10 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
    autres. Si le CV contient plusieurs emails, celui qui porte le nom du candidat l'emporte.
 
    **Email douteux** : partie locale de moins de 3 caractères ; ou, quand le CV porte le
-   nom du candidat, partie locale qui ne partage rien avec son nom ou son prénom ; ou « l » collé
-   au nom en fin de partie locale (« 1 » lu « l »). Le motif part dans la `Note`. **Relire
-   l'email sur le CV** (page 1, à l'œil) avant `lot`, et corriger par `choix.json`
+   nom du candidat, partie locale qui ne partage rien avec son nom ou son prénom (sauf adresse
+   unique lue dans le texte du PDF, v11.22) ; ou « l » collé au nom en fin de partie locale
+   (« 1 » lu « l »). Le motif part dans la `Note`. **Relire
+   l'email sur le CV** avant `lot` (commande : `SKILL.md`, étape 2), et corriger par `choix.json`
    (`{"Fonction": "…", "Email": "…"}`). Même chose pour `email recolle`.
 
 ## Phase 5 — Publier : Notion, relecture

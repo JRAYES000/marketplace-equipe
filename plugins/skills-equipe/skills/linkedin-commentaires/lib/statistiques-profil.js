@@ -22,15 +22,16 @@
  * quotidien INDEPENDANT du nombre de commentaires publies ce jour : un
  * releve par jour, jamais multiplie par ailleurs.
  *
- * Stocke dans data/statistiques-profil.json (gitignore, meme regle que
- * data/registre-commentaires.json -- donnees d'usage reel, pas du code).
+ * Stocke dans statistiques-profil.json, hors du depot (meme dossier que
+ * registre-commentaires.json, voir lib/chemin-donnees.js).
  * Format : { "<AAAA-MM-JJ>": { "vuesProfil": N, "demandesContact": N } }
  */
 
 const fs = require('fs');
 const path = require('path');
+const { cheminDonnees } = require('./chemin-donnees');
 
-const CHEMIN_PAR_DEFAUT = path.join(__dirname, '..', 'data', 'statistiques-profil.json');
+const CHEMIN_PAR_DEFAUT = cheminDonnees('statistiques-profil.json');
 const REGEX_JOUR_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 function chargerReleves(chemin = CHEMIN_PAR_DEFAUT) {

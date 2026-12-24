@@ -4,6 +4,8 @@
 // formules du moule de la regle 3. La regle 6 et le reste de la 3 se jugent a l'oeil.
 //
 //   node controle-avant-publication.mjs [options]
+//     --n8n api               lit la table directement (n8n-api.mjs), avec l'heure du serveur, et compte aussi
+//                             les posts deja publies du jour (regle 1).
 //     --n8n <export.json>     file lue dans la table n8n publications_linkedin (reponse de get_data_table_rows,
 //                             MCP n8n, table GCjlt3vNRlqbBfUB) : lignes a_publier, texte complet. Prioritaire sur --file.
 //     --file <fichier>        ancienne file Buffer relevee (format de la routine 1 :
@@ -29,7 +31,8 @@ import { join, basename, resolve, relative, sep } from "node:path";
 import { lireCorpsFichier, compteDepuisNom } from "./precedent.mjs";
 import { dossierLivrables } from "../../../lib/livrables.mjs";
 import { lignesN8n, fileDepuisN8n } from "../../../lib/file-n8n.mjs";
-import { controlerTexte, controlerFile, controlerFins, normaliser, JOURS_SANS_REPETITION } from "./regles-julien.mjs";
+import { lireTable, depassementsAvecPublies } from "./n8n-api.mjs";
+import { controlerTexte, controlerFile, controlerFins, normaliser, JOURS_SANS_REPETITION, MAX_POSTS_PAR_JOUR } from "./regles-julien.mjs";
 
 const brut = process.argv.slice(2);
 const opt = {};
@@ -40,7 +43,12 @@ for (let i = 0; i < brut.length; i++) {
 const dossier = resolve(opt.dossier || process.env.LIVRABLES_LINKEDIN_DIR || join(dossierLivrables(), "linkedin"));
 const fichierFile = opt.n8n || opt.file || join(dossier, "test-formats-2026-10", "file-attente-buffer.txt");
 const dossierAnnonces = opt.annonces || join(dossier, "..", "sortants", "annonces-missions", "v4");
-const maintenant = opt.maintenant ? Date.parse(opt.maintenant) : Date.now();
+let enDirect;
+if (opt.n8n === "api") {
+  try { enDirect = await lireTable(); }
+  catch (e) { console.error(`ERREUR : table n8n illisible : ${e.message}`); process.exit(2); }
+}
+const maintenant = Date.parse(opt.maintenant || enDirect?.maintenant || new Date().toISOString());
 
 // Heure de Paris -> instant UTC (gere l'heure d'ete sans dependance).
 function parisVersUtc(date, heure) {
@@ -109,7 +117,7 @@ function retrouver(debut, textes) {
   return candidats.length ? { ...candidats[0], autres: candidats.slice(1).map((x) => x.chemin) } : null;
 }
 
-if (!existsSync(fichierFile)) { console.error(`ERREUR : file introuvable : ${fichierFile}`); process.exit(2); }
+if (!enDirect && !existsSync(fichierFile)) { console.error(`ERREUR : file introuvable : ${fichierFile}`); process.exit(2); }
 const textes = indexerTextes();
 const LIGNE = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) (julien-partners|julien-agency) # ([TICV]) (.+)$/;
 const file = [];
@@ -121,7 +129,7 @@ const ajouterPost = (compte, date, heure, format, debut, texteComplet) => {
 };
 if (opt.n8n) {
   let posts;
-  try { posts = fileDepuisN8n(lignesN8n(JSON.parse(readFileSync(fichierFile, "utf8")))); }
+  try { posts = fileDepuisN8n(enDirect ? enDirect.lignes : lignesN8n(JSON.parse(readFileSync(fichierFile, "utf8")))); }
   catch (e) { console.error(`ERREUR : export n8n illisible : ${e.message}`); process.exit(2); }
   for (const p of posts) if (Date.parse(p.instant) > maintenant) ajouterPost(p.compte, p.date, p.heure, p.format, p.texte.split("\n")[0], p.texte);
 } else for (const l of readFileSync(fichierFile, "utf8").replace(/\r\n/g, "\n").split("\n")) {
@@ -149,15 +157,16 @@ const parPost = file.map((p) => ({ ...p, constats: controlerTexte(p.texte) }));
 // Un brouillon sans etiquette de sujet ne peut pas passer la regle 4 : c'est un constat, pas une info.
 for (const p of parPost) if (p.id.startsWith("BROUILLON") && !p.sujet) p.constats.push({ regle: 4, motif: "sujet non étiqueté (option --sujet ou registre sujets.csv) : règle 4 non contrôlable", preuve: p.debut.slice(0, 100) });
 const sansSujet = parPost.filter((p) => !p.sujet && !p.id.startsWith("BROUILLON"));
-const constatsFile = [...controlerFile(file, { historique }), ...controlerFins(file, { historique })];
+const constatsFile = [...controlerFile(file, { historique }), ...(enDirect ? depassementsAvecPublies(file, enDirect.lignes, MAX_POSTS_PAR_JOUR) : []), ...controlerFins(file, { historique })];
 const total = parPost.reduce((n, p) => n + p.constats.length, 0) + constatsFile.length;
 
 if (opt.json) {
   console.log(JSON.stringify({ maintenant: new Date(maintenant).toISOString(), file: fichierFile, registre: existsSync(fichierRegistre) ? fichierRegistre : null,
     posts: parPost.map(({ texte, ...r }) => ({ ...r, longueur: [...texte].length, finQuestion: /\?\s*$/.test(texte.trim()) })), constatsFile }, null, 2));
 } else {
-  console.log(`Contrôle des règles de Julien (14/10/2026) — file : ${fichierFile}`);
+  console.log(`Contrôle des règles de Julien (14/10/2026) — file : ${enDirect ? "table n8n publications_linkedin, en direct" : fichierFile}`);
   console.log(`Posts à venir après ${new Date(maintenant).toISOString()} : ${file.length} ; historique local sur ${JOURS_SANS_REPETITION} jours : ${historique.length}`);
+  if (!existsSync(dossier)) console.log(`AVERTISSEMENT : dossier des livrables introuvable (${dossier}) : sujets et fins des posts passés non contrôlés (règle 4)`);
   for (const p of parPost) {
     const src = p.source ? basename(p.source) : p.complet ? "texte de la table n8n" : "texte complet introuvable (post de Julien ?) : début seul contrôlé";
     for (const c of p.constats) console.log(`ALERTE règle ${c.regle} : ${p.id} [${src}] ${c.motif} -- « ${c.preuve} »`);

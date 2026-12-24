@@ -6,15 +6,16 @@ dit ce que chaque variante vend et ce qui ne se modifie pas sans Julien.
 
 | Variante | Service | Ouverture | Question finale |
 |---|---|---|---|
-| A | Référencement dans les IA (SEO/GEO) | Quand un client demande à ChatGPT "…", l'IA ne cite que quelques noms. Et X n'en fait sans doute pas encore partie. | Je vous envoie ce que ChatGPT répond à cette question ? |
-| B | Publicité Google Ads et Meta Ads, par la douleur | J'ai lu <domaine> : <fait>. Pourtant, quelqu'un qui tape "…" sur Google a peu de chances de vous trouver. | Je vous envoie ce que je lancerais en premier pour <domaine> ? |
-| C | Agents IA de prospection LinkedIn et Instagram | Je viens de lire <domaine> : <fait>. Puis « Ceux qui pourraient vous envoyer <demande> suivent déjà vos concurrents ». | Je vous envoie les concurrents chez qui j'irais chercher vos premiers clients ? |
+| A | Référencement dans les IA (SEO/GEO) | Tapez "…" dans ChatGPT. Il cite trois noms. Pas X. | Je vous envoie ce que ChatGPT répond ? |
+| B | Publicité Google Ads et Meta Ads, par la douleur | Quelqu'un qui tape "…" sur Google n'a aucune chance de vous trouver. | Je vous envoie ce que je lancerais en premier ? |
+| C | Agents IA de prospection LinkedIn et Instagram | Vos futurs clients suivent déjà vos concurrents sur Instagram et LinkedIn. Pas vous. | Je vous envoie les concurrents chez qui j'irais chercher vos premiers clients ? |
 
 La formation à Claude a été écartée : ces structures ont un ou deux salariés.
 
 ## Phrases dictées ou validées par Julien (17/12/2026)
 
-À garder mot pour mot :
+À garder mot pour mot, dans la forme de `scripts/mails.py` : Julien en a raccourci ou retiré plusieurs le 18/12
+(voir plus bas). Version d'origine :
 
 - « Nos consultants experts SEO/GEO et formés à Claude Code reprennent les sites pour que
   ChatGPT, Claude et Gemini les citent. »
@@ -125,8 +126,8 @@ Objections des relecteurs laissées à Julien :
 
 - Le résultat qui déclenche le paiement et le prix ne sont pas définis. Ne rien chiffrer dans un
   e-mail ni dans une réponse à un prospect sans Julien.
-- Aucun test ne dit si un site est déjà cité par ChatGPT : l'accroche dit
-  « n'en fait sans doute pas encore partie ».
+- Rien ne vérifie que A, B et C disent vrai pour une ligne donnée : l'accroche affirme quand même
+  (choix de Julien du 18/12). Seule D est vérifiée.
 
 ## Phrase de présentation retirée le 18/12/2026 (demande de Julien)
 

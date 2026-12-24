@@ -9,17 +9,17 @@ journal et son rapport complet n'entrent pas dans la revue, qui garde le format 
 fréquents.
 
 Chaque contrôle se fait sur la **page en ligne**, pas sur le brouillon : ouvre l'URL
-publiée. Pour lire le code source :
+publiée. Pour relever title, description, `robots`, `canonical`, H1 à H3 et types de données
+structurées en un appel :
 
 ```bash
-curl -s -A "Mozilla/5.0" "<URL>" -o page.html -w "%{http_code}|%{redirect_url}"
+curl -s -A "Mozilla/5.0" "<URL>" -w '\n%{http_code}|%{redirect_url}\n' | tr '\r\n' '  ' |
+  grep -oiE '<title[^>]*>[^<]*|<meta[^>]*name=.?(description|robots)[^>]*>|<link[^>]*canonical[^>]*>|<h[1-3][ >]([^<]|<[^/]|</[^h])*|"@type": *"[^"]*"|[0-9]{3}\|[^ ]* *$' | awk '!/@type/ || !vu[$0]++'
 ```
 
-La ligne affichée doit être `200|`. Un autre code, ou une adresse après la barre : `page.html`
-n'est pas la page (erreur ou redirection), à relever comme preuve.
-
-Puis cherche dans `page.html` le `<title>`, la `meta name="description"`, les `<h1>`,
-`<h2>`, `robots`, `canonical` et `application/ld+json`.
+La dernière ligne doit être `200|`. Un autre code, ou une adresse après la barre : ce n'est
+pas la page (erreur ou redirection), à relever comme preuve. Une balise absente de la sortie se
+confirme dans le code source avant d'être déclarée manquante.
 
 ## Intention et fond
 
@@ -40,6 +40,8 @@ Puis cherche dans `page.html` le `<title>`, la `meta name="description"`, les `<
 
 5. **Title** : unique, mot-clé principal au début, 60 caractères au plus.
 6. **Meta description** : 120 à 155 caractères, donne une raison de cliquer.
+   Google ne fixe aucune longueur, title compris, il coupe à l'affichage : un dépassement seul est une piste,
+   sauf si la skill du site en fait une règle ou si l'essentiel est coupé.
 7. **Un seul H1**, puis des H2/H3 qui suivent un plan logique. Un lecteur qui ne lit que
    les intertitres comprend la page.
 8. **URL** courte, en minuscules, sans accent, avec le mot-clé.
@@ -59,9 +61,10 @@ Puis cherche dans `page.html` le `<title>`, la `meta name="description"`, les `<
     d'éléments.
 14. **Appel à l'action** clair et unique, adapté à l'intention (s'inscrire, télécharger,
     prendre contact).
-15. **Mobile** : la page s'affiche sans débordement à 390 px de large.
-16. **Données structurées** pertinentes (Article, FAQ, Course…) quand le type de page s'y
-    prête.
+15. **Mobile** : la page s'affiche sans débordement à 375 px de large.
+16. **Données structurées** pertinentes (Article, Course…) quand le type de page s'y prête.
+    L'absence de balisage FAQ n'est pas un défaut : Google n'affiche plus ce résultat enrichi
+    (mai 2026).
 
 ## Questions de challenge typiques
 

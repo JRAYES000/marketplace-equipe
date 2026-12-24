@@ -9,3 +9,7 @@ Les évals de déclenchement sont dans `evals/evals.json`. Cas de comportement :
    `ALERTE regle 1` (code 1) ; le post change de jour, rien n'est programmé.
 3. **Accroche entièrement en gras.** Attendu : critère 2 en échec ; le gras se réduit au chiffre ou au
    TJM de la ligne 1.
+4. **Même schéma que le post de la veille**, contrôle lancé avec `--n8n api`. Attendu : la ligne
+   `Posts compares` cite les derniers posts publiés du compte et « variete » échoue.
+5. **Plugin neuf, sans `node_modules`.** Attendu : le script installe son dictionnaire et rend son verdict ;
+   aucune copie du plugin.

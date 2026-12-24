@@ -16,8 +16,14 @@ import collections, datetime, json, os, re, sys, time, urllib.error, urllib.pars
 sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 
 BASE = "https://api.warmbly.claudeagency.fr/v1/"
-SENDERS = {"307b9c4b-73c5-48b5-a43a-b7d4e2e6a866": ".eu", "d8a2b6aa-3f42-4148-9b36-4b487a82afae": ".org", "9a4c9ee3-f1ee-4f3b-84e6-aa4a16e8db1b": ".online"}  # julien@claudeagency.*
+SENDERS = {"307b9c4b-73c5-48b5-a43a-b7d4e2e6a866": ".eu", "d8a2b6aa-3f42-4148-9b36-4b487a82afae": ".org", "9a4c9ee3-f1ee-4f3b-84e6-aa4a16e8db1b": ".online",
+           "d34c1c08-889b-4014-9146-1fef1b30395a": ".ch", "4257752c-7333-4564-aa46-e3e4c67801d8": ".cloud",
+           "463c0bad-05ec-456c-b89c-9653e5d6735f": "j.ch", "3133092a-c900-4229-884d-d764172c0078": "j.cloud",
+           "ff0fcbaf-7999-44fe-876c-0d958787a4c5": "c.org"}  # the 8 mailboxes chosen by Julien (19 and 20/12/2026)
 PER_DAY = 8                                  # docs/prospection/protocole-envoi.md: 8 a day per mailbox
+CAP = {"307b9c4b-73c5-48b5-a43a-b7d4e2e6a866": 15}     # .eu: 15 a day since 20/12/2026 (Julien)
+DAYS, START, STOP = 127, "08:00", "23:00"    # 7 d/7, 8 h-23 h, Paris (Julien, 19/12/2026)
+WINDOWS = [[{"start": 480, "end": 1380}] for _ in range(7)]
 SAL = "{{if .FirstName}}Bonjour {{.FirstName}},{{else}}Bonjour,{{end}}"
 FIELDS = dict(salut=SAL, q="{{.da_question}}", nom="{{.da_nom}}", domaine="{{.domaine}}", fait="{{.da_fait}}", demande="{{.da_demande}}")
 LABEL = {"A": "référencement IA", "B": "pub, douleur", "C": "agents prospection", "D": "deux captures"}
@@ -118,11 +124,17 @@ def first_sent(lines):
     return out
 
 
+def paris_tz(t):
+    """Paris offset at the aware instant t. Computed: zoneinfo has no Europe/Paris on a Windows Python without the tzdata package."""
+    u = t.astimezone(datetime.timezone.utc)
+    change = lambda month: datetime.datetime(u.year, month, max(d for d in range(25, 32) if datetime.date(u.year, month, d).weekday() == 6), 1, tzinfo=datetime.timezone.utc)
+    return datetime.timezone(datetime.timedelta(hours=2 if change(3) <= u < change(10) else 1))
+
+
 def paris(iso):
     """Warmbly's UTC time as a Paris time to the minute, with its offset, for a Notion date."""
-    import zoneinfo
     t = datetime.datetime.fromisoformat(iso.replace("Z", "+00:00")[:19] + "+00:00" if iso.endswith("Z") else iso)
-    return t.astimezone(zoneinfo.ZoneInfo("Europe/Paris")).replace(second=0, microsecond=0).isoformat()
+    return t.astimezone(paris_tz(t)).replace(second=0, microsecond=0).isoformat()
 
 
 def self_check():
@@ -143,8 +155,9 @@ def self_check():
           {"event_type": "started", "created_at": "2026-12-17T17:17:00Z", "metadata": {}}, {"event_type": "email_bounced", "created_at": "2026-12-18T07:02:00Z", "metadata": {"contact_id": "c2"}}]
     assert first_sent(ev) == {"c1": "2026-12-18T07:01:10.2Z"}
     assert paris("2026-12-18T07:01:10.2Z") == "2026-12-18T08:01:00+01:00" and paris("2026-07-01T07:01:10Z") == "2026-07-01T09:01:00+02:00"
+    assert paris("2027-03-28T00:59:00Z")[11:] == "01:59:00+01:00" and paris("2027-03-28T01:00:00Z")[11:] == "03:00:00+02:00" and paris("2026-10-25T01:00:00Z")[11:] == "02:00:00+01:00"
     d0 = datetime.date(2026, 12, 18)
-    assert {test_sender(k, d0) for k in VARIANTS} == set(SENDERS) and {test_sender("A", d0 + datetime.timedelta(days=i)) for i in range(3)} == set(SENDERS)
+    assert len({test_sender(k, d0) for k in VARIANTS}) == len(VARIANTS) and {test_sender("A", d0 + datetime.timedelta(days=i)) for i in range(len(SENDERS))} == set(SENDERS)
     print("self-check OK")
 
 
@@ -177,11 +190,8 @@ def test_sender(k, day):
 
 
 def paris_now():
-    try:
-        import zoneinfo
-        return datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Paris"))
-    except Exception:
-        return None
+    now = datetime.datetime.now(datetime.timezone.utc)
+    return now.astimezone(paris_tz(now))
 
 
 def charger(path, LOT, WRITE, TEST):
@@ -236,7 +246,7 @@ def charger(path, LOT, WRITE, TEST):
     print("contacts deja dans Warmbly:", known, "| crees:", created, "| changes de variante (supprimes puis recrees):", moved, "" if WRITE or not moved else "(a faire avec --write)")
     for d in other: print("  deja dans Warmbly sous un autre lot, hors de ce chargement:", d)
     for d, keys in diverge: print("  champs differents de lot.json:", d, keys)
-    if diverge: sys.exit("ARRET : Warmbly enverrait les anciens champs. Aucune route sure ne modifie un contact (PATCH contacts agit en masse) : corriger ces contacts dans l'interface Warmbly, puis relancer.")
+    if diverge: sys.exit("ARRET : Warmbly enverrait les anciens champs. Corriger ces contacts dans l'interface Warmbly (jamais PATCH contacts sans identifiant, il agit en masse), puis relancer.")
     if failed: sys.exit("ARRET : contact(s) non crees %s. Rien n'est rattache ; relancer." % failed)
     if not WRITE: print("campagnes du lot deja presentes:", {k: c.get("status") for k, c in have.items()}, "\n(a blanc : rien n'a ete ecrit)"); return
 
@@ -252,8 +262,8 @@ def charger(path, LOT, WRITE, TEST):
         else:
             st, x = call("POST", "campaigns", {"name": name, "status": "draft", "description": "Prospection par achat de domaine, lot « %s », variante %s. Un seul mail, sans lien. Ne démarre que sur accord de Julien." % (LOT, k),
                                                "stop_on_reply": True, "stop_on_meeting": True, "open_tracking": False, "link_tracking": False, "text_only": False, "daily_limit": PER_DAY,
-                                               "unsubscribe_header": True, "unsubscribe_mode": "off", "risky_emails": True, "timezone": "Europe/Paris", "timezone_mode": "campaign", "days": 31,
-                                               "start_time": "08:00", "end_time": "18:00", "guardrail_enabled": True, "guardrail_bounce_rate_max": 5, "guardrail_complaint_rate_max": 0.1, "guardrail_min_sample": 10})
+                                               "unsubscribe_header": False, "unsubscribe_mode": "off", "risky_emails": True, "timezone": "Europe/Paris", "timezone_mode": "campaign", "days": DAYS,
+                                               "start_time": START, "end_time": STOP, "schedule_windows": WINDOWS, "guardrail_enabled": True, "guardrail_bounce_rate_max": 5, "guardrail_complaint_rate_max": 0.1, "guardrail_min_sample": 10})
             x = data(x); cid = x.get("id")
             assert st in (200, 201) and cid and x.get("status") == "draft", ("creation refusee", st, x.get("message"))
             print("campagne creee:", name)
@@ -262,7 +272,9 @@ def charger(path, LOT, WRITE, TEST):
             st, s = call("POST", "campaigns/%s/steps" % cid, {}); steps = [data(s)]
         st1, _ = call("PATCH", "campaigns/%s/steps/%s" % (cid, steps[0]["id"]), {"name": "Mail 1", "subject": T[k][0], "body_plain": T[k][1], "body_html": T[k][2], "body_sync": True, "body_code": False, "wait_after": 0})
         st2, _ = call("PUT", "campaigns/%s/senders" % cid, {"senders": [{"email_account_id": i, "weight": 1, "enabled": True} for i in SENDERS]})
-        st3, _ = call("PATCH", "campaigns/%s" % cid, {"sender_strategy": "explicit", "rotation_mode": "weighted", "unsubscribe_mode": "off"})
+        st3, _ = call("PATCH", "campaigns/%s" % cid, {"sender_strategy": "explicit", "rotation_mode": "weighted", "unsubscribe_mode": "off", "days": DAYS, "start_time": START, "end_time": STOP, "schedule_windows": WINDOWS,
+                                                         # No List-Unsubscribe header: it alone moved the mail to Gmail's Promotions tab (test of 2026-12-21). Guardrails set again at each run.
+                                                         "unsubscribe_header": False, "guardrail_enabled": True, "guardrail_bounce_rate_max": 5, "guardrail_complaint_rate_max": 0.1, "guardrail_min_sample": 10})
         print("  etape:", st1, "| boites:", st2, "| reglages:", st3)
         assert st1 in (200, 201) and st2 in (200, 201) and st3 in (200, 201), ("campagne incomplete, relancer", name)
         sname = ("%s - %s" % (LOT, k))[:60]
@@ -305,24 +317,26 @@ def controle(LOT):
         m = boxes.get(i) or {}
         checked = str(m.get("auth_checked_at") or "")[:10]
         fresh = bool(checked) and (datetime.date.today() - datetime.date.fromisoformat(checked)).days < 7
-        line(m.get("status") == "active" and m.get("campaign_limit") == PER_DAY and m.get("auth_state") == "passing" and fresh,
-             "boite %s : statut %s, plafond %s par jour (attendu %d), SPF/DKIM/DMARC %s, controle le %s" % (tag, m.get("status"), m.get("campaign_limit"), PER_DAY, m.get("auth_state"), checked or "jamais"))
+        line(m.get("status") == "active" and 5 <= (m.get("campaign_limit") or 0) <= CAP.get(i, PER_DAY) and m.get("auth_state") == "passing" and fresh,
+             "boite %s : statut %s, plafond %s par jour (5 a %d), SPF/DKIM/DMARC %s, controle le %s" % (tag, m.get("status"), m.get("campaign_limit"), CAP.get(i, PER_DAY), m.get("auth_state"), checked or "jamais"))
     have = lot_campaigns(LOT)
     for k in VARIANTS:
         if not split.get(k): continue
         c = have.get(k)
         if not c: line(False, "campagne %s absente de Warmbly (warmbly.py charger)" % k); continue
         st, d = call("GET", "campaigns/" + c["id"]); d = data(d); st, se = call("GET", "campaigns/%s/senders" % c["id"])
-        line(d.get("daily_limit") == PER_DAY and d.get("unsubscribe_mode") == "off" and len(data(se) or []) == len(SENDERS),
+        line(d.get("daily_limit", 0) >= PER_DAY and d.get("unsubscribe_mode") == "off" and len(data(se) or []) == len(SENDERS),
              "campagne %s : %s, %s par jour, retrait Warmbly « %s », %d boite(s)" % (k, d.get("status"), d.get("daily_limit"), d.get("unsubscribe_mode"), len(data(se) or [])))
+        line(d.get("unsubscribe_header") is False and d.get("guardrail_enabled") is True and d.get("days") == DAYS and str(d.get("end_time"))[:5] == STOP,
+             "campagne %s : en-tete de desabonnement %s (attendu False), garde-fou %s, jours %s, fin %s (attendu %d et %s)" % (k, d.get("unsubscribe_header"), d.get("guardrail_enabled"), d.get("days"), str(d.get("end_time"))[:5], DAYS, STOP))
         if d.get("status") == "draft":
             st, pf = call("POST", "campaigns/%s/preflight" % c["id"], {})
             line(pf.get("passed") is True and audience(pf) == split[k], "campagne %s : controle avant envoi %s, audience %s pour %d ligne(s) Notion" % (k, pf.get("passed"), audience(pf), split[k]))
         else: print("      campagne %s deja demarree : suivre avec « journaux »" % k)
     now = paris_now()
     if now:
-        inside = now.weekday() < 5 and 8 <= now.hour < 18
-        print("      heure de Paris : %s. %s" % (now.strftime("%d/%m %H:%M"), "Dans la fenetre d'envoi." if inside else "Hors fenetre (lun-ven, 8 h-18 h) : un demarrage maintenant n'envoie rien avant la prochaine ouverture."))
+        inside = START <= now.strftime("%H:%M") < STOP
+        print("      heure de Paris : %s. %s" % (now.strftime("%d/%m %H:%M"), "Dans la fenetre d'envoi." if inside else "Hors fenetre (8 h-23 h) : un demarrage maintenant n'envoie rien avant la prochaine ouverture."))
     print("controle:", "VERT" if not red else "ROUGE (%d point(s)) : ne pas demander le demarrage" % len(red))
     sys.exit(1 if red else 0)
 

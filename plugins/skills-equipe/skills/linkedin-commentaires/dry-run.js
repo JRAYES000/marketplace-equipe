@@ -114,7 +114,7 @@ async function executerPourCompte(compte, config, { maintenant = new Date(), che
     if (posts.length === 0) {
       resultat.repli = `Aucun post recupere pour ${compte} -- comptes_cibles est probablement vide ou injoignable. Verifier reglages-comptes.json et APIFY_TOKEN avant de relancer.`;
     } else if (frais.length === 0) {
-      resultat.repli = `Aucun post de moins de 4h trouve parmi les ${apresTri.length} post(s) retenus pour ${compte}. Repli propose : reessayer au prochain passage (2 par jour prevus), ou, si le delai presse, commenter malgre tout le plus recent disponible en signalant explicitement qu'il depasse la fenetre de fraicheur -- decision a valider par Julien, pas automatique.`;
+      resultat.repli = `Aucun post de moins de 4h trouve parmi les ${apresTri.length} post(s) retenus pour ${compte}. Repli propose : le plus recent de moins de 48h, en disant a Julien qu'il depasse la fenetre de 4h ; au-dela de 48h, rien pour aujourd'hui.`;
     } else if (entreesExistantes.length >= QUOTA_MAX_PAR_JOUR) {
       resultat.repli = `Quota journalier deja atteint pour ${compte} (${entreesExistantes.length}/${QUOTA_MAX_PAR_JOUR}). Rien a faire de plus aujourd'hui pour ce compte.`;
     } else {
@@ -130,6 +130,7 @@ async function main() {
 
   const resultats = {};
   for (const [compte, config] of Object.entries(reglages)) {
+    if (config.canal_publication_reel !== true) continue; // compte ferme
     resultats[compte] = await executerPourCompte(compte, config);
   }
 

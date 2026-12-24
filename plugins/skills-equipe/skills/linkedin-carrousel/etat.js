@@ -15,9 +15,8 @@
  *
  * Limite assumee, pour ne rien inventer : ce script lit uniquement l'etat
  * VISIBLE SUR DISQUE (fichiers dans a-publier/ et sortants/). Il ne sait
- * pas si un carrousel a ete reellement publie et vu sur LinkedIn -- aucun
- * registre de confirmation n'existe encore dans ce depot. La troisieme
- * ligne le dit explicitement plutot que d'afficher une fausse certitude.
+ * pas si un carrousel a ete programme ou publie : c'est la table n8n
+ * publications_linkedin qui le dit. La troisieme ligne y renvoie.
  */
 
 const fs = require('fs');
@@ -77,7 +76,7 @@ function etatPourCompte(compte) {
   lignes.push(
     dernierPdf
       ? `Dernier carrousel genere pour ${compte} : "${dernierPdf.fichier}" (${joursDepuis(dernierPdf.mtime)}).`
-      : `Aucun carrousel jamais genere pour ${compte}.`
+      : `Aucun PDF dans sortants/ pour ${compte} (dossier vide a chaque mise a jour du plugin).`
   );
   lignes.push(
     brouillonsNonRendus.length > 0
@@ -85,8 +84,8 @@ function etatPourCompte(compte) {
       : `Aucun brouillon en attente de rendu pour ${compte}.`
   );
   lignes.push(
-    'Publication reelle sur LinkedIn : aucune confirmation suivie automatiquement ici -- ' +
-    'verifier aupres de Julien.'
+    'Publication reelle sur LinkedIn : non lue ici -- voir la table n8n publications_linkedin ' +
+    '(format = carrousel).'
   );
 
   if (brouillons.length === 0 && !dernierPdf) {

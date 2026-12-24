@@ -69,7 +69,7 @@ Sorti de `SKILL.md` le 21/12/2026 (v11.22). À lire pour un cas que la version c
      (« Reconversion bien-être animal », « Aspirante auxiliaire vétérinaire », « Pet sitter en
      reconversion »…).
    - **Sous le profil `mdc`** : chaque profil gardé avec email porte aussi `Objet` et `Accroche`
-     (`{"Fonction": "…", "Objet": "…", "Accroche": "…"}`), règles dans « Profils » ci-dessus.
+     (`{"Fonction": "…", "Objet": "…", "Accroche": "…"}`), règles dans `references/profils.md`.
    - **Textes de la séquence, obligatoires pour l'École** (sans profil ; v11.17, Julien
      06/12/2026) : chaque profil gardé **avec email** porte `Objet`, `Accroche` et `Relance`
      (`{"Fonction": "…", "Metier": "…", "Objet": "…", "Accroche": "…", "Relance": "…"}`). n8n 43
@@ -94,8 +94,9 @@ Sorti de `SKILL.md` le 21/12/2026 (v11.22). À lire pour un cas que la version c
        que la personne n'a pas écrit elle-même ; aucune allégation de santé, aucun mot sur le
        financement (ni CPF ni aide) ; pas de genre deviné (accord seulement si le profil le
        donne). Apostrophes et guillemets droits, pas de tiret long, pas d'accolade, une ligne.
-     - **Lead douteux → `"HorsCampagne": "<motif>"` à la place des trois textes** : e-mail sans
-       rapport avec le nom, appariement du CV incertain, profil qui ne dit rien de concret. La
+     - **Lead douteux → `"HorsCampagne": "<motif>"` à la place des trois textes** : e-mail
+       douteux même relu sur le CV, appariement incertain, profil qui ne dit rien de concret
+       (`SKILL.md`, « choix.json », forme 2). La
        fiche est écrite, le motif rejoint sa `Note`, n8n l'importe sans la mettre en campagne.
        Jamais d'accroche générique pour remplir.
      - `assembler.js lot` refuse le lot (rien écrit) si une fiche avec email n'a ni ses trois

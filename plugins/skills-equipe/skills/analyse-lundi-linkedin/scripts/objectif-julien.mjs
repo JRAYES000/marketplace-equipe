@@ -11,10 +11,11 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 
 import { join, basename } from 'node:path';
 import { fusionnerReleves, lireCsvBuffer } from './lib/lundi.mjs';
 import { calculerObjectif, rendreObjectif } from './lib/objectif.mjs';
-import { DOSSIER_TEST, lireArguments } from './lib/chemins.mjs';
+import { DOSSIER_TEST, aideSiDemandee, lireArguments } from './lib/chemins.mjs';
 import { lireHeureServeur } from './lib/heure.mjs';
 import { utcVersParis } from './lib/calendrier.mjs';
 
+aideSiDemandee(process.argv.slice(2), 'Usage : node objectif-julien.mjs [--compte julien-agency] [--du AAAA-MM-JJ] [--au AAAA-MM-JJ] [--seuil 500] [--reference 163] [--buffer releve.csv] [--maintenant ISO] [--sortie dossier] [--a-blanc]');
 const a = lireArguments(process.argv.slice(2));
 const compte = a.compte || 'julien-agency';
 const du = a.du || '2026-10-15';

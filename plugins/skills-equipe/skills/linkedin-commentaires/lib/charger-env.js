@@ -9,16 +9,15 @@
  * fichier local).
  */
 const fs = require('fs');
-const path = require('path');
+const { cheminEnv } = require('./chemin-donnees');
 
 function chargerEnvLocal() {
-  // __dirname = <skill>/lib -- la racine de la skill est un niveau au-dessus.
-  const cheminEnv = path.join(__dirname, '..', '.env');
-  if (!fs.existsSync(cheminEnv)) return;
+  const chemin = cheminEnv();
+  if (!fs.existsSync(chemin)) return;
   // Coupe sur \r?\n (pas seulement \n) : un .env avec fins de ligne Windows
   // (CRLF) laissait un \r final colle a la valeur, invisible pour ".*$" en
   // JS -- piege trouve le 25/09/2026.
-  for (const ligne of fs.readFileSync(cheminEnv, 'utf-8').split(/\r?\n/)) {
+  for (const ligne of fs.readFileSync(chemin, 'utf-8').split(/\r?\n/)) {
     const m = ligne.match(/^([A-Z0-9_]+)=(.*)$/);
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim();
   }
