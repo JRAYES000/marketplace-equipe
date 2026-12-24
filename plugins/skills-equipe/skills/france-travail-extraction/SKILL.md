@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.23.2'
+  version: '11.24.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'Mesures et incidents des passes réelles : hors de ce dépôt public, dans JRAYES000/claude-config (privé), docs/marketplace-equipe/journal-france-travail.md. En cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -44,6 +44,7 @@ seule base de la skill. Pour École Naturo, ces profils servent au recrutement d
 - Pas de Windows MCP ni de computer-use : Playwright travaille dans sa propre fenêtre, sans focus.
 - **Aucun CV gardé** (Julien, 24/12/2026) : ni sur le PC, ni sur Drive, ni dans la corbeille. Le PDF n'est
   téléchargé que le temps de lire l'e-mail, qui n'existe nulle part ailleurs ; `cloturer` l'efface.
+  Lot arrêté avant `cloturer`, quelle qu'en soit la raison : `passe.sh abandonner`, qui efface les CV sans rien écrire.
 - Données de candidats : jamais versionnées, effacées en fin de passe.
 
 ## Avant de lancer
@@ -104,7 +105,7 @@ Avant de clôturer, relire sur le CV toute adresse marquée « A RELIRE » ou pr
 près (`Email` corrigé dans `choix.json`, forme longue) : la lecture optique se trompe d'une lettre.
 **Ne jamais annoncer un lot écrit sans la ligne `relu=N attendu=N`.**
 
-**Fin du lot**, même après un échec : `node "<skill>/scripts/navigateur.js" arreter`.
+**Fin du lot**, même après un échec (passe non clôturée : `passe.sh abandonner` d'abord) : `node "<skill>/scripts/navigateur.js" arreter`.
 
 ## Trier : qui garder
 

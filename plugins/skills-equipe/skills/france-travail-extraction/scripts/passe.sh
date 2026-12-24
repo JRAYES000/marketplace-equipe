@@ -11,6 +11,7 @@
 #   bash passe.sh cloturer
 #       lot, Notion, relecture, compte, passe notee, CV effaces, puis la passe suivante.
 #       Options transmises a « routine.js suivante » : --cible N --taille N --parmi "a;b"
+#   bash passe.sh abandonner  lot arrete avant « cloturer » : CV et fichiers de travail effaces, rien d'ecrit
 #   bash passe.sh filtres     profils sautes avant tout CV, avec la regle (avant « cloturer »)
 #
 # A lancer depuis le dossier de la session (Playwright n'accepte que ses fichiers). Fichiers de travail :
@@ -29,6 +30,9 @@ CMD="${1:-}"; [ $# -gt 0 ] && shift
 # un message d'erreur ecrit dans le code passe pour une erreur (3 recherches recreees en double le 21/12/2026).
 nav() { node "$W/navigateur.js" browser_run_code_unsafe "{\"filename\":\".playwright-mcp/$1\"}" 2>&1 | sed '/^### Ran Playwright code/,$d'; }
 champ() { printf '%s' "$1" | grep -oE "\"$2\":(\"[^\"]*\"|[0-9]+|true|false)" | head -1 | sed -E 's/^"[^"]*"://; s/^"//; s/"$//'; }
+# CV d'un lot jamais cloture (v11.24, Julien, 24/12/2026 : aucun CV garde sur le PC).
+restes() { find "$ETAT/telechargements" -name 'Document*.pdf' "$@" 2>/dev/null | wc -l; }
+effacer() { bash "$S/nettoyer-cv.sh" "$T"/*.tsv "$T"/*.err "$T"/*.json "$T"/*.txt "$T"/*.sh | tail -1; local c=${PIPESTATUS[0]}; rmdir "$T" 2>/dev/null; return "$c"; }
 arret() { echo "ARRET : $1"; exit "$2"; }
 
 # Page figee (21/12/2026 : plus aucune reponse apres une heure de parcours) : on ferme le navigateur, la
@@ -57,7 +61,12 @@ elif [ "$CMD" = extraire ]; then
   NOM="${4:-$(node -e '
     const q=process.argv[1],r=require(process.argv[2]).requetes.find(x=>x.requete===q),s=q.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     process.stdout.write((r&&r.recherche)||s[0].toUpperCase()+s.slice(1)+" dispo immediate maj 3 mois")' "$REQ" "$W/../routine/requetes.json")}"
-  [ -e "$T/passe.json" ] && arret "une passe n'est pas cloturee ($(cat "$T/passe.json")) : passe.sh cloturer d'abord" 1
+  [ -e "$T/passe.json" ] && arret "une passe n'est pas cloturee ($(cat "$T/passe.json")) : passe.sh cloturer d'abord, ou passe.sh abandonner" 1
+  # Moins de 15 minutes : le lot tourne peut-etre encore dans une autre session, on n'y touche pas.
+  if [ "$(restes)" -gt 0 ]; then
+    [ "$(restes -mmin -15)" -eq 0 ] || arret "un lot recent a encore ses CV : passe.sh reprendre, ou passe.sh abandonner" 1
+    echo "CV d'un lot interrompu : $(restes), effaces"; effacer || arret "CV de l'ancien lot non effaces" 1
+  fi
   mkdir -p "$T"; rm -f "$T"/cv*.tsv "$T"/cv*.tsv.err "$T/depart.sh"
   DEB=$(date +%s); JOUR=$(date +%F)   # jour du debut : une passe finie apres minuit reste au meme lot
   bash "$S/charger-secrets.sh" >/dev/null || arret "jeton Notion" 1
@@ -125,6 +134,9 @@ if [ "$CMD" = extraire ] || [ "$CMD" = reprendre ]; then
   fi
   node "$W/assembler.js" revue "$TW/cv.tsv"
   echo "A ecrire : $TW/choix.json, puis « passe.sh cloturer »"
+elif [ "$CMD" = abandonner ]; then
+  node "$W/navigateur.js" arreter >/dev/null 2>&1   # sinon il peut encore ecrire un CV
+  effacer || arret "des CV restent sur le PC" 1
 elif [ "$CMD" = filtres ]; then
   node "$W/assembler.js" filtres
 elif [ "$CMD" = cloturer ]; then
@@ -146,9 +158,8 @@ elif [ "$CMD" = cloturer ]; then
     fs.writeFileSync(t+"/note.json",JSON.stringify(q));
   ' "$TW" "$W" || arret "bilan de la passe" 1
   node "$W/routine.js" passe "$(cat "$T/note.json")"
-  bash "$S/nettoyer-cv.sh" "$T"/*.tsv "$T"/*.err "$T"/*.json "$T"/*.txt "$T"/*.sh | tail -1
-  rmdir "$T" 2>/dev/null
+  effacer || echo "ATTENTION : des CV restent sur le PC, relancer passe.sh abandonner"
   echo "suivante : $(node "$W/routine.js" suivante "$AUJ" "$@")"
 else
-  sed -n '2,20p' "$0"; exit 1
+  sed -n '2,21p' "$0"; exit 1
 fi

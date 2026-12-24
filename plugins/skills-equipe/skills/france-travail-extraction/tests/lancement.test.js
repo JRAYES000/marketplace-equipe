@@ -65,3 +65,26 @@ test('nettoyer-cv : le dossier du lot et ses fichiers de travail sont effaces, l
   assert.match(r.stdout, /2 element\(s\) efface\(s\) definitivement, 0 echec/);
   assert.deepEqual(fs.readdirSync(d), ['ecartes.json']);
 });
+test('passe.sh : un lot abandonne ou interrompu ne laisse aucun CV, un lot recent est epargne', { skip: !(windows && fs.existsSync(bash)) }, t => {
+  const u = f => f.replace(/\\/g, '/');
+  const lot = () => {
+    const d = dossier(t), cv = path.join(d, 'telechargements', '_cv-lot100', 'tour-1', 'Downloads', 'Document (1).pdf');
+    for (const f of [cv, path.join(d, 'telechargements', '_cv-lot100', '.debut-lot'), path.join(d, 'passe', 'depart.sh'), path.join(d, 'passe', 'cv-1.tsv'), path.join(d, '.playwright-mcp', 'Document.pdf'), path.join(d, 'ecartes.json')]) {
+      fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '');
+    }
+    return { d, cv };
+  };
+  // gh sans jeton : « extraire » s'arrete au coffre, avant tout navigateur.
+  const passe = (d, ...a) => spawnSync(bash, [u(path.join(SCRIPTS, 'passe.sh')), ...a], { cwd: d, env: { ...process.env, FT_DOSSIER: u(d), GH_TOKEN: 'faux', NOTION_TOKEN_FT: '' }, encoding: 'utf8', timeout: 50000 });
+  const reste = d => fs.readdirSync(d, { recursive: true }).filter(f => /\.pdf$|\.tsv$/.test(f));
+  const a = lot(), ra = passe(a.d, 'abandonner');
+  assert.equal(ra.status, 0, ra.stdout + ra.stderr);
+  assert.deepEqual(reste(a.d), []);
+  assert.ok(fs.existsSync(path.join(a.d, 'ecartes.json')));
+  const b = lot(), rb = passe(b.d, 'extraire', 'essai', 'aucun', '1');
+  assert.match(rb.stdout, /un lot recent/); assert.ok(fs.existsSync(b.cv));
+  const vieux = new Date(Date.now() - 3600e3); fs.utimesSync(b.cv, vieux, vieux);
+  const rc = passe(b.d, 'extraire', 'essai', 'aucun', '1');
+  assert.match(rc.stdout, /lot interrompu : 1, effaces/); assert.match(rc.stdout, /ARRET : jeton Notion/);
+  assert.deepEqual(reste(b.d), []);
+});

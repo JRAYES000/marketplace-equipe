@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 24/12/2026 (1.97.0)
+
+- france-travail-extraction 11.24.0 : `passe.sh abandonner` efface les CV d'un lot arrêté avant la clôture ; `extraire` efface ceux d'un lot interrompu depuis plus de 15 minutes.
+
 ## 24/12/2026 (1.96.5)
 
 - france-travail-extraction 11.23.2, linkedin-carrousel 1.12.8, linkedin-commentaires 1.3.8 et linkedin-veille-virale 0.6.3 : quatre documents internes (journal des passes France Travail, audit, état des lieux et brouillon de mail LinkedIn) quittent ce dépôt public pour un dépôt privé. Aucune skill ne s'en sert pour tourner.
