@@ -1,13 +1,12 @@
 // Dossier du dépôt livrables-Claude-Agency, commun aux skills LinkedIn du plugin.
 // Ordre : variable LIVRABLES_DIR, puis le premier emplacement connu qui existe sur le poste
-// (OneDrive/Documents/GitHub par défaut, OneDrive/PERSO/GitHub sur le poste de Julien), sinon le premier.
+// (OneDrive/Documents/GitHub par défaut, Documents/GitHub sur les postes de Julien), sinon le premier.
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 export const EMPLACEMENTS = [
   ['OneDrive', 'Documents', 'GitHub'],
-  ['OneDrive', 'PERSO', 'GitHub'],
   ['Documents', 'GitHub'],
   ['GitHub'],
 ];
