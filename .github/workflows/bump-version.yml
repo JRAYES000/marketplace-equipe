@@ -1,11 +1,18 @@
 name: Bump auto de la version
 
-# Une skill poussée sans changement de `version` dans plugin.json n'atteint
-# personne : Claude compare des numéros, pas des contenus. Le bouton
-# « Mettre à jour » reste grisé et l'équipe garde l'ancienne skill sans le savoir.
+# Claude compare des numéros, pas des contenus : une skill poussée sans changement de `version` dans
+# plugin.json n'atteint personne. Et claude.ai, d'où l'application Claude charge le paquet, ne relit
+# ce dépôt qu'à la fusion d'une PR qui change la version : « Direct pushes to the default branch
+# don't trigger a sync » (doc officielle).
 #
-# Une Action ne peut pas refuser un push (elle tourne après), donc elle corrige :
-# si les skills ont bougé et pas la version, elle incrémente le patch elle-même.
+# Après chaque push sur le paquet, cette Action ouvre donc une PR qui ne change que le numéro
+# (dernier chiffre + 1), et la fusionne. Avant le 24/12/2026 elle poussait le numéro en direct, et la
+# PR se faisait à la main : 8 fois en 3 jours, avec les postes en 1.96.2 quand le dépôt était en 1.98.0.
+#
+# Réglage du dépôt nécessaire (Settings > Actions > General) : « Allow GitHub Actions to create and
+# approve pull requests ». Une fusion faite avec GITHUB_TOKEN ne relance aucune Action : pas de boucle.
+#
+# À la main, pour forcer une synchro : gh workflow run bump-version.yml
 #
 # ponytail: un seul plugin en dur. Le jour où il y en a deux, boucler sur
 # `plugins/*/` au lieu de PLUGIN.
@@ -14,10 +21,15 @@ on:
   push:
     branches: [main]
     paths:
-      - 'plugins/skills-equipe/skills/**'
+      - 'plugins/skills-equipe/**'
+  workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: write
+
+# Deux pushs de suite : la seconde passe attend, puis repart du numéro laissé par la première.
+concurrency: bump-version
 
 jobs:
   bump:
@@ -25,39 +37,39 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: main
 
-      - name: Bumper si la version n'a pas bougé
+      - name: Ouvrir et fusionner la PR de version
         env:
-          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           PLUGIN=plugins/skills-equipe/.claude-plugin/plugin.json
 
-          # Premier push / force-push : pas de point de comparaison, on ne touche à rien.
-          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-            echo "Pas de commit de reference, rien a comparer."
-            exit 0
-          fi
-
-          version_de() { grep -oP '"version"\s*:\s*"\K[^"]+' "$1"; }
-
-          NOUVELLE=$(version_de "$PLUGIN")
-          ANCIENNE=$(git show "$BEFORE:$PLUGIN" 2>/dev/null | grep -oP '"version"\s*:\s*"\K[^"]+' || echo "")
-
-          if [ "$NOUVELLE" != "$ANCIENNE" ]; then
-            echo "Version deja passee de ${ANCIENNE:-neant} a $NOUVELLE. Rien a faire."
-            exit 0
-          fi
-
-          IFS=. read -r MAJEUR MINEUR PATCH <<< "$NOUVELLE"
+          VERSION=$(grep -oP '"version"\s*:\s*"\K[^"]+' "$PLUGIN")
+          IFS=. read -r MAJEUR MINEUR PATCH <<< "$VERSION"
           BUMPEE="$MAJEUR.$MINEUR.$((PATCH + 1))"
-          sed -i "s/\"version\": \"$NOUVELLE\"/\"version\": \"$BUMPEE\"/" "$PLUGIN"
-
-          echo "Skills modifiees sans bump : $NOUVELLE -> $BUMPEE"
+          BRANCHE="bump-$BUMPEE-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          TITRE="skills-equipe $BUMPEE : synchronisation claude.ai"
+          sed -i "s/\"version\": \"$VERSION\"/\"version\": \"$BUMPEE\"/" "$PLUGIN"
 
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Bump auto $NOUVELLE -> $BUMPEE (skills modifiees sans changement de version)" "$PLUGIN"
-          # Ne re-declenche pas ce workflow : ce commit ne touche pas skills/**.
-          git push
+          git switch -c "$BRANCHE"
+          git commit -m "$TITRE" "$PLUGIN"
+          git push origin "$BRANCHE"
+
+          gh pr create --base main --head "$BRANCHE" --title "$TITRE" \
+            --body "Ne change que le numéro de version. Ouverte et fusionnée par bump-version.yml : claude.ai ne relit le dépôt qu'à la fusion d'une PR."
+
+          # GitHub calcule la fusion en différé : dans les premières secondes, il peut la refuser.
+          for essai in 1 2 3 4 5; do
+            if gh pr merge "$BRANCHE" --merge; then
+              git push origin --delete "$BRANCHE"
+              echo "$VERSION -> $BUMPEE, PR fusionnée."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "PR ouverte mais pas fusionnée : claude.ai reste en $VERSION." >&2
+          exit 1
