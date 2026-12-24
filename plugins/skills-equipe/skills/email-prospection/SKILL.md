@@ -56,7 +56,7 @@ fait chuter les réponses (Gong, jusqu'à −57 %, chiffre de vendeur, indicatif
 Pour un mail qui vend un service à une entreprise qui ne nous connaît pas. Le tableau ci-dessus
 reste celui d'une demande de partenariat ou de lien. Les lots « Domaines » et « Naturo » ont leurs propres
 gabarits, présentation, longueur et question comprises : `prospection-domaines-achetes` et
-`prospection-naturopathes` font foi.
+`prospection-naturopathes`, dans les projets de Julien (hors de ce paquet), font foi.
 
 1. **La première phrase interrompt.** Elle affirme, sans nuance, ce que le prospect perd, avec un
    détail qui n'appartient qu'à lui : « Quelqu'un qui tape "un coach sportif à <ville>" sur Google

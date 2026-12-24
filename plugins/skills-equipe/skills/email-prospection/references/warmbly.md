@@ -17,7 +17,7 @@ Routes de l'API et limite de 60 requêtes par minute :
 
 ## Contacts
 
-- **Vérifier chaque adresse avant l'import** : `python ~/.claude/scripts/verifier-emails.py
+- **Vérifier chaque adresse avant l'import** : `python <dossier de la skill>/scripts/verifier-emails.py
   adresses.json verdicts.json`. Ne jamais
   deviner une adresse.
 - En vente, préférer l'adresse nominative à `contact@`.
