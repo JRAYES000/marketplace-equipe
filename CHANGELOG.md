@@ -2,6 +2,14 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 26/12/2026 (1.98.6)
+
+Ménage après l'audit des skills de Julien.
+
+- analyse-lundi-linkedin : retirée du paquet. L'agent « Analyse du lundi » de Cadence fait ce calcul ; l'ancienne version reste dans l'historique Git.
+- linkedin-mise-en-forme 1.18.1 : la description ne dit plus « activation manuelle », c'était faux. Reprend le test de lecture de la file n8n.
+- email-prospection 1.1.3 : ne cite plus `cold-email`, supprimée.
+
 ## 26/12/2026 (1.98.5)
 
 Tiré de l'analyse de vingt jours de sessions.

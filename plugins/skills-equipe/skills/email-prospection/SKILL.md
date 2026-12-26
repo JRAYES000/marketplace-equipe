@@ -14,8 +14,8 @@ Cette skill dit **quoi écrire**. Charger avec elle :
 - `message-outlook`, pour un mail isolé, à coller ou à déposer en brouillon. Inutile pour Warmbly ;
 - [references/warmbly.md](references/warmbly.md), avant de charger ou régler une campagne.
 
-`cold-email` et `email-marketing-bible` donnent d'autres longueurs et d'autres structures : ne pas
-les charger pour écrire, sauf si Julien les demande. Chargées, c'est cette page qui l'emporte.
+`email-marketing-bible` donne d'autres longueurs et d'autres structures : ne pas la charger pour
+écrire, sauf si Julien la demande. Chargée, c'est cette page qui l'emporte.
 
 ## Avant d'écrire
 

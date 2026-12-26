@@ -68,7 +68,7 @@ une ligne dans la table `stats_linkedin` (`gjmnMzoFEmbefCtE`) : `releve_le`, `co
 `post_id`, `post_url`, `publie_le`, `reactions`, `commentaires`, `abonnes`. Un post illisible n'a pas de ligne ;
 l'exécution échoue (alerte du workflow 90), sauf si seuls des posts introuvables manquent, 20 % au plus.
 Pas de relevé tant que la clé `pauses` contient `statistiques`.
-Conversion vers le CSV de l'analyse du lundi : `skills/analyse-lundi-linkedin/scripts/releve-depuis-n8n.mjs`.
+L'analyse de ces chiffres est faite par l'agent « Analyse du lundi » de Cadence (dépôt `cadence`, `agents/analyse_lundi/`).
 
 Limites : **pas d'impressions** ni de taux d'engagement (l'API LinkedIn n'a que `w_member_social`, 403 en
 lecture ; GetAnyAPI ne lit que le public). **Seuls les posts du workflow 38 sont relevés.** Les derniers posts

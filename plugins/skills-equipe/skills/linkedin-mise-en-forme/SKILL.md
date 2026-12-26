@@ -5,7 +5,7 @@ description: >
   « vérifie le gras », « contrôle ce post avant de le programmer » ; aussi pour « écris un post
   LinkedIn » ou « relis ce post », avec contenu-linkedin (le fond) si elle est là, et depuis une autre
   skill linkedin-*. Règles du 14/10, accroche, gras, blocs, emojis, variété, lisibilité, script.
-  Pas pour un commentaire ni un carrousel. Activation manuelle : sur demande explicite uniquement.
+  Pas pour un commentaire ni un carrousel.
 ---
 
 # LinkedIn — mise en forme

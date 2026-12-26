@@ -225,15 +225,16 @@ Deux garde-fous, et le premier ne s'installe pas tout seul :
 Si une clé part quand même : **la révoquer sur le service**. Réécrire l'historique
 ne la désactive pas, la valeur a été lue.
 
-## Activation des skills : manuelle, toujours
+## Activation des skills : manuelle, sauf deux
 
-Aucune skill de `skills-equipe` ne s'active d'elle-même. Chaque `description`
+`linkedin-mise-en-forme` et `email-prospection` se chargent d'elles-mêmes quand la demande s'y prête :
+leur description ne porte pas la clause. Pour toutes les autres, la `description`
 finit par la même clause : « Activation manuelle : sur demande explicite
 uniquement », complétée au besoin par le cas qui pourrait tromper (« même face à
 un gros lot »). Le paquet ne déclare aucun hook : rien ne s'installe dans la
 session au démarrage.
 
-Une skill qui se déclenche sans qu'on l'ait demandée est un bug.
+Une de ces autres skills qui se déclenche sans qu'on l'ait demandée est un bug.
 
 Depuis le 02/12/2026, chaque skill porte aussi `disable-model-invocation: true` dans son frontmatter (sauf `linkedin-mise-en-forme`, que les autres skills LinkedIn chargent, et `email-prospection`, qui part sur une demande de mail de prospection) : elle sort de la liste chargée au démarrage des sessions et ne se lance que par `/skills-equipe:<nom>`. Toute nouvelle skill reprend cette ligne.
 
