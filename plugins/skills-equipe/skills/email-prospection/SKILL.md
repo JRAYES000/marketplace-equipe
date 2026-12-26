@@ -141,8 +141,10 @@ symptôme) : s'accrocher à son sujet, pas à sa promesse.
   date, cible et ancre, prix et prix max).
 - **Vente ou envoi en série, dernière ligne** : la vraie origine de l'adresse et comment s'opposer
   (« Adresse prise sur votre site. Répondez "stop" pour arrêter. »).
-- Lot : un gabarit unique par script, une accroche et un « pourquoi lui » écrits à la main par
-  site, puis un récapitulatif HTML de tous les messages pour relecture d'un coup.
+- Lot : **d'abord un vrai mail entier par variante, dans le chat, et l'accord de Julien** ; avant lui,
+  rien en masse dans Notion ni Warmbly (quatre séries refaites en décembre 2026). Ensuite un gabarit
+  unique par script, une accroche et un « pourquoi lui » écrits à la main par site, puis un
+  récapitulatif HTML de tous les messages pour relecture d'un coup.
 - Contrôle avant de rendre, par script : aucun tiret cadratin, aucune formule bannie, aucun mot
   interdit, corps sous 125 mots.
 - **Ne jamais envoyer ni remplir de formulaire sans l'accord explicite de Julien.** Montrer les

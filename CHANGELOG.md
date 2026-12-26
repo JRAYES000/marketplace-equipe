@@ -2,6 +2,13 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 26/12/2026 (1.98.5)
+
+Tiré de l'analyse de vingt jours de sessions.
+
+- email-prospection 1.1.2 : un vrai mail entier par variante est montré et accepté avant toute écriture en série.
+- parallelisation-et-routage 1.5.1 : plafond par worker (constats, captures, texte), au-delà le lot se découpe.
+
 ## 24/12/2026 (1.98.4)
 
 Deux skills existaient en double, elles sortent du paquet.

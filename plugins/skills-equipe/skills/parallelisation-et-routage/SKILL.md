@@ -169,6 +169,9 @@ relancer le même modèle sur le même prompt ne produit rien de nouveau. Après
 
 - **Regrouper d'abord** : unités courtes (quelques appels d'outils chacune) → 3 à 5 par worker ; unités qui lisent les mêmes
   fichiers → le même worker.
+- **Plafond par worker** : 15 constats à juger, 25 captures ou 600 Ko de texte, liste dans un fichier dont la consigne ne
+  donne que le chemin. Au-delà, il se compacte, perd sa consigne et juge moins bien : 116 critères en un appel, accord de
+  0,60 avec les experts ; découpés, 0,79 (arXiv 2608.06422). Il écrit chaque groupe fini sur disque avant le suivant.
 - **Vagues de 5 à 10 workers**, tous dans un même message, agrégation entre chaque vague.
 - **Plus de 10 workers après regroupement** → outil `Workflow` s'il est dans la session :
   16 agents à la fois, sans attendre le plus lent, résultats hors du contexte. Charger
