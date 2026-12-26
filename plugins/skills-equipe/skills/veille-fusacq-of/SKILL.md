@@ -59,7 +59,7 @@ faut lire chaque annonce `…/vente-entreprise-<slug>,<réf>_fr_`. Dans le markd
    (`2okloakEd6YEevR4`), lit chaque nouvelle annonce, applique les critères, enregistre tout
    (retenue ou motif du rejet) et envoie un email à contact@claudeagency.fr s'il y a des retenues.
    Lancement manuel : nœud webhook « Lancer à la main » du workflow (adresse dans n8n, pas ici : dépôt public).
-2. **Tâche Windows `FusacqVersExcel`** (laptop, 9 h et à l'ouverture de session) :
+2. **Tâche Windows `FusacqVersExcel`** (PC de bureau depuis le 26/12/2026, 10 h à Sofia, et à l'ouverture de session) :
    `n8n/fusacq_vers_excel.py` copie les retenues `ajoute_excel = false` dans le tableau, puis les
    marque ajoutées. Fichier ouvert : écrit dans Excel lui-même et enregistre ;
    fermé : l'ouvre en arrière-plan, enregistre, referme. Journal : `n8n/fusacq_vers_excel.log`.
