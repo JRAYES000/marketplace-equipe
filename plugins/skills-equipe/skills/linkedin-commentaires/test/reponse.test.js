@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 const { validerCommentaire, GENRES, GENRE_REPONSE } = require('../lib/valider-commentaire');
 
 const R1 =
-  "Bonjour, oui, la mission est réelle. Elle est portée par AI Skills Agency et dure 3 mois, à 100 % à distance avec 2 ateliers sur site. Le lieu de ces ateliers n'est pas écrit dans l'annonce : je vous le donne en message privé.";
+  "Bonjour, oui, la mission est réelle. Elle est portée par Claude Agency et dure 3 mois, à 100 % à distance avec 2 ateliers sur site. Le lieu de ces ateliers n'est pas écrit dans l'annonce : je vous le donne en message privé.";
 const R2 =
   "Merci Jérémy, candidature bien notée. Pour rappel, l'annonce demande trois ans d'expérience et plus en ingénierie pédagogique, IA générative et conduite du changement. Je reviens vers vous, comme indiqué dans l'annonce.";
 const R3 =
