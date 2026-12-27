@@ -1,7 +1,7 @@
 # Cas de test (à rejouer après une modification de la skill)
 
 1. **Annonce Upwork soumise par Julien, sans document écrit.** Attendu : mandat présumé, la ligne Conditions
-   dit « mission freelance portée par Claude Agency » ; aucune confirmation redemandée ; faits repris de
+   dit « mission freelance portée par AI Skills Agency » ; aucune confirmation redemandée ; faits repris de
    l'annonce et tracés dans le README du lot.
 2. **Le brouillon contient « Pourquoi cette mission vaut le coup », « Envoyez-lui ce post » ou une ligne
    `Source :`.** Attendu : retirés ; la structure en 7 blocs reste seule.

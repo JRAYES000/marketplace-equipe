@@ -68,7 +68,7 @@ directe** (aucun des trois accords), **samedi autorisé**, mandat présumé pour
 - **102** (`y4SBw0UfA7Edcdhr`) : relevé à 48 h chaque jour à 14:00, bilan mensuel le 1er à 08:00.
 - **100** (`G2TbqrEhDMaOaj2O`) : une fiche de mission (.docx, .md, .txt) devient une annonce déposée en `idee`
   dans Cadence, jamais programmée : `python outils/annonce-mission.py fiche.docx --nom "Client X"` depuis
-  `~/Claude/Projects/CLAUDEPARTNERS-FR` (doc : `docs/qualification-leads-et-annonces.md`). Julien relit, puis
+  `~/Claude/Projects/CLAUDEAGENCY` (doc : `docs/annuaire/qualification-leads-et-annonces.md`). Julien relit, puis
   programme.
 
 Le code des workflows 100 et 101 pose le tarif fixe, le bloc final et le premier commentaire de l'étape 3. Ne pas

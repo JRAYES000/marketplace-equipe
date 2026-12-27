@@ -56,16 +56,16 @@ contraires aux décisions des 13 et 16/12. Contrôler ses lignes en file avec `s
 
 ## 100 · Fiche de mission vers idée dans Cadence (`G2TbqrEhDMaOaj2O`, webhook `annonce-mission`)
 
-`python outils/annonce-mission.py fiche.docx --nom "Client X"` depuis `~/Claude/Projects/CLAUDEPARTNERS-FR`.
+`python outils/annonce-mission.py fiche.docx --nom "Client X"` depuis `~/Claude/Projects/CLAUDEAGENCY`.
 Dépose une ligne `idee` (`compte: agency`, `format: texte`, `etiquettes: mission`, lien d'inscription en
 `premier_commentaire`), jamais programmée. Tarif fixe, quel que soit celui de la fiche.
-Détail : `docs/qualification-leads-et-annonces.md` du même dépôt.
+Détail : `docs/annuaire/qualification-leads-et-annonces.md` du même dépôt.
 
 ## Modifier un workflow
 
 Repartir de la version en ligne (`GET /api/v1/workflows/<id>`) : les copies de
 `livrables-Claude-Agency/outils/n8n-101-upwork/` datent des 07 et 12/12/2026, les 101 et 102 ont changé depuis (tarif, bloc
 final, pause). Puis `PUT /api/v1/workflows/<id>`, publier, sauvegarder la nouvelle copie. Le 100 se régénère depuis
-`CLAUDEPARTNERS-FR/outils/n8n/wf_annonce.py` ; tarif fixe et bloc final des 100 et 101 : `annonces-tjm-800.py` et
+`CLAUDEAGENCY/outils/n8n/wf_annonce.py` ; tarif fixe et bloc final des 100 et 101 : `annonces-tjm-800.py` et
 `annonces-bloc-final-commentaire.py`, même dossier (sans `--ecrire`, ils montrent sans envoyer). Après tout changement d'un workflow planifié :
 `python scripts/pauses.py --verifier` (dépôt `cadence`).
