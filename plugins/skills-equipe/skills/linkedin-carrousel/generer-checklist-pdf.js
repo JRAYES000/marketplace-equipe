@@ -23,9 +23,8 @@ const SKILL_DIR = __dirname;
 const TEMPLATE = path.join(SKILL_DIR, 'templates', 'checklist-a4.html');
 const SORTIE = path.join(SKILL_DIR, 'a-publier', 'julien-agency-2026-09-26-checklist-recrutement.pdf');
 
-const POLICE_BRICOLAGE = 'fonts/bricolage-grotesque-variable.woff2';
-const POLICE_SCHIBSTED = 'fonts/schibsted-grotesk-variable.woff2';
-const LOGO_FICHIER = 'logo-claude-agency-512.png';
+const POLICE = 'fonts/rubik-variable.woff2';
+const LOGO_FICHIER = 'logo-ai-skills-agency.svg';
 const PHOTO_FICHIER = 'photo-julien-rayes.png';
 
 // Contenu : 10 points actionnables, chacun avec un exemple concret. Le seul
@@ -82,11 +81,11 @@ const INTRO =
 const SOURCE_LIGNE =
   'Source du délai de deux semaines (point 2) : Yaggo/Ifop, baromètre expérience candidat, janvier 2026.';
 const IA_LIGNE =
-  'Accusés de réception, relances à 48 h : l’IA peut les envoyer pour vous. C’est le métier de Claude Agency.';
+  'Accusés de réception, relances à 48 h : l’IA peut les envoyer pour vous. C’est le métier d’AI Skills Agency.';
 const CTA_LIGNE =
   'Vous recevez cette checklist parce que vous avez écrit « recrutement » en message privé. ' +
   'Pour en discuter, répondez directement à ce message.';
-const SITE_LIGNE = 'claudeagency.fr';
+const SITE_LIGNE = 'aiskills-agency.fr';
 
 function echapperHtml(texte) {
   return String(texte)
@@ -124,11 +123,10 @@ function itemsHtml(items) {
 function construireDocument() {
   let html = fs.readFileSync(TEMPLATE, 'utf-8');
   html = html
-    .replaceAll('{{FONT_BRICOLAGE_DATAURI}}', dataUriDepuisAsset(POLICE_BRICOLAGE))
-    .replaceAll('{{FONT_SCHIBSTED_DATAURI}}', dataUriDepuisAsset(POLICE_SCHIBSTED))
+    .replaceAll('{{FONT_RUBIK_DATAURI}}', dataUriDepuisAsset(POLICE))
     .replaceAll('{{LOGO_DATAURI}}', dataUriDepuisAsset(LOGO_FICHIER))
     .replaceAll('{{PHOTO_DATAURI}}', dataUriDepuisAsset(PHOTO_FICHIER))
-    .replaceAll('{{NOM_MARQUE}}', 'Claude Agency')
+    .replaceAll('{{NOM_MARQUE}}', 'AI Skills Agency')
     .replaceAll('{{EYEBROW}}', 'La checklist complète')
     .replaceAll('{{TITRE_HTML}}', titreAvecAccent(TITRE, TITRE_ACCENT))
     .replaceAll('{{INTRO}}', echapperHtml(INTRO))
@@ -136,7 +134,7 @@ function construireDocument() {
     .replaceAll('{{SOURCE_LIGNE}}', echapperHtml(SOURCE_LIGNE))
     .replaceAll('{{IA_LIGNE}}', echapperHtml(IA_LIGNE))
     .replaceAll('{{AUTEUR_NOM}}', 'Julien Rayes')
-    .replaceAll('{{AUTEUR_ROLE}}', 'Claude Agency')
+    .replaceAll('{{AUTEUR_ROLE}}', 'AI Skills Agency')
     .replaceAll('{{CTA_LIGNE}}', echapperHtml(CTA_LIGNE))
     .replaceAll('{{SITE_LIGNE}}', echapperHtml(SITE_LIGNE));
   return html;

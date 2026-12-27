@@ -75,4 +75,19 @@ function champsVisibles(diapo, modele = resoudreModele(diapo)) {
   }
 }
 
-module.exports = { MODELES_VALIDES, resoudreModele, champsVisibles };
+/**
+ * Metier du carrousel (charte AI Skills Agency, 28/12/2026) : la couleur dit de quel metier on parle.
+ *   former  : magenta, former les equipes
+ *   clients : vert, trouver des clients (SEO, publicite, site)
+ *   auto    : bleu, automatiser (agents, outils, Claude Code) -- valeur par defaut, comme sur le site
+ * Champ `metier` de la diapo 1, applique a toutes les pages. Valeur inconnue : refusee par
+ * lib/valider-diapos.js, rendue en bleu ici.
+ */
+const METIERS_VALIDES = new Set(['former', 'clients', 'auto']);
+
+function resoudreMetier(diapos) {
+  const hook = (diapos || []).find((d) => d && d.role === 'hook') || (diapos || [])[0] || {};
+  return METIERS_VALIDES.has(hook.metier) ? hook.metier : 'auto';
+}
+
+module.exports = { MODELES_VALIDES, METIERS_VALIDES, resoudreModele, resoudreMetier, champsVisibles };

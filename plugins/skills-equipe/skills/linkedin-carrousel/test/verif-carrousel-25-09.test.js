@@ -43,7 +43,7 @@ test('une citation avec "auteur" mais sans "citationSource" n\'affiche AUCUNE at
     role: 'contenu',
     modele: 'citation',
     citation: 'Un recrutement qui traine ne se rattrape jamais sur le salaire propose.',
-    auteur: 'Julien Rayes, Claude Agency',
+    auteur: 'Julien Rayes, AI Skills Agency',
   };
   const { entete, blocDiapo, pied } = chargerGabarit('julien-agency');
   const html = `${entete}${injecterDiapo(blocDiapo, diapo, 1, { total: 6 })}${pied}`;
@@ -51,7 +51,7 @@ test('une citation avec "auteur" mais sans "citationSource" n\'affiche AUCUNE at
   // (l'auteur du post, pas l'attribution de la citation) -- on verifie donc
   // specifiquement l'absence du tiret cadratin d'attribution + le champ
   // "auteur" complet de la citation, pas une simple recherche du nom seul.
-  assert.ok(!html.includes('— Julien Rayes, Claude Agency'), 'l\'attribution de la citation apparait dans le rendu alors qu\'aucune citationSource n\'a ete fournie -- propos non prouve attribue quand meme');
+  assert.ok(!html.includes('— Julien Rayes, AI Skills Agency'), 'l\'attribution de la citation apparait dans le rendu alors qu\'aucune citationSource n\'a ete fournie -- propos non prouve attribue quand meme');
 });
 
 test('une citation avec "auteur" ET "citationSource" affiche bien l\'attribution', async () => {
@@ -59,7 +59,7 @@ test('une citation avec "auteur" ET "citationSource" affiche bien l\'attribution
     role: 'contenu',
     modele: 'citation',
     citation: 'Un recrutement qui traine ne se rattrape jamais sur le salaire propose.',
-    auteur: 'Julien Rayes, Claude Agency',
+    auteur: 'Julien Rayes, AI Skills Agency',
     citationSource: 'https://www.linkedin.com/feed/update/urn:li:activity:0000000000000000000/',
   };
   const { entete, blocDiapo, pied } = chargerGabarit('julien-agency');

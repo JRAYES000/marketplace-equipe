@@ -23,3 +23,6 @@ sortants/
 
 # Dependances npm locales a une skill (package.json a cote, jamais commit)
 node_modules/
+
+# Capture de controle de la checklist A4, regeneree a chaque rendu (generer-checklist-pdf.js).
+**/linkedin-carrousel/a-publier/*.verif.png

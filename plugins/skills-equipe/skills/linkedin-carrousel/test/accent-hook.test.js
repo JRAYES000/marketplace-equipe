@@ -39,8 +39,7 @@ test('injecterDiapo applique le span des que le champ "accent" est fourni, quel 
   assert.match(htmlHook, /<span class="accent-mot">vrai signal<\/span>/);
 
   // Bug trouve le 18/09/2026 en production reelle (premier post de veille) :
-  // genererImageCouverture clone TOUJOURS la diapo avec role: 'contenu' pour
-  // afficher le logo (voir generer-images.js, forcerLogoVisible) -- si le
+  // genererImageCouverture rendait alors la diapo avec role: 'contenu' -- si le
   // rendu conditionnait l'accent sur `role === 'hook'`, l'accent disparaissait
   // silencieusement sur CHAQUE image "couverture", le cas d'usage principal de
   // cette fonctionnalite. Le champ `accent` est desormais le seul signal :

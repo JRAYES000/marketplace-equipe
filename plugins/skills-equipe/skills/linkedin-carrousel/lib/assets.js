@@ -26,8 +26,8 @@ const MIME_PAR_EXTENSION = {
 };
 
 /**
- * `cheminRelatif` est relatif a assets/ (ex. "logo-claude-agency-512.png",
- * "fonts/schibsted-grotesk-variable.woff2"). Erreur explicite si le fichier
+ * `cheminRelatif` est relatif a assets/ (ex. "logo-ai-skills-agency.svg",
+ * "fonts/rubik-variable.woff2"). Erreur explicite si le fichier
  * n'existe pas ou si l'extension n'est pas reconnue -- jamais un data URI
  * vide ou faux rendu silencieusement.
  */

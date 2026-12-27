@@ -2,8 +2,8 @@
 'use strict';
 
 /**
- * Genere un carrousel LinkedIn (PDF multi-page) a partir d'un des 3 templates
- * HTML de templates/ et d'une liste ordonnee de diapos.
+ * Genere un carrousel LinkedIn (PDF multi-page) a partir du gabarit
+ * templates/carrousel.html et d'une liste ordonnee de diapos.
  *
  * Usage CLI :
  *   node generer-pdf.js <compte> <fichier-diapos.json> [sortie.pdf]
@@ -15,6 +15,8 @@
  *   - "accent" obligatoire sur le hook (retour de Julien du 18/09/2026, voir
  *     SKILL.md) : sous-chaine exacte du "titre" a mettre en couleur au rendu
  *     (lib/valider-diapos.js le refuse sinon). Ignore sur les diapos "contenu".
+ *   - "metier" optionnel, sur la diapo 1 : former | clients | auto (defaut) --
+ *     couleur de tout le carrousel (lib/modeles.js, resoudreMetier).
  *   - "modele" optionnel (refonte du 24/09/2026, demande de Julien) : un des
  *     6 gabarits de page -- voir "Modeles de page" plus bas. Absent =>
  *     "accroche" si role "hook", sinon rendu generique titre+texte (comme
@@ -27,8 +29,8 @@
  * -----------------------------------------------------------------------
  * Champ "modele" d'une diapo, un des 6 :
  *   - "accroche"     : gabarit historique (titre seul en grand sur le hook,
- *                      ou titre+texte en page de contenu). Fond contraste
- *                      (plein terracotta fonce) uniquement sur le hook.
+ *                      ou titre+texte en page de contenu). Sur le hook, les
+ *                      trois lignes de la marque sous le titre.
  *   - "gros-chiffre" : { chiffre: "3x", titre: "...", texte: "..." } -- un
  *                      chiffre/statistique en tres grand, titre en eyebrow
  *                      au-dessus, texte en legende en-dessous.
@@ -43,7 +45,7 @@
  *                      attribution n'est rendue, jamais de propos prete a
  *                      quelqu'un sans preuve (retour de Julien, 25/09/2026).
  *   - "cta"          : { titre, texte, bouton } -- appel a l'action unique,
- *                      fond contraste comme le hook (page de fermeture).
+ *                      fond encre (page de fermeture).
  *
  * Sur n'importe quel modele, un champ "source" optionnel : affiche en petit
  * en bas de page ("Source : ..."). OBLIGATOIRE des qu'un chiffre-preuve
@@ -94,45 +96,27 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { validerDiapos } = require('./lib/valider-diapos');
 const { dataUriDepuisAsset, dataUriDepuisChemin } = require('./lib/assets');
+const { resoudreModele, resoudreMetier } = require('./lib/modeles');
 
 const SKILL_DIR = __dirname;
 const TEMPLATES_DIR = path.join(SKILL_DIR, 'templates');
 const SORTANTS_DIR = path.join(SKILL_DIR, 'sortants');
 
-const TEMPLATE_PAR_COMPTE = {
-  'page-claude': 'page-claude.html',
-  'julien-agency': 'julien-agency.html',
-  'julien-partners': 'julien-partners.html',
-};
+// Une seule marque depuis le 28/12/2026, AI Skills Agency : un gabarit, un logo, un nom. Les trois
+// identifiants de compte restent (fichiers a-publier/, sortants/ et autres scripts les lisent).
+const COMPTES = ['page-claude', 'julien-agency', 'julien-partners'];
+const GABARIT = 'carrousel.html';
+const LOGO_FICHIER = 'logo-ai-skills-agency.svg';
+const NOM_MARQUE = 'AI Skills Agency';
 
-// Refonte du 24/09/2026 : logo reel par marque (plus le meme fichier partage
-// pour les 3 comptes) -- Claude Agency a un soleil a 8 branches (soleil,
-// assets/logo-claude-agency-512.png, 512x512, fourni par le depot du site
-// JRAYES000/CLAUDEAGENCY), Claude Partners une medaille/coche (SVG vectoriel,
-// relevee reellement sur claudepartners.fr, voir assets/logo-claude-partners.svg).
-// page-claude n'est pas touche par cette refonte (compte en pause, voir SKILL.md).
-const LOGO_FICHIER_PAR_COMPTE = {
-  'julien-agency': 'logo-claude-agency-512.png',
-  'julien-partners': 'logo-claude-partners.svg',
-};
-
-const NOM_MARQUE_PAR_COMPTE = {
-  'julien-agency': 'Claude Agency',
-  'julien-partners': 'Claude Partners',
-};
-
-// Photo de Julien Rayes, partagee par les deux comptes (c'est lui l'auteur
-// des deux). Fichier unique et facile a remplacer : au 24/09/2026 c'est une
+// Photo de Julien Rayes, l'auteur. Fichier unique et facile a remplacer : au 24/09/2026 c'est une
 // capture d'ecran de son profil LinkedIn (~362x389px, pas le fichier
 // original) -- suffisant pour un medaillon <=240px de large, pas plus. Des
 // que Julien fournit le fichier original, le remplacer SOUS CE MEME NOM ne
 // demande aucun changement de template ni de code.
 const PHOTO_FICHIER = 'photo-julien-rayes.png';
 
-const POLICE_BRICOLAGE = 'fonts/bricolage-grotesque-variable.woff2';
-const POLICE_SCHIBSTED = 'fonts/schibsted-grotesk-variable.woff2';
-
-const { resoudreModele } = require('./lib/modeles');
+const POLICE = 'fonts/rubik-variable.woff2';
 
 const MARQUEUR_DEBUT = '<!-- SLIDE:BEGIN -->';
 const MARQUEUR_FIN = '<!-- SLIDE:END -->';
@@ -212,32 +196,17 @@ function blocImage(diapo) {
 }
 
 function chargerGabarit(compte) {
-  const fichier = TEMPLATE_PAR_COMPTE[compte];
-  if (!fichier) {
-    throw new Error(
-      `Compte inconnu : "${compte}". Attendu : ${Object.keys(TEMPLATE_PAR_COMPTE).join(', ')}`
-    );
+  if (!COMPTES.includes(compte)) {
+    throw new Error(`Compte inconnu : "${compte}". Attendu : ${COMPTES.join(', ')}`);
   }
-  const cheminTemplate = path.join(TEMPLATES_DIR, fichier);
-  let html = fs.readFileSync(cheminTemplate, 'utf-8');
-
-  // Refonte du 24/09/2026 : polices, logo et photo ne sont plus bakes a la
-  // main dans le HTML source (illisible, impossible a remplacer sans
-  // regenerer un base64) -- ils sont injectes ici, a partir de vrais
-  // fichiers sous assets/ (voir lib/assets.js). Un template qui ne contient
-  // pas un de ces marqueurs (page-claude.html, non touche par cette
-  // refonte) n'est pas affecte : replaceAll sur une chaine absente ne fait
-  // rien.
-  html = html
-    .replaceAll('{{FONT_BRICOLAGE_DATAURI}}', dataUriDepuisAsset(POLICE_BRICOLAGE))
-    .replaceAll('{{FONT_SCHIBSTED_DATAURI}}', dataUriDepuisAsset(POLICE_SCHIBSTED))
+  const cheminTemplate = path.join(TEMPLATES_DIR, GABARIT);
+  // Police, logo et photo viennent de vrais fichiers sous assets/ (lib/assets.js), jamais recopies en
+  // base64 dans le gabarit : remplacer le fichier suffit.
+  const html = fs.readFileSync(cheminTemplate, 'utf-8')
+    .replaceAll('{{FONT_RUBIK_DATAURI}}', dataUriDepuisAsset(POLICE))
+    .replaceAll('{{LOGO_DATAURI}}', dataUriDepuisAsset(LOGO_FICHIER))
     .replaceAll('{{PHOTO_DATAURI}}', dataUriDepuisAsset(PHOTO_FICHIER))
-    .replaceAll('{{NOM_MARQUE}}', NOM_MARQUE_PAR_COMPTE[compte] || '');
-
-  const logoFichier = LOGO_FICHIER_PAR_COMPTE[compte];
-  if (logoFichier) {
-    html = html.replaceAll('{{LOGO_DATAURI}}', dataUriDepuisAsset(logoFichier));
-  }
+    .replaceAll('{{NOM_MARQUE}}', NOM_MARQUE);
 
   const debut = html.indexOf(MARQUEUR_DEBUT);
   const fin = html.indexOf(MARQUEUR_FIN);
@@ -260,20 +229,17 @@ function chargerGabarit(compte) {
  * numero de page, reperes qui n'ont pas de sens sans document feuilletable --
  * voir generer-images.js, genererImageCouverture). Parametre explicite,
  * jamais devine depuis le nombre de diapos.
+ * `metier` : couleur du carrousel, lue par l'appelant sur la diapo 1 (resoudreMetier).
  */
-function injecterDiapo(blocDiapo, diapo, index, { contexte = 'carrousel', total } = {}) {
+function injecterDiapo(blocDiapo, diapo, index, { contexte = 'carrousel', total, metier = resoudreMetier([diapo]) } = {}) {
   // Format "3/10" (retour de Julien du 24/09/2026 : "01" cite parmi les
   // defauts du dessin -- trop technique/pesant pour un numero de page).
   // `total` doit venir de l'appelant (construireDocument, generer-images.js) --
   // sans lui, on suppose que cette diapo est la derniere de son propre
   // carrousel (repli sur `index + 1`, jamais un "undefined" affiche).
   const numero = `${index + 1}/${total || index + 1}`;
-  // Bug trouve le 18/09/2026 en production reelle (premier post de veille genere
-  // avec ce mecanisme) : genererImageCouverture clone TOUJOURS la diapo avec
-  // role: 'contenu' (voir rendreDiapoEnPng, forcerLogoVisible) pour afficher le
-  // logo -- une condition sur `diapo.role === 'hook'` ici desactivait donc
-  // silencieusement l'accent sur CHAQUE image "couverture", le cas d'usage
-  // principal pour lequel l'accent a ete construit. Le champ `accent` est deja
+  // Jamais de condition sur `diapo.role === 'hook'` ici : le 18/09/2026, elle avait retire l'accent
+  // de toutes les images "couverture". Le champ `accent` est deja
   // le signal explicite et suffisant (valide comme obligatoire sur le hook par
   // lib/valider-diapos.js) -- inutile et dangereux de le recroiser avec `role`.
   const titreHtml = diapo.accent
@@ -292,6 +258,8 @@ function injecterDiapo(blocDiapo, diapo, index, { contexte = 'carrousel', total 
     .replaceAll('{{TITRE}}', titreHtml)
     .replaceAll('{{TEXTE}}', echapperHtml(diapo.texte || ''))
     .replaceAll('{{NUMERO}}', numero)
+    .replaceAll('{{PROGRES}}', ((index + 1) / (total || index + 1)).toFixed(4))
+    .replaceAll('{{METIER}}', metier)
     .replaceAll('{{ROLE}}', diapo.role === 'hook' ? 'hook' : 'contenu')
     .replaceAll('{{CONTEXTE}}', contexte)
     .replaceAll('{{MODELE}}', modele)
@@ -322,8 +290,9 @@ function injecterDiapo(blocDiapo, diapo, index, { contexte = 'carrousel', total 
 
 function construireDocument(compte, diapos) {
   const { entete, blocDiapo, pied } = chargerGabarit(compte);
+  const metier = resoudreMetier(diapos);
   const diapositives = diapos
-    .map((diapo, index) => injecterDiapo(blocDiapo, diapo, index, { total: diapos.length }))
+    .map((diapo, index) => injecterDiapo(blocDiapo, diapo, index, { total: diapos.length, metier }))
     .join('\n');
   // Titre du document : lu par les lecteurs d'ecran et affiche par les lecteurs PDF quand un
   // membre telecharge le carrousel (sinon "Slide carrousel — ..." du gabarit).
@@ -411,7 +380,8 @@ function cheminSortieParDefaut(compte, diapos) {
 // premier element visible du contenu, et entre le dernier element visible et
 // le pied de page (.footer-wrap). Refuse explicitement si l'une des deux
 // mesures est sous le minimum -- jamais un PDF genere silencieusement en
-// deborde.
+// deborde. Meme refus pour un mot plus large que son bloc (28/12/2026 : Rubik
+// est plus large que les polices d'avant).
 const ESPACE_HAUT_MIN_PX = 32;
 const ESPACE_BAS_MIN_PX = 24;
 
@@ -434,6 +404,10 @@ async function validerEspacementReel(page) {
         numero: slide.querySelector('.pagenum') ? slide.querySelector('.pagenum').textContent : '',
         ecartHaut: rVisible.top - rAccent.bottom,
         ecartBas: rFooter.top - rVisible.bottom,
+        tropLarge: [visible, ...visible.querySelectorAll('h1, h2, p, li, .cta-bouton')]
+          .filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
+          .map((el) => el.textContent.trim().slice(0, 60))
+          .pop() || '',
       };
     });
   });
@@ -441,6 +415,12 @@ async function validerEspacementReel(page) {
   mesures.forEach((mesure, index) => {
     if (!mesure) return;
     const repere = mesure.numero ? `diapo ${mesure.numero}` : `diapo n°${index + 1}`;
+    if (mesure.tropLarge) {
+      throw new Error(
+        `Carrousel refuse : ${repere} (modele "${mesure.modele}") -- un mot depasse la largeur de son ` +
+        `bloc : "${mesure.tropLarge}". Choisissez un mot plus court.`
+      );
+    }
     if (mesure.ecartHaut < ESPACE_HAUT_MIN_PX) {
       throw new Error(
         `Carrousel refuse : ${repere} (modele "${mesure.modele}") -- ${mesure.ecartHaut.toFixed(1)}px ` +

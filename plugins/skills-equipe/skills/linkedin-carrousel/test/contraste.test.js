@@ -4,80 +4,81 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { chargerGabarit, injecterDiapo } = require('../generer-pdf');
+const { METIERS_VALIDES } = require('../lib/modeles');
 
 /**
- * Brief Julien du 10/09/2026 : "fort contraste". Jusqu'ici seulement une
- * intention en commentaire (voir tailles-police.test.js) -- jamais mesure.
- * Ce fichier calcule le vrai ratio de contraste WCAG (luminance relative)
- * a partir des couleurs REELLEMENT rendues par Playwright
- * (`getComputedStyle`, converti en rgb), pas des valeurs lues dans le CSS
- * source (qui pourraient etre ecrasees par une regle plus specifique).
+ * Brief Julien du 10/09/2026 : "fort contraste". Ratio WCAG calcule sur les couleurs REELLEMENT
+ * rendues (getComputedStyle), jamais sur les valeurs lues dans le CSS.
+ *
+ * Depuis le 28/12/2026 (charte AI Skills Agency) : 4,5:1 au moins pour TOUT texte visible, sur les six
+ * mises en page et dans les trois couleurs de metier, contre le premier fond opaque derriere lui.
  */
+const SEUIL = 4.5;
 
-const COMPTES = ['page-claude', 'julien-agency', 'julien-partners'];
-const SEUIL_TEXTE_LARGE = 3; // WCAG AA, texte >=24px gras ou >=18.66px -- tous les textes de ce gabarit le sont
+const COLONNES = {
+  colonneGauche: { titre: 'Avant', items: ['Relance manuelle'] },
+  colonneDroite: { titre: 'Après', items: ['Relance automatique'] },
+};
+const SOURCE = { source: 'Baromètre de mesure, janvier 2026' };
+const DIAPOS = {
+  couverture: { role: 'hook', titre: 'Titre de mesure', accent: 'mesure' },
+  texte: { role: 'contenu', titre: 'Titre de mesure', texte: 'Texte de soutien.', ...SOURCE },
+  'gros-chiffre': { role: 'contenu', modele: 'gros-chiffre', titre: 'Titre', chiffre: '4/5', texte: 'Légende.', ...SOURCE },
+  comparaison: { role: 'contenu', modele: 'comparaison', titre: 'Titre', ...COLONNES, ...SOURCE },
+  checklist: { role: 'contenu', modele: 'checklist', titre: 'Titre', items: ['Un point'], ...SOURCE },
+  citation: { role: 'contenu', modele: 'citation', citation: 'Une phrase.', auteur: 'Un auteur', citationSource: 'https://exemple.test', ...SOURCE },
+  cta: { role: 'contenu', modele: 'cta', titre: 'Titre de mesure', accent: 'mesure', texte: 'Texte.', bouton: 'Écrivez-moi', ...SOURCE },
+  emplacement: { role: 'contenu', titre: 'Titre', texte: 'Texte.', imageEmplacement: true },
+};
 
-function rgbStringToArray(rgbString) {
-  const m = rgbString.match(/(\d+),\s*(\d+),\s*(\d+)/);
-  return [Number(m[1]), Number(m[2]), Number(m[3])];
-}
-
-function luminanceRelative([r, g, b]) {
-  const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+function luminance([r, g, b]) {
+  const f = (c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 }
 
-function ratioContraste(rgb1, rgb2) {
-  const l1 = luminanceRelative(rgb1);
-  const l2 = luminanceRelative(rgb2);
-  const [clair, sombre] = l1 > l2 ? [l1, l2] : [l2, l1];
+function ratio(a, b) {
+  const [clair, sombre] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (clair + 0.05) / (sombre + 0.05);
 }
 
-async function mesurerContrastes(compte) {
-  const { entete, blocDiapo, pied } = chargerGabarit(compte);
-  const diapoContenu = { role: 'contenu', titre: 'Titre de mesure', texte: 'Texte de soutien de mesure.' };
-  const html = `${entete}${injecterDiapo(blocDiapo, diapoContenu, 0)}${pied}`;
-
-  const navigateur = await chromium.launch();
-  try {
-    const page = await navigateur.newPage({ viewport: { width: 1080, height: 1350 } });
-    await page.setContent(html, { waitUntil: 'load' });
-    await page.evaluate(() => document.fonts.ready);
-
-    const couleur = async (selecteur, propriete) => {
-      const valeur = await page.$eval(selecteur, (el, prop) => getComputedStyle(el)[prop], propriete);
-      return rgbStringToArray(valeur);
-    };
-
-    const fond = await couleur('.slide', 'backgroundColor');
-    const titre = await couleur('.title', 'color');
-    const texte = await couleur('.body-text', 'color');
-    const numero = await couleur('.pagenum', 'color');
-
-    return {
-      titreSurFond: ratioContraste(titre, fond),
-      texteSurFond: ratioContraste(texte, fond),
-      numeroSurFond: ratioContraste(numero, fond),
-    };
-  } finally {
-    await navigateur.close();
+/** Chaque element visible qui porte du texte, avec sa couleur et le fond opaque qui est derriere. */
+const releverTextes = () => {
+  const rgba = (v) => (v.match(/[\d.]+/g) || []).map(Number);
+  const marcheur = document.createTreeWalker(document.querySelector('.slide'), NodeFilter.SHOW_TEXT);
+  const releve = [];
+  while (marcheur.nextNode()) {
+    const el = marcheur.currentNode.parentElement;
+    if (!marcheur.currentNode.textContent.trim() || !el.checkVisibility({ visibilityProperty: true })) continue;
+    let opacite = 1;
+    let fond = null;
+    for (let n = el; n; n = n.parentElement) {
+      opacite *= Number(getComputedStyle(n).opacity);
+      const c = rgba(getComputedStyle(n).backgroundColor);
+      if (!fond && (c.length === 3 || c[3] === 1)) fond = c.slice(0, 3);
+    }
+    releve.push({ classe: el.className || el.tagName, couleur: rgba(getComputedStyle(el).color), fond, opacite });
   }
-}
+  return releve;
+};
 
-for (const compte of COMPTES) {
-  test(`${compte} -- contraste titre/fond mesure >= ${SEUIL_TEXTE_LARGE}:1 (WCAG AA texte large)`, async () => {
-    const { titreSurFond } = await mesurerContrastes(compte);
-    assert.ok(titreSurFond >= SEUIL_TEXTE_LARGE, `contraste titre mesure ${titreSurFond.toFixed(2)}:1 sur ${compte}, attendu >= ${SEUIL_TEXTE_LARGE}:1`);
-  });
-
-  test(`${compte} -- contraste texte de soutien/fond mesure >= ${SEUIL_TEXTE_LARGE}:1`, async () => {
-    const { texteSurFond } = await mesurerContrastes(compte);
-    assert.ok(texteSurFond >= SEUIL_TEXTE_LARGE, `contraste texte mesure ${texteSurFond.toFixed(2)}:1 sur ${compte}, attendu >= ${SEUIL_TEXTE_LARGE}:1`);
-  });
-
-  test(`${compte} -- contraste numero de page/fond mesure >= ${SEUIL_TEXTE_LARGE}:1`, async () => {
-    const { numeroSurFond } = await mesurerContrastes(compte);
-    assert.ok(numeroSurFond >= SEUIL_TEXTE_LARGE, `contraste numero mesure ${numeroSurFond.toFixed(2)}:1 sur ${compte}, attendu >= ${SEUIL_TEXTE_LARGE}:1`);
+for (const metier of METIERS_VALIDES) {
+  test(`${metier} -- tout texte visible a un contraste d'au moins ${SEUIL}:1, sur les six mises en page`, async () => {
+    const { entete, blocDiapo, pied } = chargerGabarit('julien-agency');
+    const navigateur = await chromium.launch();
+    try {
+      const page = await navigateur.newPage({ viewport: { width: 1080, height: 1350 } });
+      for (const [nom, diapo] of Object.entries(DIAPOS)) {
+        await page.setContent(`${entete}${injecterDiapo(blocDiapo, diapo, 0, { total: 7, metier })}${pied}`, { waitUntil: 'load' });
+        const textes = await page.evaluate(releverTextes);
+        assert.ok(textes.length >= 4, `${nom} : ${textes.length} textes releves, la mesure ne prouve rien`);
+        for (const { classe, couleur, fond, opacite } of textes) {
+          const mesure = ratio(couleur, fond);
+          assert.equal(opacite, 1, `${nom} / .${classe} : texte en transparence, contraste non mesurable`);
+          assert.ok(mesure >= SEUIL, `${nom} / .${classe} (${metier}) : ${mesure.toFixed(2)}:1, attendu ${SEUIL}:1`);
+        }
+      }
+    } finally {
+      await navigateur.close();
+    }
   });
 }

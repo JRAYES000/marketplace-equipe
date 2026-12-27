@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Slide carrousel — AI Skills Agency</title>
+<style>
+  /* Gabarit unique des carrousels AI Skills Agency (28/12/2026), 1080x1350 (document LinkedIn 4:5).
+     Charte « Le plan de ligne » : DESIGN.md et app/src/charte/tokens.css du depot du site, valeurs
+     recopiees telles quelles ci-dessous. Une seule police (Rubik), fond blanc, encre bleu nuit, trois
+     lignes de couleur, une par metier. Interdits : creme, terracotta, corail, etoile, soleil,
+     hexagone, ombre, degrade decoratif, petites capitales au-dessus d'un titre.
+     Police, logo et photo sont injectes en base64 depuis assets/ (generer-pdf.js, chargerGabarit).
+     Un bloc par diapo contient les 6 mises en page ; data-modele choisit celle qui s'affiche.
+     La classe .slide porte aussi le metier (former, clients, auto) : lib/modeles.js. */
+  @font-face {
+    font-family: 'Rubik';
+    font-style: normal;
+    font-weight: 300 900;
+    font-display: block;
+    src: url({{FONT_RUBIK_DATAURI}}) format('woff2');
+  }
+
+  :root {
+    --former: #B80F68;  --former-pale: #FBE4EF;  --former-clair: #F08CBF;  --former-fonce: #8C0A4E;
+    --clients: #08734A; --clients-pale: #DBF1E6; --clients-clair: #6FD3A6; --clients-fonce: #055236;
+    --auto: #0A62BD;    --auto-pale: #DFEBFA;    --auto-clair: #84B8F2;    --auto-fonce: #074A90;
+    --fond: #FFFFFF;
+    --fond-2: #ECF2F7;
+    --filet: #C2CFDB;
+    --encre: #151B44;
+    --encre-2: #4A5375;
+  }
+  .former  { --ligne: var(--former);  --ligne-pale: var(--former-pale);  --ligne-clair: var(--former-clair);  --ligne-fonce: var(--former-fonce); }
+  .clients { --ligne: var(--clients); --ligne-pale: var(--clients-pale); --ligne-clair: var(--clients-clair); --ligne-fonce: var(--clients-fonce); }
+  .auto    { --ligne: var(--auto);    --ligne-pale: var(--auto-pale);    --ligne-clair: var(--auto-clair);    --ligne-fonce: var(--auto-fonce); }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--fond); }
+
+  @page { size: 1080px 1350px; margin: 0; }
+
+  .slide, .slide * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color-adjust: exact;
+  }
+
+  /* Couleurs de la page : seules ces variables changent sur un fond plein (citation, cta). */
+  .slide {
+    --page: var(--fond);
+    --texte: var(--encre);
+    --texte-2: var(--encre-2);
+    --trait: var(--filet);
+    --parcours: var(--ligne);
+    --l1: var(--former); --l2: var(--clients); --l3: var(--auto);
+
+    width: 1080px;
+    height: 1350px;
+    overflow: hidden;
+    background: var(--page);
+    color: var(--texte);
+    font-family: 'Rubik', 'Segoe UI', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    padding: 80px 96px 64px;
+  }
+  .slide[data-modele="citation"] {
+    --page: var(--ligne);
+    --texte: var(--fond);
+    --texte-2: var(--ligne-pale);
+    --trait: var(--ligne-clair);
+    --parcours: var(--fond);
+  }
+  .slide[data-modele="cta"] {
+    --page: var(--encre);
+    --texte: var(--fond);
+    --texte-2: var(--fond-2);
+    --trait: var(--encre-2);
+    --parcours: var(--fond);
+    --l1: var(--former-clair); --l2: var(--clients-clair); --l3: var(--auto-clair);
+  }
+
+  /* ---------- Tete : logo et nom, sur toutes les pages (Julien, 24/09/2026) ---------- */
+  .topbar { flex: none; display: flex; align-items: center; margin-bottom: 60px; }
+  .brandmark { display: inline-flex; align-items: center; gap: 20px; }
+  .logo-img { display: block; width: 74px; height: 60px; }
+  .brandname { font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: -0.02em; color: var(--encre); }
+  /* Sur un fond plein, le logo garde ses couleurs dans une etiquette blanche. */
+  .slide[data-modele="citation"] .brandmark,
+  .slide[data-modele="cta"] .brandmark { background: var(--fond); padding: 12px 28px 12px 24px; border-radius: 20px; }
+
+  /* ---------- La ligne du metier : elle avance d'un arret a chaque page ---------- */
+  .accent-rule {
+    flex: none;
+    position: relative;
+    height: 12px;
+    width: calc(96px + 888px * var(--progres));
+    margin: 0 0 40px -96px;
+    background: var(--parcours);
+  }
+  .accent-rule::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+    border: 12px solid var(--texte);
+    border-radius: 50%;
+    background: var(--page);
+  }
+
+  .content {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    position: relative;
+  }
+  .layout { display: none; }
+  .title, .comp-titre, .checklist-titre, .cta-titre { margin: 0; font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
+  .body-text, .chiffre-legende, .cta-texte { font-weight: 400; line-height: 1.4; text-wrap: pretty; }
+
+  /* ---------- Modele "accroche" (hook, ou page titre + texte) ---------- */
+  .slide[data-modele="accroche"] .layout-accroche,
+  .slide[data-modele=""] .layout-accroche { display: block; }
+  .title { font-size: 72px; line-height: 1.08; }
+  .body-text { margin: 40px 0 0; font-size: 46px; }
+  .body-text:empty { display: none; margin: 0; }
+
+  /* ---------- Modele "gros-chiffre" ---------- */
+  .slide[data-modele="gros-chiffre"] .layout-chiffre { display: flex; flex-direction: column; }
+  .chiffre-eyebrow { margin: 0; font-weight: 600; font-size: 46px; line-height: 1.2; }
+  .chiffre-grand { margin: 24px 0 0; font-weight: 700; font-size: 264px; line-height: 1; letter-spacing: -0.04em; color: var(--ligne); white-space: nowrap; }
+  .chiffre-legende { margin: 32px 0 0; font-size: 46px; }
+
+  /* ---------- Modele "comparaison" : une seule colonne en couleur, celle qu'on conseille (droite) ---------- */
+  .slide[data-modele="comparaison"] .layout-comparaison { display: flex; flex-direction: column; }
+  .comp-titre { margin-bottom: 48px; font-size: 60px; line-height: 1.1; }
+  .comp-grille { display: flex; align-items: stretch; gap: 28px; }
+  .comp-col { flex: 1 1 0; min-width: 0; padding: 36px 32px 20px; border-radius: 28px; background: var(--fond-2); }
+  .comp-col--droite { background: var(--ligne-pale); }
+  .comp-col-titre { margin: 0 0 16px; font-weight: 700; font-size: 40px; line-height: 1.2; }
+  .comp-col--droite .comp-col-titre { color: var(--ligne-fonce); }
+  .comp-liste { margin: 0; padding: 0; list-style: none; }
+  .comp-item { text-wrap: balance; padding: 20px 0; border-top: 2px solid var(--filet); font-weight: 500; font-size: 34px; line-height: 1.35; }
+  .comp-col--droite .comp-item { border-top-color: var(--ligne-clair); }
+
+  /* ---------- Modele "checklist" ---------- */
+  .slide[data-modele="checklist"] .layout-checklist { display: block; }
+  .checklist-titre { margin-bottom: 48px; font-size: 64px; line-height: 1.1; }
+  .checklist-liste { margin: 0; padding: 0; list-style: none; }
+  .checklist-item { position: relative; margin-bottom: 28px; padding-left: 76px; font-weight: 500; font-size: 40px; line-height: 1.35; text-wrap: balance; }
+  .checklist-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--ligne) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.7 3.7 7.3-8'/%3E%3C/svg%3E") center / 44px no-repeat;
+  }
+
+  /* ---------- Emplacement image : hauteur fixe, sinon une vraie image fait deborder la page (25/09/2026) ---------- */
+  .image-slot { flex: none; margin-top: 32px; height: 380px; border-radius: 28px; overflow: hidden; }
+  .image-slot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .image-slot--vide { display: flex; align-items: center; justify-content: center; border: 3px dashed var(--encre-2); background: var(--fond-2); }
+  .image-slot--vide span { padding: 0 40px; font-size: 28px; color: var(--encre-2); text-align: center; }
+
+  /* ---------- Modele "citation" : aplat a la couleur du metier ---------- */
+  .slide[data-modele="citation"] .layout-citation { display: flex; flex-direction: column; }
+  .citation-marque { margin: 0 0 8px -8px; font-weight: 700; font-size: 220px; line-height: 0.72; color: var(--ligne-pale); }
+  .citation-texte { margin: 0; font-weight: 600; font-size: 66px; line-height: 1.22; letter-spacing: -0.015em; text-wrap: balance; }
+  .citation-auteur { margin: 40px 0 0; font-weight: 500; font-size: 36px; color: var(--texte-2); }
+  .citation-auteur:empty { display: none; margin-top: 0; }
+
+  /* ---------- Modele "cta" (fermeture) : fond encre, bouton blanc ---------- */
+  .slide[data-modele="cta"] .layout-cta { display: flex; flex-direction: column; }
+  .cta-titre { font-size: 76px; line-height: 1.08; }
+  .cta-texte { margin: 32px 0 0; font-size: 42px; color: var(--texte-2); }
+  .cta-bouton { align-self: flex-start; margin-top: 48px; padding: 24px 40px; border-radius: 20px; background: var(--fond); color: var(--encre); font-weight: 600; font-size: 36px; line-height: 1.2; }
+  .cta-bouton:empty { display: none; margin-top: 0; }
+
+  /* ---------- Pied de page ---------- */
+  .footer-wrap { flex: none; }
+  /* Obligatoire des qu'un chiffre-preuve s'affiche (lib/valider-diapos.js, validerSourceChiffre). */
+  .source-ligne { margin: 0 0 20px; font-weight: 400; font-size: 26px; line-height: 1.3; color: var(--texte-2); }
+  .source-ligne:empty { display: none; margin: 0; }
+  .hairline { height: 2px; background: var(--trait); margin-bottom: 36px; }
+  .footer { display: flex; align-items: center; justify-content: space-between; }
+  .auteur { display: flex; align-items: center; gap: 20px; }
+  .photo-img { display: block; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 4px solid var(--texte); }
+  .auteur-nom { font-weight: 600; font-size: 30px; }
+  .footer-droite { display: flex; align-items: center; gap: 40px; }
+  .swipe-hint { display: none; align-items: center; gap: 14px; font-weight: 600; font-size: 32px; }
+  .swipe-hint svg { width: 38px; height: 38px; display: block; }
+  .pagenum { font-weight: 600; font-size: 30px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Les trois lignes et leur arret unique : couverture et fermeture seulement ---------- */
+  .motif { display: none; width: 1080px; height: 212px; margin: 0 -96px 44px; fill: none; stroke-width: 30; stroke-linejoin: round; }
+  .motif .l1 { stroke: var(--l1); } .motif .l2 { stroke: var(--l2); } .motif .l3 { stroke: var(--l3); }
+  .motif .arret { fill: var(--page); stroke: var(--texte); stroke-width: 28; }
+
+  /* Couverture : diapo 1, ou image seule. Titre en grand, trois lignes a la place de la ligne du metier. */
+  .slide[data-role="hook"] .swipe-hint { display: flex; }
+  .slide[data-role="hook"] .title,
+  .slide[data-contexte="image-seule"] .title { font-size: 88px; line-height: 1.04; }
+  .slide[data-role="hook"] .motif,
+  .slide[data-contexte="image-seule"] .motif,
+  .slide[data-modele="cta"] .motif { display: block; }
+  .slide[data-role="hook"] .accent-rule,
+  .slide[data-contexte="image-seule"] .accent-rule,
+  .slide[data-modele="cta"] .accent-rule { visibility: hidden; }
+  .slide:has(.image-slot) .motif { display: none; }
+
+  /* Un seul mot ou chiffre du titre en couleur (Julien, 18/09/2026). */
+  .accent-mot { color: var(--ligne); }
+  .slide[data-modele="cta"] .accent-mot { color: var(--ligne-clair); }
+
+  /* Image seule : pas de fleche ni de numero, rien a feuilleter (generer-images.js, couverture). */
+  .slide[data-contexte="image-seule"] .swipe-hint,
+  .slide[data-contexte="image-seule"] .pagenum { display: none; }
+</style>
+</head>
+<body>
+<!-- SLIDE:BEGIN -->
+  <div class="slide {{METIER}}" data-role="{{ROLE}}" data-modele="{{MODELE}}" data-contexte="{{CONTEXTE}}" style="--progres: {{PROGRES}}">
+    <div class="topbar">
+      <div class="brandmark">
+        <img class="logo-img" src="{{LOGO_DATAURI}}" alt="">
+        <span class="brandname">{{NOM_MARQUE}}</span>
+      </div>
+    </div>
+    <div class="accent-rule"></div>
+    <div class="content">
+      <div class="layout layout-accroche">
+        <h1 class="title">{{TITRE}}</h1>
+        <p class="body-text">{{TEXTE}}</p>
+        {{IMAGE_BLOC}}
+      </div>
+      <div class="layout layout-chiffre">
+        <p class="chiffre-eyebrow">{{TITRE}}</p>
+        <p class="chiffre-grand">{{CHIFFRE}}</p>
+        <p class="chiffre-legende">{{TEXTE}}</p>
+        {{IMAGE_BLOC}}
+      </div>
+      <div class="layout layout-comparaison">
+        <h2 class="comp-titre">{{TITRE}}</h2>
+        <div class="comp-grille">
+          <div class="comp-col comp-col--gauche">
+            <p class="comp-col-titre">{{COMP_GAUCHE_TITRE}}</p>
+            <ul class="comp-liste">{{COMP_GAUCHE_ITEMS}}</ul>
+          </div>
+          <div class="comp-col comp-col--droite">
+            <p class="comp-col-titre">{{COMP_DROITE_TITRE}}</p>
+            <ul class="comp-liste">{{COMP_DROITE_ITEMS}}</ul>
+          </div>
+        </div>
+        {{IMAGE_BLOC}}
+      </div>
+      <div class="layout layout-checklist">
+        <h2 class="checklist-titre">{{TITRE}}</h2>
+        <ul class="checklist-liste">{{CHECKLIST_ITEMS}}</ul>
+        {{IMAGE_BLOC}}
+      </div>
+      <div class="layout layout-citation">
+        <div class="citation-marque" aria-hidden="true">«</div>
+        <p class="citation-texte">{{CITATION}}</p>
+        <p class="citation-auteur">{{CITATION_AUTEUR}}</p>
+      </div>
+      <div class="layout layout-cta">
+        <h1 class="cta-titre">{{TITRE}}</h1>
+        <p class="cta-texte">{{TEXTE}}</p>
+        <div class="cta-bouton">{{CTA_BOUTON}}</div>
+      </div>
+    </div>
+    <div class="footer-wrap">
+      <svg class="motif" viewBox="0 0 1080 212" aria-hidden="true">
+        <path class="l1" d="M-20 20H640L770 80H880"/>
+        <path class="l3" d="M-20 192H640L770 132H880"/>
+        <path class="l2" d="M-20 106H880"/>
+        <circle class="arret" cx="880" cy="106" r="52"/>
+      </svg>
+      <p class="source-ligne">{{SOURCE_LIGNE}}</p>
+      <div class="hairline"></div>
+      <div class="footer">
+        <div class="auteur">
+          <img class="photo-img" src="{{PHOTO_DATAURI}}" alt="">
+          <span class="auteur-nom">Julien Rayes</span>
+        </div>
+        <div class="footer-droite">
+          <div class="swipe-hint">
+            <span>Balayez</span>
+            <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 17H29M29 17L19.5 7.5M29 17L19.5 26.5" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="pagenum">{{NUMERO}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+<!-- SLIDE:END -->
+</body>
+</html>

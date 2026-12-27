@@ -3,7 +3,9 @@
 Ancien corps de `SKILL.md`, conservé tel quel au 2026-11-21 lors de sa réduction sous 500 lignes.
 Les règles en vigueur sont dans `SKILL.md` ; ici, les récits, incidents, audits et publications
 réelles qui les ont produites. En cas de contradiction, `SKILL.md` fait foi (règles les plus récentes :
-60 mots par diapo, gras et emojis facultatifs depuis le 14/10/2026, charte terracotta du 24/09/2026).
+60 mots par diapo, gras et emojis facultatifs depuis le 14/10/2026, charte AI Skills Agency du
+28/12/2026 : un seul gabarit, Rubik, trois lignes de couleur ; la charte terracotta du 24/09/2026 décrite
+plus bas, ses gabarits et ses logos n'existent plus).
 
 # linkedin-carrousel
 

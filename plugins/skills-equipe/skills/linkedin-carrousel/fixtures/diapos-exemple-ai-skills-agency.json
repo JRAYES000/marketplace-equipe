@@ -1,0 +1,57 @@
+[
+  {
+    "role": "hook",
+    "metier": "former",
+    "titre": "Vos meilleurs candidats disparaissent avant l'offre. Voici pourquoi.",
+    "accent": "avant l'offre"
+  },
+  {
+    "role": "contenu",
+    "modele": "gros-chiffre",
+    "titre": "Le vrai délai de patience",
+    "chiffre": "4/5",
+    "texte": "des candidats jugent deux semaines comme le délai maximum acceptable pour recevoir une réponse à leur candidature.",
+    "source": "Yaggo/Ifop, baromètre expérience candidat, janvier 2026"
+  },
+  {
+    "role": "contenu",
+    "modele": "comparaison",
+    "titre": "Ce qui change une fois le suivi en place",
+    "colonneGauche": {
+      "titre": "Avant",
+      "items": ["Relance manuelle, une fois par semaine", "Réponse au candidat en dix jours", "Aucune vue sur le vivier"]
+    },
+    "colonneDroite": {
+      "titre": "Après",
+      "items": ["Relance automatique sous 48 heures", "Réponse au candidat en deux jours", "Vivier de candidats visible en continu"]
+    }
+  },
+  {
+    "role": "contenu",
+    "modele": "citation",
+    "citation": "Un recrutement qui traîne ne se rattrape jamais sur le salaire proposé."
+  },
+  {
+    "role": "contenu",
+    "modele": "checklist",
+    "titre": "Comment repérer un processus qui s'essouffle",
+    "items": [
+      "Un délai de réponse qui s'allonge chaque semaine",
+      "Exemple : un candidat qui relance avant vous",
+      "Un vivier trop mince pour tenir la cadence"
+    ]
+  },
+  {
+    "role": "contenu",
+    "titre": "Activez votre réseau",
+    "texte": "Le réseau de recommandations reste le canal le plus direct pour retrouver un candidat sérieux.",
+    "imageEmplacement": true
+  },
+  {
+    "role": "contenu",
+    "modele": "cta",
+    "titre": "Passez à l'action cette semaine",
+    "texte": "Écrivez-moi « recrutement » en message privé, je vous partage la checklist complète.",
+    "bouton": "Écrivez-moi « recrutement »"
+  }
+]

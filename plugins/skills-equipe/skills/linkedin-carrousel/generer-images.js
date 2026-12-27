@@ -33,6 +33,7 @@ const {
   validerEspacementReel,
 } = require('./generer-pdf');
 const { validerDiapos } = require('./lib/valider-diapos');
+const { resoudreMetier } = require('./lib/modeles');
 const { dataUriDepuisChemin } = require('./lib/assets');
 
 const SKILL_DIR = __dirname;
@@ -44,9 +45,9 @@ const PLANCHE_LARGEUR_PAGE_PX = 375;
 const PLANCHE_COLONNES = 4;
 const PLANCHE_ECART_PX = 12;
 
-function construireDocumentUneDiapo(compte, diapo, index, { contexte, total } = {}) {
+function construireDocumentUneDiapo(compte, diapo, index, { contexte, total, metier } = {}) {
   const { entete, blocDiapo, pied } = chargerGabarit(compte);
-  return `${entete}${injecterDiapo(blocDiapo, diapo, index, { contexte, total })}${pied}`;
+  return `${entete}${injecterDiapo(blocDiapo, diapo, index, { contexte, total, metier })}${pied}`;
 }
 
 /**
@@ -54,9 +55,8 @@ function construireDocumentUneDiapo(compte, diapo, index, { contexte, total } = 
  * dediee au viewport exact 1080x1350 (meme dimensions que la page PDF, donc
  * meme mise en page CSS -- aucun readapting de gabarit necessaire).
  */
-async function rendreDiapoEnPng({ navigateur, compte, diapo, index, cheminSortie, contexte, total, forcerLogoVisible = false }) {
-  const diapoRendue = forcerLogoVisible ? { ...diapo, role: 'contenu' } : diapo;
-  const html = construireDocumentUneDiapo(compte, diapoRendue, index, { contexte, total });
+async function rendreDiapoEnPng({ navigateur, compte, diapo, index, cheminSortie, contexte, total, metier }) {
+  const html = construireDocumentUneDiapo(compte, diapo, index, { contexte, total, metier });
   const page = await navigateur.newPage({ viewport: { width: LARGEUR_PX, height: HAUTEUR_PX } });
   try {
     await page.setContent(html, { waitUntil: 'load' });
@@ -115,7 +115,7 @@ async function genererImagesParDiapo({ compte, diapos, dossierSortie }) {
     for (let index = 0; index < diapos.length; index += 1) {
       const numero = String(index + 1).padStart(2, '0');
       const cheminSortie = path.join(dossier, `diapo-${numero}.png`);
-      chemins.push(await rendreDiapoEnPng({ navigateur, compte, diapo: diapos[index], index, cheminSortie, total: diapos.length }));
+      chemins.push(await rendreDiapoEnPng({ navigateur, compte, diapo: diapos[index], index, cheminSortie, total: diapos.length, metier: resoudreMetier(diapos) }));
     }
     const planche = await rendrePlanche({ navigateur, chemins, cheminSortie: path.join(dossier, 'planche.png') });
     return { dossier, chemins, planche, nombreImages: chemins.length };
@@ -135,18 +135,7 @@ async function genererImagesParDiapo({ compte, diapos, dossierSortie }) {
  * sans rien a balayer). Le rendu PDF multi-pages (genererPdf) et le mode
  * "par-diapo" ci-dessus gardent le contexte "carrousel" par defaut, inchange.
  *
- * Rendue avec `forcerLogoVisible: true` (ajoute le 18/09/2026, second
- * incident du meme jour) : les trois gabarits masquent le logo Claude Agency
- * sur la diapo `role: "hook"` (`.slide[data-role="hook"] .logo { display:
- * none; }`), correct pour un vrai carrousel feuilletable (le logo apparait
- * a partir de la page 2) mais faux ici -- une "couverture" est une image
- * UNIQUE, il n'y a jamais de page 2, le logo doit rester visible des la
- * premiere et seule image. Seul le rendu est modifie (clone de la diapo
- * avec `role: 'contenu'` juste avant le rendu Playwright) : le fichier de
- * diapos source, lui, garde `role: "hook"` intact -- ce champ reste correct
- * et utile ailleurs (ex. detection de l'index dans genererImageCouverture
- * ci-dessous, mode "par-diapo" qui doit garder le vrai role). Voir
- * SKILL.md pour le detail de l'incident.
+ * Le logo est visible sur la diapo hook depuis le 24/09/2026 : la couverture se rend avec son vrai role.
  */
 async function genererImageCouverture({ compte, diapos, sortie }) {
   if (!Array.isArray(diapos) || diapos.length === 0) {
@@ -166,7 +155,7 @@ async function genererImageCouverture({ compte, diapos, sortie }) {
       cheminSortie,
       contexte: 'image-seule',
       total: diapos.length,
-      forcerLogoVisible: true,
+      metier: resoudreMetier(diapos),
     });
     return { cheminSortie, indexDiapoUtilisee: index };
   } finally {

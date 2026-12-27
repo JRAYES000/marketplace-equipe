@@ -2,7 +2,7 @@
 name: linkedin-carrousel
 disable-model-invocation: true
 description: >
-  Compose, rend en PDF et publie un carrousel LinkedIn pour Claude Agency à partir d'un sujet, avec
+  Compose, rend en PDF et publie un carrousel LinkedIn pour AI Skills Agency à partir d'un sujet, avec
   garde-fous d'écriture et contrôle du rendu. Pour « fais-moi un carrousel », « génère le carrousel
   du jour », « carrousel LinkedIn sur [sujet] ». Activation manuelle : sur demande explicite
   uniquement.
@@ -71,16 +71,16 @@ haut : une copie de la skill seule échoue. Si le dossier refuse l'écriture, co
 
 ## Comptes
 
-- **julien-agency** : seul compte actif (profil `julien-rayes`), gabarit
-  `templates/julien-agency.html`, ton dans `reglages-comptes.json`.
+- **julien-agency** : seul compte actif (profil `julien-rayes`, AI Skills Agency), ton dans
+  `reglages-comptes.json`.
 - **julien-partners** : fermé définitivement par LinkedIn (12/2026), refusé par n8n 38. N'y composer
-  ni programmer aucun carrousel ; le gabarit `templates/julien-partners.html` reste en place.
+  ni programmer aucun carrousel.
 - **page-claude** : en pause sur décision de Julien (autorisation d'organisation LinkedIn non
   validée). Ne pas publier dessus.
 
-Les deux marques partagent fond, encre, typographie et mise en page ; l'écart tient aux couleurs
-d'accent, au logo et au pied de page. Choix assumé (deux facettes de la même maison) : ne pas
-creuser l'écart sans décision de Julien.
+Claude Agency et Claude Partners sont devenus une seule marque, **AI Skills Agency**, le 28/12/2026.
+Les trois identifiants restent (fichiers et scripts les lisent) ; les trois rendent le même gabarit,
+`templates/carrousel.html`.
 
 ## Modèles de page et charte
 
@@ -90,22 +90,28 @@ Le champ `modele` d'une diapo choisit parmi 6 modèles (détail des champs en t�
 titre + texte.
 
 - **Diapo 1** : `role: "hook"`, sans texte de soutien, avec un champ `accent` obligatoire, sous-chaîne
-  exacte du `titre`, colorée via `var(--accent-text)`. Les autres diapos restent sans accent.
-- **Logo, photo et couleurs de marque sur chaque page**, injectés depuis `assets/` par
+  exacte du `titre`, rendue à la couleur du métier. Les autres diapos restent sans accent.
+- **Métier** : champ `metier` de la diapo 1, qui colore tout le carrousel. `former` (magenta) :
+  former les équipes ; `clients` (vert) : trouver des clients, SEO, publicité, site ; `auto` (bleu,
+  par défaut) : automatiser, agents, outils, Claude Code. Un carrousel = un seul métier.
+- **Logo et photo sur chaque page**, injectés depuis `assets/` par
   `lib/assets.js` : remplacer un fichier suffit, aucun changement de gabarit. La photo
   `assets/photo-julien-rayes.png` est provisoire (capture du profil LinkedIn) : la remplacer par le
   fichier source dès que Julien le fournit.
-- **Polices** : Bricolage Grotesque (titres) et Schibsted Grotesk (corps), auto-hébergées dans
-  `assets/fonts/`, aucun CDN au rendu.
-- **Couleurs** (gabarits actuels) : fond `#FBF7F1`, encre `#2B2724`, accent décoratif `#CC785C`.
-  Claude Agency : texte d'accent et fond sombre `#934E3A`. Claude Partners : texte d'accent
-  `#9C503A`, fond sombre `#763D2C`. Hook, `cta` et `citation` sont sur le fond sombre.
+- **Police** : Rubik seule, auto-hébergée dans `assets/fonts/`, aucun CDN au rendu.
+- **Couleurs** : fond blanc `#FFFFFF`, encre `#151B44`, magenta `#B80F68`, vert `#08734A`, bleu
+  `#0A62BD`. `citation` est sur un aplat du métier, `cta` sur fond encre, tout le reste sur blanc.
+  Source : `DESIGN.md` et `app/src/charte/tokens.css` du dépôt du site.
+- **Lignes** : trois lignes et leur arrêt sur la diapo 1 et sur `cta` ; ailleurs, la ligne du métier
+  avance d'un arrêt à chaque page. Interdits : crème, terracotta, corail, étoile, soleil, hexagone,
+  ombre, petites capitales au-dessus d'un titre. Ils valent aussi pour les `imagePrompt`.
 - **Image** : champ `image` (chemin réel, avec `imagePrompt`) ou `imageEmplacement: true`
   (encadré « Emplacement image IA » signalé, jamais un vide silencieux).
 - **Numéro de page** en « N/Total » ; flèche « Balayez » sur la diapo 1 seulement. Une image
-  « couverture » unique (`generer-images.js couverture`) force le logo visible.
+  « couverture » unique (`generer-images.js couverture`) n'a ni flèche ni numéro.
 - **Tailles et contraste** (mesurés sur rendu Playwright par les tests) : titre ≥ 64 px, texte de
-  soutien ≥ 40 px, contraste ≥ 3:1.
+  soutien ≥ 40 px, contraste ≥ 4,5:1 pour tout texte visible, dans les trois couleurs.
+- **Exemple complet** (les 6 modèles) : `fixtures/diapos-exemple-ai-skills-agency.json`.
 
 ## Règles de contenu
 
@@ -148,6 +154,7 @@ Refus explicite, jamais un avertissement.
 - Plus de 60 mots ou plus de 650 caractères sur une diapo, tous champs visibles du modèle compris
   (`lib/modeles.js`, `champsVisibles`). Aucune réduction de police : raccourcir.
 - Diapo 1 sans `role: "hook"`, avec texte de soutien, ou sans `accent` présent dans le titre.
+- `metier` inconnu sur la diapo 1.
 - Diapo `null`, titre vide, caractère de contrôle.
 - Chiffre-preuve (« % » ou « Nx ») sans champ `source`.
 - Champ `image` sans `imagePrompt`, ou prompt sur un sujet générique interdit.
@@ -155,8 +162,8 @@ Refus explicite, jamais un avertissement.
 - Diapo `cta` avec une formulation d'engagement interdite (même banque que le post).
 - Accents manquants et anglicismes (voir plus bas).
 - Après le rendu (`validerEspacementReel`, dans `genererPdf()` et `generer-images.js`) : au moins
-  32 px entre le trait du haut et le contenu, 24 px entre le contenu et le pied de page, sur
-  chaque diapo.
+  32 px entre la ligne du haut et le contenu, 24 px entre le contenu et le pied de page, sur
+  chaque diapo ; aucun mot plus large que son bloc.
 
 ### Texte du post — `lib/valider-post.js` via `generer-post.js`
 
@@ -227,7 +234,7 @@ feu vert explicite.
 
 **Checklist A4 (lead magnet)** : `node generer-checklist-pdf.js` produit
 `a-publier/julien-agency-2026-09-26-checklist-recrutement.pdf` (contenu codé en dur, une page,
-refus si le rendu déborde) et un `.verif.png` de contrôle à ne pas commiter.
+refus si le rendu déborde) et un `.verif.png` de contrôle, ignoré par git.
 
 ## Pièges
 

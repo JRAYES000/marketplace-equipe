@@ -20,7 +20,7 @@
 const { validerAccents } = require('../../../lib/valider-orthographe');
 const { validerAnglicismes } = require('../../../lib/valider-anglicismes');
 const { validerInterdits } = require('./valider-post');
-const { resoudreModele, champsVisibles } = require('./modeles');
+const { METIERS_VALIDES, resoudreModele, champsVisibles } = require('./modeles');
 
 // Bornes et limite de mots mises a jour le 24/09/2026 (retour de Julien
 // apres le premier carrousel de test des 6 modeles) : 6 a 10 diapos (avant :
@@ -244,6 +244,13 @@ function validerDiapos(diapos) {
       `Carrousel refuse : le champ "accent" ("${hook.accent}") de la diapo 1 doit etre une ` +
       `sous-chaine exacte de son "titre" ("${hook.titre}") -- sinon rien de reel n'est mis en ` +
       'couleur au rendu.'
+    );
+  }
+
+  if (hook.metier !== undefined && !METIERS_VALIDES.has(hook.metier)) {
+    throw new Error(
+      `Carrousel refuse : "metier" inconnu sur la diapo 1 ("${hook.metier}"). Attendu : ` +
+      `${[...METIERS_VALIDES].join(', ')} (couleur de tout le carrousel, voir SKILL.md).`
     );
   }
 
