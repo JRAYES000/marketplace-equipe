@@ -119,7 +119,7 @@ certification a moins de 14 mois, et de la DREETS si le BPF est en doute.
 
 ## Premier email au déposant
 
-Skill `message-outlook`, vouvoiement, envoi depuis contact@claudeagency.fr **seulement après accord
+Skill `message-outlook`, vouvoiement, envoi depuis contact@aiskills-agency.fr **seulement après accord
 de Julien sur le texte**. Julien ne négocie pas le prix : le dire. Ne pas demander ce que le contrôle a déjà
 montré. Les questions du premier email portent sur ce qui élimine :
 

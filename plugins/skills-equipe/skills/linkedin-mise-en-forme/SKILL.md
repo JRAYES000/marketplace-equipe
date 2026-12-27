@@ -241,8 +241,8 @@ Critères mesurés (seul le niveau de lecture se relit) :
     vagues refusées. Un détail d'anecdote est dispensé si une ligne finale `Source : …` le couvre.
     Les noms propres de `linkedin/noms-propres-autorises.txt` (« OPCO 2i ») sont exemptés.
     Exception « offre » : avec `--offre <url>` et la ligne exacte `Page d'offre : <url>` dans le
-    `.md` voisin, pour une page de `https://claudeagency.fr/`, les chiffres de la page sont admis
-    sans source ; sinon refus.
+    `.md` voisin, pour une page de `https://aiskills-agency.fr/` (l'ancien `claudeagency.fr`
+    reste admis), les chiffres de la page sont admis sans source ; sinon refus.
 11. Aucun anglicisme (« process » → « processus »), liste partagée avec
     `../../lib/valider-anglicismes.js` (partagé) : ajouter un mot là-bas vaut pour les deux.
 12. Règles de Julien du 14/10 sur le texte seul (règles 2, 3 pour les formules, 5).

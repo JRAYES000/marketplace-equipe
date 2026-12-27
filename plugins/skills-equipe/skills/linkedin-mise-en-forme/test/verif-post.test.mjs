@@ -495,6 +495,7 @@ test("schemaPost : type d'accroche, nombre de blocs, type de fin", () => {
   assert.deepEqual(schemaPost(POST_A), { accroche: "affirmation", blocs: 1, fin: "question" });
   assert.deepEqual(schemaPost("Trois candidats sur quatre partent ?\n\nTexte.\n\nSource : Insee, 2026"), { accroche: "question", blocs: 1, fin: "affirmation" });
   assert.deepEqual(schemaPost("Un chiffre : 40 jours.\n\nTexte.\n\nclaudeagency.fr"), { accroche: "chiffre", blocs: 1, fin: "lien" });
+  assert.deepEqual(schemaPost("Un chiffre : 40 jours.\n\nTexte.\n\naiskills-agency.fr"), { accroche: "chiffre", blocs: 1, fin: "lien" });
 });
 
 test("memeSchema : identique seulement si accroche, blocs ET fin sont identiques", () => {
@@ -791,7 +792,7 @@ test("schemaPost : l'accroche porte le type calcule, la fin garde trois types", 
   assert.deepEqual(schemaPost("« une réduction » : c'est prévu.\n\nTexte.\n\nSource : Insee, 2026"), { accroche: "citation", blocs: 1, fin: "affirmation" });
   assert.deepEqual(schemaPost("Plus de la moitié des dirigeants le craignent.\n\nTexte.\n\nVoila."), { accroche: "chiffre", blocs: 1, fin: "affirmation" });
 });
-// --- Exception « offre » (21/10/2026) : les chiffres de la page d'une offre de claudeagency.fr se citent sans
+// --- Exception « offre » (21/10/2026) : les chiffres de la page d'une offre de notre site se citent sans
 // « (source : ... ) » seulement si le .md du post nomme la page. Elle ne doit s'appliquer a aucun autre post.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, readFileSync as lire } from "node:fs";
@@ -799,7 +800,7 @@ import { tmpdir } from "node:os";
 import { join as joindre } from "node:path";
 import { controlerOffre } from "../scripts/lib.mjs";
 
-const PAGE = "https://claudeagency.fr/diagnostic/";
+const PAGE = "https://aiskills-agency.fr/diagnostic/";
 const POST_OFFRE = "Le diagnostic gratuit tient en 4 questions et 2 minutes.\n\nVotre action : choisir votre priorite. Le lien est en commentaire.\n";
 const verifCli = (fichier, ...args) => spawnSync(process.execPath, [new URL("../scripts/verif-post.mjs", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), "verif", fichier, "--sans-precedent", "--noms-propres", fichier + ".absent", ...args], { encoding: "utf8" });
 const poser = (md) => {
@@ -823,14 +824,28 @@ test("offre : avec l'option dans verifierTexte, seul ce critere change", () => {
   assert.deepEqual(autres(avec), autres(sans));
 });
 
-test("offre : controlerOffre refuse une URL hors claudeagency.fr, un nom sans .final.txt, un .md absent, un .md sans la ligne ou avec une autre page", () => {
-  assert.match(controlerOffre(poser("Page d'offre : " + PAGE + "\n"), "https://exemple.fr/diagnostic/"), /claudeagency\.fr/);
+test("offre : controlerOffre refuse une URL hors aiskills-agency.fr, un nom sans .final.txt, un .md absent, un .md sans la ligne ou avec une autre page", () => {
+  assert.match(controlerOffre(poser("Page d'offre : " + PAGE + "\n"), "https://exemple.fr/diagnostic/"), /aiskills-agency\.fr/);
   assert.match(controlerOffre("C:/x/post.txt", PAGE), /final\.txt/);
   assert.match(controlerOffre(poser(undefined), PAGE), /absent/);
   assert.match(controlerOffre(poser("Statut : brouillon\n"), PAGE), /ne contient pas la ligne/);
-  assert.match(controlerOffre(poser("Page d'offre : https://claudeagency.fr/semaine-offerte/\n"), PAGE), /ne contient pas la ligne/);
+  assert.match(controlerOffre(poser("Page d'offre : https://aiskills-agency.fr/semaine-offerte/\n"), PAGE), /ne contient pas la ligne/);
   assert.match(controlerOffre(poser("page d'offre : " + PAGE + " (a verifier)\n"), PAGE), /ne contient pas la ligne/);
   assert.equal(controlerOffre(poser("# Titre\r\nPage d'offre : " + PAGE + "\r\n"), PAGE), null);
+});
+
+// Bascule du 28/12/2026 : le nouveau domaine est accepte, l'ancien (redirige en 301) le reste pour les
+// posts deja prepares. Un domaine voisin, un http simple ou la page d'accueil seule restent refuses.
+test("offre : controlerOffre accepte une page d'aiskills-agency.fr et, encore, de claudeagency.fr", () => {
+  for (const url of ["https://aiskills-agency.fr/diagnostic/", "https://claudeagency.fr/diagnostic/"]) {
+    assert.equal(controlerOffre(poser(`Page d'offre : ${url}\n`), url), null, url);
+  }
+  for (const url of [
+    "http://aiskills-agency.fr/diagnostic/", "https://aiskills-agency.fr/", "https://aiskills-agencyxfr/diagnostic/",
+    "https://aiskills-agency.fr.exemple.fr/diagnostic/", "https://faux-aiskills-agency.fr/diagnostic/", "https://claudepartners.fr/diagnostic/",
+  ]) {
+    assert.match(controlerOffre(poser(`Page d'offre : ${url}\n`), url) || "", /doit etre une page/, url);
+  }
 });
 
 test("offre : en ligne de commande, accordee avec la ligne du .md, refusee sans elle", () => {

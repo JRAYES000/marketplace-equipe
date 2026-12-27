@@ -11,7 +11,7 @@
  *
  * LIMITE VERIFIEE, PAS CONTOURNEE (identique a linkedin-veille-virale/lib/notion.js) :
  * l'API Notion publique n'expose aucun endpoint pour inviter un e-mail
- * externe sur une page -- le partage avec contact@claudeagency.fr devra se
+ * externe sur une page -- le partage avec contact@aiskills-agency.fr devra se
  * faire a la main, une fois, via le bouton "Share" de l'interface. Ce
  * script imprime l'URL de la page a partager pour eviter d'avoir a la
  * rechercher.
@@ -135,7 +135,7 @@ const PROPRIETES_COMMENTAIRES = {
 /**
  * Cree la base de suivi des commentaires sous la page parente donnee.
  * Renvoie { databaseId, dataSourceId, url } -- `url` a partager a la main
- * avec contact@claudeagency.fr (voir limite en tete de fichier).
+ * avec contact@aiskills-agency.fr (voir limite en tete de fichier).
  */
 async function creerBaseCommentaires({ parentPageId, notionToken } = {}) {
   if (!parentPageId) throw new Error('parentPageId requis (page Notion sous laquelle creer la base).');

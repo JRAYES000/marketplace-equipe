@@ -65,7 +65,7 @@ gabarits, présentation, longueur et question comprises : `prospection-domaines-
 2. **Le constat** prouve qu'on a regardé, en une phrase sèche : « J'ai regardé <domaine> : coaching
    en studio, diplôme BPJEPS. Personne ne le voit. » Jamais « J'ai lu votre site » en ouverture :
    c'est la marque du mail généré.
-3. **Qui écrit, en une phrase** : « Je suis le fondateur de Claude Agency. On reprend vos
+3. **Qui écrit, en une phrase** : « Je suis le fondateur d'AI Skills Agency. On reprend vos
    campagnes. » On assume de vendre. Pas de preuve tirée d'une autre activité.
 4. **La promesse**, seul passage en gras : un engagement sur le résultat (« pas de demandes de
    clients, pas de facture »), validé par Julien.

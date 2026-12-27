@@ -41,7 +41,7 @@ export function controler(brut) {
   if (!lignes[0].endsWith(`${TARIF}.`)) ecarts.push(`ligne 1 : doit finir par « ${TARIF}. »`);
   const conditions = lignes[rang[4]] || "";
   if (!conditions.includes(`Rémunération : ${TARIF}.`)) ecarts.push(`Conditions : « Rémunération : ${TARIF}. » absent`);
-  if (!/mission (?:freelance portée|repérée) par Claude Agency/.test(conditions)) ecarts.push("Conditions : mention « portée par Claude Agency » absente");
+  if (!/mission (?:freelance portée|repérée) par AI Skills Agency/.test(conditions)) ecarts.push("Conditions : mention « portée par AI Skills Agency » absente");
   for (const g of GRAS) if (!src.includes(`**${g}**`) && !src.includes(enGras(g))) ecarts.push(`gras manquant : ${g}`);
   const puces = lignes.filter((l) => l.startsWith("• "));
   if (puces.length !== 5) ecarts.push(`${puces.length} puce(s) au lieu de 5`);

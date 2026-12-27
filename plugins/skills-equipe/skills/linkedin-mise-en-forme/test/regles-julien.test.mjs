@@ -29,6 +29,7 @@ test("regle 3 : « Ma position » et « Je prends position » sont refusés", ()
 test("regle 5 : lien dans le corps (URL, lnkd.in, domaine nu) refusé", () => {
   assert.deepEqual(regles(controlerTexte("Créez votre fiche sur https://lnkd.in/dekT3NU3 et je reviens vers vous.")), [5]);
   assert.deepEqual(regles(controlerTexte("Le point de départ : claudeagency.fr/diagnostic.")), [5]);
+  assert.deepEqual(regles(controlerTexte("Le point de départ : aiskills-agency.fr/diagnostic.")), [5]);
 });
 
 test("regle 5 : précautions juridiques ou de principe refusées", () => {

@@ -31,7 +31,7 @@ Autour de ces quatre-là : le 103 recopie chaque annonce sur le forum (catégori
 - **Créneaux** (depuis le 04/12/2026, profil Partners restreint) : compte `agency`, une annonce par jour à
   12:00 Paris, à la suite de la dernière mission en file (titre « Annonce : » ou étiquette `mission`),
   dimanche compris. Avant : compte `partners`, mardi, jeudi, samedi à 13:00, jamais le dimanche.
-- **Suivi** : ligne dans `upwork_annonces`, onglet Upwork de `claudepartners.fr/admin/`, et fiche dans la base
+- **Suivi** : ligne dans `upwork_annonces`, onglet Upwork de `aiskills-agency.fr/admin/`, et fiche dans la base
   Notion « Missions IA : Upwork et LinkedIn » : tarif, durée, niveau, mode de
   travail, compétences (tags Upwork), à propos du client (pays, note, avis, dépenses, paiement, propositions),
   date de publication LinkedIn. E-mail récapitulatif à Julien.
@@ -48,7 +48,7 @@ dans `upwork_annonces` et la fiche Notion ; le 1er du mois à 08:00, bilan du mo
 ## 109 · Signaux LinkedIn vers annonces (`NyYA6g3i6jUgoCXH`, lundi 08:00)
 
 19 recherches de posts de la semaine (GetAnyAPI), tri par Claude Sonnet 5.5 (« Mission ouverte » ou « Besoin
-exprimé », notes 2 et 3, 4 au plus), annonce anonyme « mission repérée par Claude Agency », publiée sans relecture si
+exprimé », notes 2 et 3, 4 au plus), annonce anonyme « mission repérée par AI Skills Agency », publiée sans relecture si
 le contrôle passe, sinon `idee`. Ses lignes portent encore `source: signal-linkedin (n8n 108…)`, son ancien numéro.
 
 **Écart connu au 24/12/2026** : il pose l'ancien bloc final (« Vous vous reconnaissez ? ») et « Tarif sur devis »,

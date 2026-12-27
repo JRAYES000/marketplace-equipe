@@ -75,7 +75,7 @@ if (action !== "verif" || !arg) {
 
 // Exception « offre » (21/10/2026) : --offre <url de la page d'offre> n'est accordee que si le .md voisin du
 // brouillon (meme nom, .final.txt -> .md) contient la ligne « Page d'offre : <url> » et que l'URL est une page
-// de claudeagency.fr. Un post sans cette ligne, ou sans --offre, garde le critere « aucun chiffre sans source ».
+// d'aiskills-agency.fr. Un post sans cette ligne, ou sans --offre, garde le critere « aucun chiffre sans source ».
 let offre;
 if (options.offre) {
   const refus = controlerOffre(arg, options.offre);

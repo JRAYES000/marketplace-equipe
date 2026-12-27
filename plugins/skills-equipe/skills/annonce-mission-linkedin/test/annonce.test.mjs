@@ -12,7 +12,7 @@ const annonce = (o = {}) => [
   "Concrètement :\n• Relier l'agenda\n• Répondre aux messages\n• Relancer les absents\n• Passer la main\n• Former l'équipe",
   "🧭 **Qui je cherche**", o.profil ?? "Trois ans d'expérience en agents IA. Une expérience du secteur est appréciée.",
   "⚙️ Environnement : n8n, API LLM.",
-  `📍 Conditions : ${o.mandat ?? "mission freelance portée par Claude Agency"}. 3 mois, 3 jours par semaine à Paris. Rémunération : ${o.remu ?? "800 € HT par jour"}.`,
+  `📍 Conditions : ${o.mandat ?? "mission freelance portée par AI Skills Agency"}. 3 mois, 3 jours par semaine à Paris. Rémunération : ${o.remu ?? "800 € HT par jour"}.`,
   o.final ?? FINAL,
 ].join("\n\n");
 const dit = (a, motif) => assert.ok(controler(a).ecarts.some((e) => e.includes(motif)), JSON.stringify(controler(a).ecarts));
@@ -20,7 +20,7 @@ const dit = (a, motif) => assert.ok(controler(a).ecarts.some((e) => e.includes(m
 test("une annonce conforme n'a aucun écart, gras markdown ou Unicode, fins de ligne Windows comprises", () => {
   assert.deepEqual(controler(annonce()).ecarts, []);
   assert.deepEqual(controler(annonce({ tarif: "𝟴𝟬𝟬 € 𝗛𝗧 𝗽𝗮𝗿 𝗷𝗼𝘂𝗿." }).replace(/\n/g, "\r\n")).ecarts, []);
-  assert.deepEqual(controler(annonce({ mandat: "mission repérée par Claude Agency" })).ecarts, []);
+  assert.deepEqual(controler(annonce({ mandat: "mission repérée par AI Skills Agency" })).ecarts, []);
   const sansIA = controler(annonce().replace("freelance IA :", "freelance :"));
   assert.deepEqual(sansIA.ecarts, []);
   assert.ok(sansIA.avis.some((a) => a.includes("sans « IA »")));
@@ -30,6 +30,11 @@ test("le tarif fixe est exigé en ligne 1 et dans les conditions", () => {
   dit(annonce({ tarif: "**Tarif sur devis.**" }), "ligne 1");
   dit(annonce({ remu: "450 € HT par jour" }), "Conditions");
   dit(annonce({ remu: "800 € TTC par jour" }), "TTC");
+});
+
+test("l'ancien nom de l'agence est signalé (bascule du 28/12/2026)", () => {
+  dit(annonce({ mandat: "mission freelance portée par Claude Agency" }), "AI Skills Agency");
+  dit(annonce({ mandat: "mission repérée par Claude Agency" }), "AI Skills Agency");
 });
 
 test("l'ancien bloc final, un lien, une question ou un lieu de résidence sont signalés", () => {

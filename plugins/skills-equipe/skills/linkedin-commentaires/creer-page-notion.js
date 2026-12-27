@@ -35,7 +35,7 @@ async function main() {
   console.log('Vue de comparaison hebdomadaire creee (a ajuster a la main si besoin, voir lib/notion.js).');
 
   console.log('\nA FAIRE A LA MAIN (aucun endpoint public Notion ne le permet) :');
-  console.log(`  Ouvrir ${url} -> bouton "Share" -> inviter contact@claudeagency.fr en modification.`);
+  console.log(`  Ouvrir ${url} -> bouton "Share" -> inviter contact@aiskills-agency.fr en modification.`);
 }
 
 if (require.main === module) {

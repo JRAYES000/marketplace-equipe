@@ -2,8 +2,8 @@
 name: annonce-mission-linkedin
 disable-model-invocation: true
 description: >
-  Rédige et programme les annonces de mission freelance IA de Julien sur LinkedIn (compte Claude Agency, réseau
-  Claude Partners) dans la structure de ses deux annonces virales : texte seul, sans image, lien de la fiche en
+  Rédige et programme les annonces de mission freelance IA de Julien sur LinkedIn (compte Julien Rayes,
+  AI Skills Agency) dans la structure de ses deux annonces virales : texte seul, sans image, lien de la fiche en
   premier commentaire. Lecture de la source (.docx ou annonce transmise), rédaction, contrôle, planning,
   programmation, relevé à 48 h. Dit aussi l'état des routines n8n (workflows 100, 101, 102 et 109). Pour « nouveau
   lot d'annonces de mission », « fais l'annonce LinkedIn de cette mission », « fais une offre de mission sur
@@ -11,7 +11,7 @@ description: >
   Activation manuelle : sur demande explicite uniquement.
 ---
 
-# Annonces de mission LinkedIn (réseau Claude Partners, compte Claude Agency)
+# Annonces de mission LinkedIn (compte Julien Rayes, AI Skills Agency)
 
 Sommaire : Décisions de Julien · Automatismes n8n (100, 101, 102, 109) · 1 Lire la source · 2 Comparer ·
 3 Rédiger (structure imposée) · 4 Pas d'image · 5 Planning · 6 Programmer · 7 Relire la file · 8 Mail ·
@@ -35,9 +35,9 @@ Dépôt de travail : `livrables-Claude-Agency`, cloné sous `~/Documents/GitHub`
    commentaire) ». Le lien court `https://lnkd.in/dekT3NU3` est mort (il renvoie à l'accueil de LinkedIn) : ne
    plus l'écrire nulle part.
 5. **Mandat présumé** : toute annonce que Julien soumet (document, annonce Upwork, demande de client) est une
-   mission dont il a le mandat du client. La ligne Conditions dit donc « mission freelance portée par Claude
+   mission dont il a le mandat du client. La ligne Conditions dit donc « mission freelance portée par AI Skills
    Agency ». Ne pas redemander de confirmation écrite. Annonce tirée d'un post LinkedIn repéré par la veille :
-   « mission repérée par Claude Agency » (Julien, 13/12/2026).
+   « mission repérée par AI Skills Agency » (Julien, 13/12/2026).
 6. **Deux-points après « IA »** dans la ligne 1, jamais de tiret long (les originaux en avaient un ; choix
    de Julien).
 7. **Tarif fixe : « 800 € HT par jour »** sur toute annonce, quel que soit le tarif de la source (Julien, 13 et
@@ -117,7 +117,7 @@ Concrètement :
 
 ⚙️ Environnement : <outils, séparés par des virgules>.
 
-📍 Conditions : mission freelance portée par Claude Agency. <durée>, <rythme>, <lieu détaillé>. Démarrage <…>. Rémunération : 800 € HT par jour.
+📍 Conditions : mission freelance portée par AI Skills Agency. <durée>, <rythme>, <lieu détaillé>. Démarrage <…>. Rémunération : 800 € HT par jour.
 
 👉 **Vous avez fait un projet proche ?** Racontez-le en commentaire : le contexte, ce que vous avez construit, ce que vous referiez autrement.
 
@@ -131,7 +131,7 @@ Pour être retenu, créez votre fiche (lien en premier commentaire). Mes critèr
   La question porte sur l'expérience du lecteur, jamais « commentez OUI » ni « Intéressé ». Aucune promesse de
   réponse aux commentaires.
 - **Aucun lien dans le texte.** Premier commentaire, mot pour mot :
-  « Pour candidater et être référencé sur nos missions, créez votre fiche prestataire sur Claude Partners (import LinkedIn en 2 minutes) : https://claudepartners.fr/prestataires/inscription/?utm_source=linkedin&utm_medium=comment&utm_campaign=missions-agency »
+  « Pour candidater et être référencé sur nos missions, créez votre fiche prestataire sur AI Skills Agency (import LinkedIn en 2 minutes) : https://aiskills-agency.fr/prestataires/inscription/?utm_source=linkedin&utm_medium=comment&utm_campaign=missions-agency »
   Vérifier avant chaque lot que cette page répond 200.
 - **Gras : 4 passages exactement** : le tarif, les deux titres de bloc, « Vous avez fait un projet proche ? ».
 - **Emojis : les 6 de la structure** (💼 🎯 🧭 ⚙️ 📍 👉), en tête de ligne, aucun autre.

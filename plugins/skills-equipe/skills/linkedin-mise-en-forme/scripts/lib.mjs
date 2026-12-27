@@ -455,7 +455,7 @@ export const typeAccroche = (l) => (
           : VERBE_ANNONCE.test(l) ? "annonce"
             : DEUX_PHRASES.test(l) ? "situation"
               : "affirmation");
-const EST_LIEN = /https?:\/\/|claudeagency\.fr|claudepartners|mesdroitschomage/i;
+const EST_LIEN = /https?:\/\/|aiskills-agency\.fr|claudeagency\.fr|claudepartners|mesdroitschomage/i;
 const lignesDe = (corps) => corps.replace(/\r\n/g, "\n").trim().split("\n");
 // Derniere ligne "utile" : ni Source, ni hashtags, ni URL seule. C'est la fin au sens de la regle.
 const finDuPost = (corps) => {
@@ -661,7 +661,7 @@ export function verifierTexte(corps, { precedent, precedents, nomsPropres = [], 
   // critere, un chiffre-preuve invente ("40% des recruteurs...") passait les douze
   // criteres existants sans encombre -- rien ici ne verifiait le sourcage, contrairement
   // a linkedin-carrousel qui le fait depuis le 15/09/2026.
-  // Exception « offre » (21/10/2026, demande de Nomena) : un post qui presente une offre de claudeagency.fr
+  // Exception « offre » (21/10/2026, demande de Nomena) : un post qui presente une offre d'aiskills-agency.fr
   // peut citer sans « (source : ...) » les chiffres de SA page d'offre. `offre` n'est jamais passe par
   // verifierTexte lui-meme : verif-post.mjs ne le renseigne qu'apres avoir controle que le .md du post
   // nomme la page (ligne « Page d'offre : <url> »). Sans `offre`, le critere est inchange.
@@ -719,11 +719,11 @@ export function verifierTexte(corps, { precedent, precedents, nomsPropres = [], 
 }
 
 // Exception « offre » (21/10/2026) : --offre <url> de verif-post.mjs n'est accordee que si le .md voisin du
-// brouillon (nom.final.txt -> nom.md) contient la ligne « Page d'offre : <url> » et que l'URL est une page de
-// claudeagency.fr. Renvoie null si accordee, sinon la raison du refus. Un post sans cette ligne garde le
+// brouillon (nom.final.txt -> nom.md) contient la ligne « Page d'offre : <url> » et que l'URL est une page
+// d'aiskills-agency.fr (depuis la bascule du 28/12/2026) ou de l'ancien claudeagency.fr, qui y redirige. Renvoie null si accordee, sinon la raison du refus. Un post sans cette ligne garde le
 // critere « aucun chiffre sans source » tel quel.
 export function controlerOffre(brouillon, url) {
-  if (!/^https:\/\/claudeagency\.fr\/[^\s]+$/.test(url)) return `l'URL d'offre doit etre une page de https://claudeagency.fr/ (recu : ${url})`;
+  if (!/^https:\/\/(?:aiskills-agency|claudeagency)\.fr\/[^\s]+$/.test(url)) return `l'URL d'offre doit etre une page de https://aiskills-agency.fr/ (recu : ${url})`;
   if (!/\.final\.txt$/.test(brouillon)) return "le brouillon doit s'appeler <nom>.final.txt (le .md voisin porte la ligne « Page d'offre »)";
   const md = brouillon.replace(/\.final\.txt$/, ".md");
   if (!existsSync(md)) return `fichier absent : ${md}`;

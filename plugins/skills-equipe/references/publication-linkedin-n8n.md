@@ -12,7 +12,7 @@ Par le MCP `n8n` : `add_data_table_rows` (table `GCjlt3vNRlqbBfUB`, projet `2MVl
 
 | Colonne | Valeur |
 |---|---|
-| `compte` | `agency` (Claude Agency, profil `julien-rayes`), seul compte admis. `partners` (profil restreint définitivement par LinkedIn, retiré le 04/12/2026) et `mdc` partent en `erreur` |
+| `compte` | `agency` (AI Skills Agency, profil `julien-rayes`), seul compte admis. `partners` (profil restreint définitivement par LinkedIn, retiré le 04/12/2026) et `mdc` partent en `erreur` |
 | `format` | `texte`, `image`, `carrousel` (document PDF) ou `video` (MP4, depuis le 27/11/2026) |
 | `texte` | le post, 3 000 caractères au plus une fois le gras posé (une lettre grasse compte pour deux) ; `**mot**` est converti en gras Unicode ; **aucun lien** (Julien, 06/12/2026) : il va en premier commentaire. Le code admet encore `https://lnkd.in/dekT3NU3`, lien mort : ne plus l'écrire |
 | `media_url` | image, PDF ou MP4 : URL **https publique** que n8n peut télécharger (pas un fichier local). Vidéo : LinkedIn la récupère lui-même par `LINKEDIN_UPLOAD_VIDEO` (Composio), qui attend qu'elle soit prête |

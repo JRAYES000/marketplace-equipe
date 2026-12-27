@@ -34,7 +34,7 @@ test('publierPost refuse un lien dans le corps avant tout appel reseau (regle 5 
   await assert.rejects(
     () => publierPost({
       authorUrn: 'urn:li:person:test',
-      commentary: 'Une affirmation qui ouvre le post. **Un point cle** ressort du texte.\n\nLe lien : claudeagency.fr/diagnostic',
+      commentary: 'Une affirmation qui ouvre le post. **Un point cle** ressort du texte.\n\nLe lien : aiskills-agency.fr/diagnostic',
     }),
     /regle 5/
   );

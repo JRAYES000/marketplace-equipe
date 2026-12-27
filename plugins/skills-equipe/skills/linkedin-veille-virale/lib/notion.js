@@ -148,7 +148,7 @@ const PROPRIETES_VEILLE_ET_POSTS = {
 /**
  * Cree la base "Veille & posts" sous la page parente donnee. Renvoie
  * { databaseId, dataSourceId, url } -- `url` est la page a partager a la
- * main avec contact@claudeagency.fr (voir limite documentee en tete de
+ * main avec contact@aiskills-agency.fr (voir limite documentee en tete de
  * fichier).
  */
 async function creerBaseVeilleEtPosts({ parentPageId, notionToken } = {}) {

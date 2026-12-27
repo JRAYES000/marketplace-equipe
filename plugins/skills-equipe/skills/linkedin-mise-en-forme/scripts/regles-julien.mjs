@@ -45,7 +45,7 @@ const PRECAUTIONS = [
   /\bne remplace pas (?:un |une )?(?:audit|avis|diagnostic|conseil|expert)/,
 ];
 
-// Regle 5 : un lien dans le corps (URL, www., ou domaine nu du type claudeagency.fr).
+// Regle 5 : un lien dans le corps (URL, www., ou domaine nu du type aiskills-agency.fr).
 const LIEN = /(?:https?:\/\/\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:fr|com|io|ai|net|org|eu|co|app|ly|gl)\b(?:\/\S*)?)/i;
 
 /**
