@@ -11,6 +11,7 @@ Claude Agency et Claude Partners sont devenus un seul site, AI Skills Agency (ai
 - annonce-mission-linkedin 1.7.1 : « portée par AI Skills Agency » dans le texte, le premier commentaire et le contrôle, comme les routines n8n.
 - linkedin-commentaires 1.4.1, linkedin-veille-virale 0.7.1, veille-fusacq-of 1.2.2 : adresse contact@aiskills-agency.fr.
 - email-prospection 1.1.4 : présentation au nouveau nom.
+- france-travail-extraction 11.25.3, annonce-mission-linkedin 1.7.2 : nouveaux titres des bases Notion, workflow n8n 109.
 
 ## 26/12/2026 (1.98.6)
 

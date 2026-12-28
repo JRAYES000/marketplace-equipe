@@ -49,7 +49,8 @@ dans `upwork_annonces` et la fiche Notion ; le 1er du mois à 08:00, bilan du mo
 
 19 recherches de posts de la semaine (GetAnyAPI), tri par Claude Sonnet 5.5 (« Mission ouverte » ou « Besoin
 exprimé », notes 2 et 3, 4 au plus), annonce anonyme « mission repérée par AI Skills Agency », publiée sans relecture si
-le contrôle passe, sinon `idee`. Ses lignes portent encore `source: signal-linkedin (n8n 108…)`, son ancien numéro.
+le contrôle passe, sinon `idee`. Ses lignes portent `source: signal-linkedin (n8n 109…)` ; les plus
+anciennes, `n8n 108`, son ancien numéro.
 
 **Écart connu au 24/12/2026** : il pose l'ancien bloc final (« Vous vous reconnaissez ? ») et « Tarif sur devis »,
 contraires aux décisions des 13 et 16/12. Contrôler ses lignes en file avec `scripts/controler-annonce.mjs`.

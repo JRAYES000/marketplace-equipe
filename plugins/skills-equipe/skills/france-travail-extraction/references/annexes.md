@@ -195,7 +195,7 @@ Profil `mdc` :
 - « Creation entreprise dispo immediate » (créée le 26/11/2026) : mot-clé « création d'entreprise »,
   filtre « Disponibilité immédiate » seul.
 
-Profil `agency` (formation Claude Code, base « Leads France Travail — Claude Agency ») :
+Profil `agency` (formation Claude Code, base « Leads France Travail — AI Skills Agency ») :
 
 - « Developpeur full stack dispo immediate maj 3 mois » (créée le 12/12/2026, abonnement décoché) :
   mots-clés « développeur », « full », « stack » (trois tags : une espace tapée dans le champ crée
