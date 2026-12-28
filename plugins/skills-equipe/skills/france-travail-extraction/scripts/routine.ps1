@@ -11,7 +11,7 @@
 # Sauter un jour : node routine.js pause AAAA-MM-JJ (le lendemain repart seul).
 # -Voir : affiche les requetes choisies et le prompt, ne lance rien.
 # Journal : <dossier d'etat>\routine\AAAA-MM-JJ.log. Code 0 : cible atteinte ; 2 : sous la cible ;
-# 1 : lot non lance. Le workflow n8n 119 alerte par e-mail si la base n'a pas recu le lot.
+# 1 : lot non lance. Aucune alerte par e-mail depuis le 28/12/2026 (Julien) : lire le journal.
 param(
   [int]$Cible = 100,
   [int]$Taille = 40,
