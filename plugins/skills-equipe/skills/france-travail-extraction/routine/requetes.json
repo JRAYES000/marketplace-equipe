@@ -25,6 +25,9 @@
     { "requete": "conseillère parapharmacie reconversion", "filtre": "vente-bio", "statut": "validee", "rendement": null, "note": "59 resultats le 06/12/2026 ; validee par Julien le 20/12/2026" },
     { "requete": "médecines douces", "filtre": "ecole", "statut": "abandonnee", "rendement": 0.25, "note": "15 fiches pour 60 CV le 06/12/2026" },
     { "requete": "auxiliaire de puériculture reconversion", "filtre": "ecole", "statut": "abandonnee", "rendement": 0.03, "note": "2 fiches pour 60 CV le 06/12/2026" },
-    { "requete": "diététicienne reconversion", "filtre": "ecole", "statut": "abandonnee", "rendement": 0.1, "note": "6 fiches pour 60 CV le 06/12/2026" }
+    { "requete": "diététicienne reconversion", "filtre": "ecole", "statut": "abandonnee", "rendement": 0.1, "note": "6 fiches pour 60 CV le 06/12/2026" },
+    { "requete": "formation shiatsu", "filtre": "ecole", "statut": "proposee", "rendement": null, "note": "392 resultats le 28/12/2026 (sonde du lundi)" },
+    { "requete": "coach bien-être", "filtre": "ecole", "statut": "proposee", "rendement": null, "note": "1534 resultats le 28/12/2026 (sonde du lundi)" },
+    { "requete": "herboristerie", "filtre": "ecole", "statut": "proposee", "rendement": null, "note": "424 resultats le 28/12/2026 (sonde du lundi)" }
   ]
 }
