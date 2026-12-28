@@ -9,6 +9,11 @@ name: Bump auto de la version
 # (dernier chiffre + 1), et la fusionne. Avant le 24/12/2026 elle poussait le numéro en direct, et la
 # PR se faisait à la main : 8 fois en 3 jours, avec les postes en 1.96.2 quand le dépôt était en 1.98.0.
 #
+# Le commit de version porte « [skip ci] » (28/12/2026). La PR est fusionnée et sa branche effacée en 3 secondes :
+# GitHub n'avait pas le temps de lancer « Aucune cle d'API dans le depot » dessus et affichait un échec sans aucune
+# étape exécutée. Ce commit ne change qu'un numéro, et le contenu est déjà scanné au push sur main. Ne pas mettre
+# « [skip ci] » dans TITRE : il passerait dans le commit de fusion sur main.
+#
 # Réglage du dépôt nécessaire (Settings > Actions > General) : « Allow GitHub Actions to create and
 # approve pull requests ». Une fusion faite avec GITHUB_TOKEN ne relance aucune Action : pas de boucle.
 #
@@ -56,7 +61,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCHE"
-          git commit -m "$TITRE" "$PLUGIN"
+          git commit -m "$TITRE" -m "[skip ci]" "$PLUGIN"
           git push origin "$BRANCHE"
 
           gh pr create --base main --head "$BRANCHE" --title "$TITRE" \
