@@ -1,0 +1,22 @@
+[
+  {
+    "query": "Humanise ce texte, ça fait trop IA",
+    "should_trigger": true,
+    "expected": "Texte réécrit sans tics IA (tirets cadratins, règle de trois, formules creuses), faits inchangés."
+  },
+  {
+    "query": "Rends ce paragraphe plus naturel",
+    "should_trigger": true,
+    "expected": "Même passe, typographie française corrigée."
+  },
+  {
+    "query": "Structure ce texte avec des intertitres",
+    "should_trigger": false,
+    "expected": "Ne se déclenche pas."
+  },
+  {
+    "query": "Traduis ce texte en anglais",
+    "should_trigger": false,
+    "expected": "Ne se déclenche pas."
+  }
+]

@@ -225,10 +225,11 @@ Deux garde-fous, et le premier ne s'installe pas tout seul :
 Si une clé part quand même : **la révoquer sur le service**. Réécrire l'historique
 ne la désactive pas, la valeur a été lue.
 
-## Activation des skills : manuelle, sauf deux
+## Activation des skills : manuelle, sauf quatre
 
-`linkedin-mise-en-forme` et `email-prospection` se chargent d'elles-mêmes quand la demande s'y prête :
-leur description ne porte pas la clause. Pour toutes les autres, la `description`
+`linkedin-mise-en-forme`, `email-prospection`, `contenu-linkedin` et `humanizer` se chargent d'elles-mêmes quand la
+demande s'y prête : leur description ne porte pas la clause. Les deux dernières viennent des skills personnelles de
+Julien (28/12/2026, sa décision) : elles vivent ici seulement, sans autre copie. Pour toutes les autres, la `description`
 finit par la même clause : « Activation manuelle : sur demande explicite
 uniquement », complétée au besoin par le cas qui pourrait tromper (« même face à
 un gros lot »). Le paquet ne déclare aucun hook : rien ne s'installe dans la
@@ -236,7 +237,7 @@ session au démarrage.
 
 Une de ces autres skills qui se déclenche sans qu'on l'ait demandée est un bug.
 
-Depuis le 02/12/2026, chaque skill porte aussi `disable-model-invocation: true` dans son frontmatter (sauf `linkedin-mise-en-forme`, que les autres skills LinkedIn chargent, et `email-prospection`, qui part sur une demande de mail de prospection) : elle sort de la liste chargée au démarrage des sessions et ne se lance que par `/skills-equipe:<nom>`. Toute nouvelle skill reprend cette ligne.
+Depuis le 02/12/2026, chaque skill porte aussi `disable-model-invocation: true` dans son frontmatter (sauf `linkedin-mise-en-forme`, `contenu-linkedin` et `humanizer`, que d'autres skills chargent, et `email-prospection`, qui part sur une demande de mail de prospection) : elle sort de la liste chargée au démarrage des sessions et ne se lance que par `/skills-equipe:<nom>`. Toute nouvelle skill reprend cette ligne.
 
 **Cette règle ne vaut que pour nos skills.** Les modules externes listés dans le
 README — `superpowers` en particulier, qui se lance seul quand le travail est

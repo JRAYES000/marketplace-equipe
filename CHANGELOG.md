@@ -2,6 +2,14 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 28/12/2026 (1.99.0)
+
+Deux skills personnelles de Julien rejoignent le paquet : quatre skills d'équipe s'en servaient déjà.
+
+- contenu-linkedin 1.0.0 : le fond d'un post LinkedIn. Contenu inchangé ; la licence des 20 formules (MIT) est jointe.
+- humanizer 2.9.1-fr3 : la passe anti-IA. Contenu inchangé.
+- Les deux se lancent sans commande, comme linkedin-mise-en-forme et email-prospection.
+
 ## 28/12/2026 (1.98.8)
 
 Claude Agency et Claude Partners sont devenus un seul site, AI Skills Agency (aiskills-agency.fr).
