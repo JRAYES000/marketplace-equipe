@@ -19,8 +19,8 @@ chaque matin `scripts/routine.ps1`, sans fenêtre de conversation (`lancer-lot.p
   Julien valide** : une requête `proposee` n'est jamais lancée, et ne passe à `validee` que sur
   son accord explicite ;
 - le workflow n8n 119 contrôle chaque jour que le lot est arrivé dans Notion (alerte par e-mail
-  sinon), tient à jour le nombre de lignes en tête de la base et envoie le lundi le rendement de
-  la semaine avec les requêtes en attente d'accord.
+  sinon) et tient à jour le nombre de lignes en tête de la base. Il n'envoie plus de bilan le lundi
+  (Julien, 28/12/2026) : les requêtes en attente d'accord se lisent dans `routine/requetes.json`.
 
 - **un seul lot par jour, tous postes confondus (v11.21)** : la tâche peut être installée sur
   plusieurs postes. Avant de lancer, `routine.js garde` s'arrête si la cible du jour est déjà
