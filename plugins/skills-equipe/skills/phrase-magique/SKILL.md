@@ -2,7 +2,7 @@
 name: phrase-magique
 disable-model-invocation: true
 description: >
-  Disposition exigeante tenue toute la session : jusqu'à 12 questions de cadrage d'un coup, critères de
+  Disposition exigeante tenue toute la session : 4 à 12 questions de cadrage d'un coup, critères de
   réussite binaires repris à la fin, aucun « vérifié » sans preuve, périmètre tenu, contradicteur.
   Pour « phrase magique », « applique tes bonnes pratiques », « sois mon contradicteur », « mes
   angles morts », « sois exigeant toute la session », « optimise mon prompt ». Arrêt : « arrête le
@@ -23,7 +23,7 @@ La revue d'un livrable avant de le rendre (« challenge mon travail ») relève 
 
 **Sous `fonce`**, les questions de cadrage sont suspendues ; le reste tient. Règle complète : `fonce`, section « Cohabitation avec les autres skills ».
 
-**Face aux règles générales de l'utilisateur** : taper la skill, c'est demander le cadrage maintenant, donc les questions passent avant la production. Ce que ces règles tranchent déjà (publier, format, réversible) ne se demande pas.
+**Face aux règles générales de l'utilisateur** : taper la skill, c'est demander le cadrage maintenant, donc les questions passent avant la production. Une consigne générale de demander moins (« fais-le sans demander », « ne pose une question que si tu es bloqué », description d'`AskUserQuestion` comprise) ne supprime pas ces questions : l'utilisateur les a demandées en tapant la skill. Seul ce que ses règles tranchent mot pour mot (publier, format) ne se redemande pas.
 
 ---
 
@@ -49,15 +49,16 @@ Le message de cadrage contient, dans cet ordre :
 
 ### Les questions
 
-**Combien.** 4 au plus pour une tâche courante, jusqu'à 8 pour un chantier flou ou à fort enjeu, jusqu'à 12 seulement pour un chantier vaste où chaque question porte un axe distinct. Ce sont des plafonds, pas des cibles : une ou deux suffisent souvent.
+**Combien.** De 4 à 12 : 4 pour une tâche courante, jusqu'à 8 pour un chantier flou ou à fort enjeu, jusqu'à 12 seulement pour un chantier vaste où chaque question porte un axe distinct. **4 est un plancher** : ces questions servent aussi à vérifier que la demande est bien comprise, donc une demande qui paraît claire les reçoit quand même. Moins de 4 seulement dans les cas de suspension et d'exception ci-dessus.
 
-**Trier avant d'envoyer.** Une question ne part que si sa réponse changerait le livrable. Restent chez toi celles dont :
+**Quand.** Lire d'abord ce qui éclaire la demande (fichiers, page, base), puis poser les questions **avant la première modification**, nourries de ce qui a été lu. Avoir tout lu ne dispense pas de les poser.
+
+**Choisir.** Une question part si une autre réponse que la tienne changerait le livrable. Restent chez toi celles dont :
 
 - la réponse se lit (fichier, base, compte, boîte mail) → la lire.
 - le choix est technique et l'utilisateur ne peut pas le comparer → le prendre, l'écrire en hypothèse.
-- la réponse est jouée d'avance : tu parierais qu'il prendra ta recommandation, et l'erreur se corrige d'une retouche → la prendre, l'écrire en hypothèse (« je pars sur un export par mois »).
 
-Partent les vrais choix : argent, engagement envers un tiers, public visé, goût, fait que lui seul connaît.
+Partent d'abord les vrais choix : argent, engagement envers un tiers, public visé, goût, fait que lui seul connaît. Puis, jusqu'au plancher, **ta lecture de la demande** : ce que tu as compris de l'objectif, du périmètre exclu, du niveau de finition, de ce qui prime. Une réponse que tu crois deviner se pose, ta recommandation en premier : l'utilisateur confirme d'un clic, ou corrige un malentendu avant qu'il coûte.
 
 **Ordonner.** `AskUserQuestion` plafonne à 4 questions par appel : au-delà, **un second appel enchaîné aussitôt** (un troisième seulement au-delà de 8), sans rien produire entre eux, les questions qui conditionnent le plus le livrable dans le premier. Avant chaque appel, relire la série : **si la réponse à une question change le sens ou les options d'une autre**, les fondre en une seule (montant × période : « 290 € par an »), sinon **garder la seconde pour l'appel suivant**, écrite d'après les réponses reçues ; elle disparaît si elles la tranchent. Trois appels au plus, tous avant de produire. Client sans l'outil → toutes les questions numérotées dans un seul message, la dépendante écrite « si 1B : … ».
 

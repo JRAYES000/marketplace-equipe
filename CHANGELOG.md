@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 29/12/2026
+
+- phrase-magique 1.19.0 : le minimum de 4 questions est de retour. Depuis le 23/12, la plupart des demandes partaient sans aucune question.
+
 ## 28/12/2026 (1.99.0)
 
 Deux skills personnelles de Julien rejoignent le paquet : quatre skills d'équipe s'en servaient déjà.

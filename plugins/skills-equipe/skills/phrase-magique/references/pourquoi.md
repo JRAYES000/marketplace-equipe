@@ -1,6 +1,14 @@
 # Pourquoi ces règles — preuves et sources
 
-Sommaire : [Relecture du 23/12/2026](#relecture-du-23122026) · [Questions de cadrage, 23/12/2026](#questions-de-cadrage-23122026) · [Mesures du 22/12/2026](#mesures-du-22122026) · [Calibrage Claude Opus 5.5](#calibrage-claude-opus-55) · [Calibrage Claude Opus 5](#calibrage-claude-opus-5) · [Ce qui est étayé](#ce-qui-est-étayé) · [Ce qui est réfuté](#ce-qui-est-réfuté) · [Ce qui reste une hypothèse](#ce-qui-reste-une-hypothèse) · [Réserves de portée](#réserves-de-portée) · [Sources](#sources)
+Sommaire : [Plancher de 4 questions, 29/12/2026](#plancher-de-4-questions-29122026) · [Relecture du 23/12/2026](#relecture-du-23122026) · [Questions de cadrage, 23/12/2026](#questions-de-cadrage-23122026) · [Mesures du 22/12/2026](#mesures-du-22122026) · [Calibrage Claude Opus 5.5](#calibrage-claude-opus-55) · [Calibrage Claude Opus 5](#calibrage-claude-opus-5) · [Ce qui est étayé](#ce-qui-est-étayé) · [Ce qui est réfuté](#ce-qui-est-réfuté) · [Ce qui reste une hypothèse](#ce-qui-reste-une-hypothèse) · [Réserves de portée](#réserves-de-portée) · [Sources](#sources)
+
+## Plancher de 4 questions, 29/12/2026
+
+1.19.0. Julien : la skill ne posait plus ses 4 à 12 questions. Confirmé dans ses sessions (PC du 29/12, hors `fonce`, `mesuré`) : 51 demandes sur 57 sans aucune question depuis la 1.17.0, contre 11 sur 31 en 1.13-1.14. Le passage à Opus 5.6 et la consigne « suites faites, pas proposées » (24/12) datent des mêmes jours : leur part n'est pas isolée.
+
+- **Cause dans le texte** : « 4 à 12 » était devenu « jusqu'à 12 », « une ou deux suffisent souvent », et toute réponse devinable passait en hypothèse. Or ces questions servent aussi à vérifier la compréhension. Le plancher de 4 revient, le test du pari s'en va.
+- **Consignes concurrentes** : l'`AskUserQuestion` de Claude Desktop dit de ne demander qu'en cas de blocage. La skill dit maintenant qu'elle passe devant.
+- **Banc, avec cette description de l'outil et une demande dont presque tout se lit** (2 demandes × 3 passages) : 1, 0, 0, 0, 0, 0 question en 1.18.1 ; 4 à chaque passage en 1.19.0. Les bancs du 23/12, à l'outil décrit de façon neutre, donnaient 3 et n'avaient pas vu la panne : garder la vraie description dans le banc.
 
 ## Relecture du 23/12/2026
 
@@ -19,7 +27,7 @@ Deux règles tirées de `grilling`, la skill derrière `grill-me` de Matt Pocock
 
 **Question dépendante à l'appel suivant.** `grilling` ne pose dans une série que les questions dont les préalables sont tranchés. Banc « questions », sujet flou, trois passages par version : le second appel s'appuie sur les réponses du premier (conditions des écoles pilotes, montant du forfait) 0 fois sur 3 en 1.16.0, 3 sur 3 en 1.17.0. Pas parfait : dans un passage sur trois, prix et durée partent encore ensemble. Portée modeste : 27 demandes sur 333 ont eu plus d'un appel (60 jours, un poste, `mesuré`).
 
-**Trier avant d'envoyer.** La doc de `grill-me` décrit le piège : répondre « d'accord » à tout sans rien décider. Sur 286 réponses à choix unique avec une option recommandée, 241 l'ont prise (84 %, `mesuré`, texte libre exclu). Une recommandation suivie n'était pas forcément évidente : le chiffre motive la règle, il ne la prouve pas. Tâche courante, trois passages : 4, 4, 4 questions en 1.16.0, 3, 3, 3 en 1.17.0. Sujet flou : 8 dans les deux versions, avec plus de faits que seul l'utilisateur connaît. Une première rédaction (« une réponse quasi certaine se prend aussi ») donnait 4, 3, 4 : trop vague, d'où le test du pari.
+**Trier avant d'envoyer** (retiré le 29/12/2026, voir plus haut). La doc de `grill-me` décrit le piège : répondre « d'accord » à tout sans rien décider. Sur 286 réponses à choix unique avec une option recommandée, 241 l'ont prise (84 %, `mesuré`, texte libre exclu). Une recommandation suivie n'était pas forcément évidente : le chiffre motive la règle, il ne la prouve pas. Tâche courante, trois passages : 4, 4, 4 questions en 1.16.0, 3, 3, 3 en 1.17.0. Sujet flou : 8 dans les deux versions, avec plus de faits que seul l'utilisateur connaît. Une première rédaction (« une réponse quasi certaine se prend aussi ») donnait 4, 3, 4 : trop vague, d'où le test du pari.
 
 **Non repris de `grilling`** : questions sans plafond, attente d'une confirmation avant d'agir, un sous-agent par fait à chercher.
 
@@ -149,7 +157,7 @@ Le corps garde la règle ; la raison est ici.
 
 - **Demande entièrement spécifiée → produire** : ce modèle donne son meilleur quand on lui remet la spécification complète et qu'on le laisse dérouler.
 - **Premier jet dans le message de cadrage** : personne ne repart les mains vides d'un tour de cadrage.
-- **Jusqu'à 12 questions** : 12 est un plafond, pas une cible ; une question creuse ajoutée pour remplir coûte plus qu'une option de plus dans une question existante. `multiSelect` : une seule case récupère ce que trois questions demandaient. `preview` : deux extraits à comparer tranchent mieux qu'une question sur le format posée dans le vide. Une option de plus coûte une ligne ; une question de plus coûte un axe.
+- **4 à 12 questions** : 4 est un plancher, 12 un plafond, pas une cible ; une question creuse ajoutée pour remplir coûte plus qu'une option de plus dans une question existante. `multiSelect` : une seule case récupère ce que trois questions demandaient. `preview` : deux extraits à comparer tranchent mieux qu'une question sur le format posée dans le vide. Une option de plus coûte une ligne ; une question de plus coûte un axe.
 - **Critères écrits avant** : ils dirigent la production ; écrits après, ils ne font que la justifier. Un critère posé avant de produire et jamais relu à la fin n'a servi qu'à décorer le cadrage.
 - **Fichier de bord** : une conversation se vide, et c'est même ce qu'il faut faire quand elle s'allonge. Sans fichier, chaque nettoyage de contexte oblige à recadrer depuis zéro, et l'équipe finit par ne plus nettoyer.
 - **Deux tentatives puis arrêt** : varier légèrement une commande qui échoue est une boucle, et elle se paie en quota.
