@@ -4,6 +4,7 @@ Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empil
 
 ## 29/12/2026
 
+- email-prospection 1.2.1 : ne pas expliquer son métier au destinataire, aucun détail gênant, « sans inscription ».
 - email-prospection 1.2.0 : le pont entre le métier du destinataire et l'offre, un plan pour les indépendants et les particuliers, trois mails au plus par série, « un oui suffit » et la lecture annoncée retirés. Études dans references/preuves.md.
 - france-travail-extraction 11.25.5 : les accroches et les relances ne citent plus France Travail et disent « nous ».
 - email-prospection 1.1.5 : renvoi aux deux skills de prospection par achat de domaine retiré, projet abandonné par Julien.

@@ -47,12 +47,15 @@ en une à trois phrases :
 2. il montre une situation de travail qui en découle, avec un geste, un lieu, une question de client ;
 3. il dit ce que l'offre y ajoute, sans dévaloriser ce que la personne fait déjà.
 
-Exemple, pour une praticienne de spa : « Si une cliente vous demande, en se rhabillant, ce qu'elle pourrait changer chez
-elle, on sort du massage. C'est le terrain de la naturopathie : l'alimentation, le sommeil, les habitudes. »
+Exemple, pour une praticienne de spa : « Si une cliente vous demande ce qu'elle pourrait changer chez elle, on sort du
+massage. C'est le terrain de la naturopathie : l'alimentation, le sommeil, les habitudes. »
 
 - **Contrôle** : finir « Je vous écris parce que… » avec le fait de l'accroche. Impossible : changer de fait.
 - **Contrôle** : lire la phrase à quelqu'un d'un autre métier. Si elle marche aussi pour lui, ce n'est pas un pont
   (« il y a des métiers où ces compétences font l'essentiel du travail »).
+- Ne jamais expliquer au destinataire son propre métier (« en shiatsu, presque tout passe par les mains ») : à quelqu'un
+  qui l'exerce depuis dix ans, c'est condescendant. Décrire ce que l'offre ajoute.
+- Aucun détail intime ou gênant (corps, vêtement, santé).
 - Une supposition s'écrit comme telle (« si une cliente vous demande… »), jamais comme un fait sur la personne.
 
 ## L'ordre (exigence de Julien, 21/11/2026)
@@ -120,7 +123,9 @@ Praticien, artisan, personne en reconversion. Ni le tableau, ni le ton frontal.
 1. **Accroche** : un fait de son parcours, en une phrase. Rien derrière pour dire d'où il vient.
 2. **Pont** vers l'offre.
 3. **Qui écrit** : une phrase simple avec « nous », ce que nous enseignons ou vendons.
-4. **Une seule question**, puis la signature et la ligne « stop ». Ne pas empiler « un oui », « un non » et « stop ».
+4. **Une seule question**, qui propose une petite chose utile (un test, un document à parcourir) avant le programme et les
+   tarifs. Écrire « sans inscription », pas « sans laisser vos coordonnées » : il se demanderait d'où vient son adresse.
+   Puis la signature et la ligne « stop ». Ne pas empiler « un oui », « un non » et « stop ».
 
 Ton de conversation, phrases de longueurs différentes, « on » permis. Un particulier doit en principe avoir donné son accord avant d'être
 démarché par e-mail (CNIL) ; un professionnel, non, si l'offre touche à son métier : le signaler à Julien une fois, il décide.
