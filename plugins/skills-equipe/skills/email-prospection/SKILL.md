@@ -10,7 +10,8 @@ cinq secondes. Tout le message sert cette décision.
 
 Cette skill dit **quoi écrire**. Charger avec elle :
 
-- `humanizer` (mode embarqué), toujours, sur le texte fini ;
+- `humanizer` (mode embarqué), toujours, sur le texte fini. Le pont est un bloc imposé : elle le reformule, elle ne le
+  supprime pas ;
 - `message-outlook`, pour un mail isolé, à coller ou à déposer en brouillon. Inutile pour Warmbly ;
 - [references/warmbly.md](references/warmbly.md), avant de charger ou régler une campagne.
 
@@ -26,6 +27,33 @@ Cette skill dit **quoi écrire**. Charger avec elle :
 2. **Trouver le bon destinataire** : prénom de l'auteur affiché sur le site, sinon adresse de
    rédaction, sinon formulaire. Noter la source. Tutoyer si le site tutoie ses lecteurs.
 3. **Définir l'offre** (voir plus bas). Sans offre, pas de message.
+4. **Cibler le lot** : un métier et une même raison d'écrire. Le ciblage pèse bien plus que le texte. Si une même phrase
+   n'est pas vraie pour tout le lot, le couper ; qui n'a aucun lien avec l'offre en sort.
+
+## Quel plan
+
+- Partenariat, demande de lien, article sponsorisé : « L'ordre », ci-dessous.
+- Vente à une entreprise : « Vente à froid ».
+- Vente à un indépendant ou à un particulier : « Indépendants et particuliers ».
+
+Dans les trois cas, l'accroche mène à l'offre par un pont.
+
+## Le pont (demande de Julien, 29/12/2026)
+
+Passer du métier du destinataire à notre offre sans lien entre les deux est « trop brutal ». Le pont fait la relation,
+en une à trois phrases :
+
+1. il part du fait cité dans l'accroche ;
+2. il montre une situation de travail qui en découle, avec un geste, un lieu, une question de client ;
+3. il dit ce que l'offre y ajoute, sans dévaloriser ce que la personne fait déjà.
+
+Exemple, pour une praticienne de spa : « Si une cliente vous demande, en se rhabillant, ce qu'elle pourrait changer chez
+elle, on sort du massage. C'est le terrain de la naturopathie : l'alimentation, le sommeil, les habitudes. »
+
+- **Contrôle** : finir « Je vous écris parce que… » avec le fait de l'accroche. Impossible : changer de fait.
+- **Contrôle** : lire la phrase à quelqu'un d'un autre métier. Si elle marche aussi pour lui, ce n'est pas un pont
+  (« il y a des métiers où ces compétences font l'essentiel du travail »).
+- Une supposition s'écrit comme telle (« si une cliente vous demande… »), jamais comme un fait sur la personne.
 
 ## L'ordre (exigence de Julien, 21/11/2026)
 
@@ -33,16 +61,16 @@ Cette skill dit **quoi écrire**. Charger avec elle :
 |---|---|---|
 | Objet | Le bénéfice pour lui, chiffré si possible : « 80 € pour un article déjà écrit » | 3 à 7 mots |
 | **1. Accroche, en gras** | Ce qu'il gagne, tout de suite, en parlant de lui : « Vous pouvez gagner 80 € en publiant sur [site] un article que j'écris à votre place. » | 1 phrase |
-| 2. Pourquoi lui | Un fait précis tiré de **son** contenu, relié à l'offre | 1 phrase |
+| 2. Pourquoi lui | Un fait précis tiré de **son** contenu, relié à l'offre par le pont | 1 à 3 phrases |
 | 3. Qui je suis | Prénom, structure, ce qu'elle fait | 1 à 2 phrases |
 | **4. Ce que vous recevez** | 2 ou 3 puces, début en gras : le livrable, l'argent ou la contrepartie, la garantie | 1 ligne par puce |
 | **5. En échange** | Notre demande, une ligne, conditions comprises | 1 phrase |
-| 6. Question | Une seule, qui se répond en un mot : « Je vous l'envoie ? Un "oui" suffit. » | 1 phrase |
+| 6. Question | Une seule, qui se répond en un mot : « Je vous l'envoie ? » | 1 phrase |
 | Signature | Nom, structure, site | 3 lignes |
 
 **Corps : 125 mots au plus**, dès le premier jet, lisible sans défiler sur mobile. C'est un plafond,
-pas une cible : aucune longueur minimale. Supprimer toute phrase dont l'absence ne change rien pour
-le lecteur.
+pas une cible : aucune longueur minimale. Viser 50 à 90 mots. Supprimer toute phrase dont l'absence ne change rien pour
+le lecteur, sauf le pont.
 
 Ce qui ne passe pas : une première ligne qui parle de nous (« Je suis… », « Nous sommes… ») ou de
 notre produit. La présentation vient en troisième, jamais avant l'accroche. Un pitch en ouverture
@@ -60,8 +88,8 @@ reste celui d'une demande de partenariat ou de lien.
    détail qui n'appartient qu'à lui : « Quelqu'un qui tape "un coach sportif à <ville>" sur Google
    n'a aucune chance de vous trouver. » C'est la phrase la plus importante du mail : l'écrire en
    premier, la réécrire en dernier.
-2. **Le constat** prouve qu'on a regardé, en une phrase sèche : « J'ai regardé <domaine> : coaching
-   en studio, diplôme BPJEPS. Personne ne le voit. » Jamais « J'ai lu votre site » en ouverture :
+2. **Le constat** prouve qu'on a regardé, en une phrase sèche, sans annoncer la lecture : « Coaching
+   en studio, diplôme BPJEPS : personne ne le voit. » Jamais « J'ai lu votre site » en ouverture :
    c'est la marque du mail généré.
 3. **Qui écrit, en une phrase** : « Je suis le fondateur d'AI Skills Agency. On reprend vos
    campagnes. » On assume de vendre. Pas de preuve tirée d'une autre activité.
@@ -84,6 +112,18 @@ reste celui d'une demande de partenariat ou de lien.
   pas le vôtre » n'est vrai que si la question a été posée). Lui seul décide de l'assumer.
 
 Ce ton est un choix de Julien, pas un résultat mesuré.
+
+## Indépendants et particuliers
+
+Praticien, artisan, personne en reconversion. Ni le tableau, ni le ton frontal.
+
+1. **Accroche** : un fait de son parcours, en une phrase. Rien derrière pour dire d'où il vient.
+2. **Pont** vers l'offre.
+3. **Qui écrit** : une phrase simple avec « nous », ce que nous enseignons ou vendons.
+4. **Une seule question**, puis la signature et la ligne « stop ». Ne pas empiler « un oui », « un non » et « stop ».
+
+Ton de conversation, phrases de longueurs différentes, « on » permis. Un particulier doit en principe avoir donné son accord avant d'être
+démarché par e-mail (CNIL) ; un professionnel, non, si l'offre touche à son métier : le signaler à Julien une fois, il décide.
 
 ## L'offre irrésistible
 
@@ -120,7 +160,11 @@ Règles :
 - Demande de rendez-vous ou d'appel au premier message : une question d'intérêt (« ça vous
   intéresse ? », « je vous l'envoie ? ») répond mieux à froid. Proposer d'envoyer quelque chose fait
   le mieux (0,27 % de réponses positives contre 0,11 % pour un rendez-vous, Sales.co).
-- Plusieurs demandes ou plusieurs questions. Paragraphes de plus de deux phrases.
+- Plusieurs demandes ou plusieurs questions. Paragraphes de plus de deux phrases, sauf le pont (trois).
+- Lecture annoncée : « c'est ce que nous avons lu sur votre profil », « j'ai vu que ».
+- Pourcentage ou source de sondage dans le corps du premier mail. Un prix, une durée, un ordre de grandeur (« près d'un
+  Français sur deux ») passent. Si Julien tient au chiffre, le garder.
+- Même ossature et mêmes phrases d'une variante à l'autre : trois versions d'un test doivent sembler écrites trois fois.
 - Superlatifs sur nous. Faits inventés pour faire concret, y compris sur ses lecteurs
   (« beaucoup de vos lectrices… ») : écrire ce qu'on a vu, pas ce qu'on suppose.
 - Objet en capitales, points d'exclamation, « gratuit » dans l'objet.
@@ -153,6 +197,10 @@ symptôme) : s'accrocher à son sujet, pas à sa promesse.
 La délivrabilité passe avant l'esthétique. Réglages, commandes et pièges :
 [references/warmbly.md](references/warmbly.md), à lire avant de toucher à une campagne.
 
+- **Trois couches** : accroche écrite par personne, pont écrit par métier (champ `pont`), offre commune. Relire les trois à
+  la suite sur dix fiches de métiers différents avant de charger. Une accroche qui ne mène pas au pont se retire.
+- **Lire un test** : intéressés par personne contactée, à public égal, jamais les seules réponses. Pas de gagnant sur
+  quelques dizaines d'envois.
 - **Gras par défaut**, sans que Julien le redemande : 3 ou 4 mots ou groupes de mots par mail, ceux
   qui portent la promesse (la promesse seule en vente à froid). Jamais l'accroche personnalisée ni
   une phrase de politesse.
@@ -172,12 +220,15 @@ La délivrabilité passe avant l'esthétique. Réglages, commandes et pièges :
 
 ## Relance
 
-Une seule, 7 jours après, sans réponse : deux phrases, même offre, un fait ou un angle de plus que
-le premier mail. Après, on arrête.
+Mail isolé : une seule. Série : deux au plus, donc trois mails en tout. La première part 8 à 14 jours après, sans réponse :
+même offre, un fait ou un angle de plus que le premier mail, jamais « je reviens vers vous ». Après, on arrête.
 
 « Re : » seulement si elle part dans le même fil (étape 2 de la même campagne, ou réponse à notre
 propre mail). Autre campagne ou autre boîte : objet neuf. Google classe un faux « Re : » parmi les
 objets trompeurs.
+
+Études de 2025-2026 derrière le ciblage, le pont, les relances et la longueur, avec leurs limites :
+[references/preuves.md](references/preuves.md), à lire si une règle est contestée.
 
 ## Sources (relevées le 24/12/2026)
 

@@ -51,7 +51,7 @@ Routes de l'API et limite de 60 requêtes par minute :
 
 ## Relance dans le même fil
 
-Une étape 2 de la même campagne : `campaign add-step <id> --wait-after 7`. Contrôler avec
+Une étape 2 de la même campagne : `campaign add-step <id> --wait-after 8`. Contrôler avec
 `campaign steps` qu'une branche la relie à la précédente : sans elle, la relance ne part jamais.
 Absente (étape créée par l'API ou par une CLI ancienne) : `campaign edit-step` sur l'étape d'avant, avec
 `conditions = {"branches": [{"branch_id": "…", "target_step_id": "<étape suivante>",
