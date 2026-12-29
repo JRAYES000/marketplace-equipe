@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.25.3'
+  version: '11.25.4'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'Mesures et incidents des passes réelles : hors de ce dépôt public, dans JRAYES000/claude-config (privé), docs/marketplace-equipe/journal-france-travail.md. En cas de désaccord ce fichier-ci fait foi.'
 ---

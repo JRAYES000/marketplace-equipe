@@ -140,6 +140,9 @@ ASCII, ou du champ `recherche` de `routine/requetes.json` quand il diffère. Pi�
 de `navigateur.js` recopie, après « ### Ran Playwright code », le script exécuté (jusqu'à Playwright MCP 0.0.86) ; y chercher un mot comme
 « introuvable » donne un faux positif (3 recherches créées en double, supprimées). Ne lire que ce qui précède.
 
+- « Formation shiatsu dispo immediate maj 3 mois », « Coach bien-etre dispo immediate maj 3 mois », « Herboristerie dispo
+  immediate maj 3 mois », « Reiki dispo immediate maj 3 mois » (894 résultats), « Massage ayurvedique dispo immediate maj 3 mois »
+  (453), « Spa praticienne dispo immediate maj 3 mois » (2 144) : créées le 29/12/2026, filtre `ecole` ;
 - « Auxiliaire veterinaire reconversion dispo immediate maj 3 mois » (créée le 24/12/2026, 269 résultats, filtre `ecole`) ;
 - « Conseillere parapharmacie reconversion dispo immediate maj 3 mois » (créée le 24/12/2026, 58 résultats, filtre `vente-bio`) ;
 - « Praticienne bien-etre dispo immediate maj 3 mois » (créée le 21/12/2026, 3 476 résultats, filtre `ecole`) ;
