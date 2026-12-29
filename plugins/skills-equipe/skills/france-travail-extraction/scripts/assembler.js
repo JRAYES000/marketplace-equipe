@@ -208,7 +208,8 @@ function emailConfirme(p, a, email) {
 
 const METIER_COURT = { A: 'Autre soin ou bien-etre', I: 'Infirmiere', S: 'Aide-soignante', P: 'Preparatrice en pharmacie', E: 'Estheticienne', V: 'Auxiliaire de vie', B: 'Vente bio ou parapharmacie' };
 // Jamais « France Travail » dans un mail (Julien, 29/12/2026) ; signés Julien et Eva, les mails disent « nous ».
-const accroche = t => /votre profil/.test(t) ? t.replace(/profil France Travail/g, 'profil') : t.trim().replace(/[.\s]+$/, '') + " : c'est ce que nous avons lu sur votre profil. Il y a des métiers où ces compétences font l'essentiel du travail.";
+// Une seule phrase, sans formule ajoutée : le pont vers la naturopathie est dans le mail, un par famille de métier (n8n 43 et 141).
+const accroche = t => t.replace(/profil France Travail/g, 'profil').trim().replace(/([^.!?])$/, '$1.');
 const relance = t => /^(Je|Nous) vous a/.test(t) ? t : 'Nous vous avons écrit la semaine dernière à propos de ' + t.trim().replace(/[.\s]+$/, '') + '.';
 
 function construire() {

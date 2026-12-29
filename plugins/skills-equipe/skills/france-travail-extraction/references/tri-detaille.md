@@ -78,14 +78,11 @@ Sorti de `SKILL.md` le 21/12/2026 (v11.22). À lire pour un cas que la version c
      - **Objet** (40 caractères au plus) : quelques mots en minuscules, sans point, repris du
        profil. Exemples réels : « neuf ans d'infirmière », « votre projet d'entreprise »,
        « le soin, côté animal », « avide d'apprendre ».
-     - **Accroche** (320 au plus) : deux ou trois phrases en « vous ». Elle cite ce que le profil
-       dit de concret, sans jamais nommer France Travail (années de métier, projet, mots de la personne), puis fait
-       le pont vers « le métier dont je vous parle », sans le nommer : la phrase suivante du mail
-       présente la naturopathie. Projet déjà arrêté ailleurs → le reconnaître (« Votre projet est
-       clair, je vous montre juste une autre piste »). Exemple réel : « Neuf années d'infirmière,
-       et l'envie d'explorer de nouveaux horizons en gardant vos compétences humaines : c'est ce
-       que nous avons lu sur votre profil. Il y a des métiers où ces compétences font
-       l'essentiel du travail. »
+     - **Accroche** (320 au plus) : une phrase entière en « vous », qui cite ce que le profil dit de
+       concret (années de métier, projet, mots de la personne). Rien d'autre : pas de « lu sur votre
+       profil », pas de France Travail, pas d'annonce de la suite. Le mail enchaîne sur un pont écrit
+       pour la famille de métier. Exemple réel : « Vous exercez le shiatsu à votre compte depuis dix
+       ans, au sol sur tatami ou sur table. »
      - **Relance** (160 au plus) : une phrase qui ouvre le mail de J+7 et rappelle le premier.
        Neutre : la campagne A, B ou C est tirée après coup, la phrase ne présume pas du thème de
        la relance. Exemples réels : « Nous vous avons écrit la semaine dernière à propos de vos dix

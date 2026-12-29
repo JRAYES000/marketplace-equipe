@@ -4,6 +4,7 @@ Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empil
 
 ## 29/12/2026
 
+- france-travail-extraction 11.26.0 : l'accroche est une seule phrase en « vous », sans formule ajoutée. Le pont vers la naturopathie vient du mail, par famille de métier.
 - email-prospection 1.2.1 : ne pas expliquer son métier au destinataire, aucun détail gênant, « sans inscription ».
 - email-prospection 1.2.0 : le pont entre le métier du destinataire et l'offre, un plan pour les indépendants et les particuliers, trois mails au plus par série, « un oui suffit » et la lecture annoncée retirés. Études dans references/preuves.md.
 - france-travail-extraction 11.25.5 : les accroches et les relances ne citent plus France Travail et disent « nous ».

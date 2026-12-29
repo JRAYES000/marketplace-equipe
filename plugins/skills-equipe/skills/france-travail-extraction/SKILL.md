@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.25.5'
+  version: '11.26.0'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'Mesures et incidents des passes réelles : hors de ce dépôt public, dans JRAYES000/claude-config (privé), docs/marketplace-equipe/journal-france-travail.md. En cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -154,16 +154,16 @@ Clé = `pag` de la revue. Une ligne par profil, trois formes :
 
 ```json
 {
-"142": ["Praticien massage bien-être", "A", "du massage amma au balinais", "Masseur certifié depuis quatre ans, du massage amma assis au balinais", "votre palette de massages"],
+"142": ["Praticien massage bien-être", "A", "du massage amma au balinais", "Masseur certifié depuis quatre ans, vous pratiquez du amma assis au balinais", "votre palette de massages"],
 "178": ["Praticien massage bien-être", "A", "!email sans rapport avec le nom"],
 "175": ["Masseuse bien-être", "A"]
 }
 ```
 
-1. **Avec email** : Fonction, Metier, Objet, fait lu, sujet de la relance. Le script ajoute « : c'est ce
-   que nous avons lu sur votre profil. Il y a des métiers où ces compétences font l'essentiel du
-   travail. » et « Nous vous avons écrit la semaine dernière à propos de … ». Jamais « France Travail »
-   dans ces textes (Julien, 29/12/2026).
+1. **Avec email** : Fonction, Metier, Objet, fait lu, sujet de la relance. Le fait lu est une phrase
+   entière qui dit « vous » (« Vous massez depuis quatre ans, du amma assis au balinais ») : elle ouvre le
+   mail telle quelle, et le mail enchaîne sur un pont propre à la famille de métier. Ni « lu sur votre
+   profil » ni « France Travail » (Julien, 29/12/2026). Animaux et petite enfance : n8n 43 les laisse hors campagne.
 2. **Lead douteux** : `!motif`. La fiche est écrite sans entrer en campagne : adresse encore douteuse après
    relecture, `[ordre …]` avec une adresse sans rapport avec le nom, profil qui ne dit rien de concret.
    Jamais d'accroche générique pour remplir. **`[nom …]` sans « A RELIRE » n'est pas douteux**, même si
