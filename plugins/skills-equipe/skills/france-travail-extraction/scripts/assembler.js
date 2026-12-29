@@ -207,8 +207,9 @@ function emailConfirme(p, a, email) {
 }
 
 const METIER_COURT = { A: 'Autre soin ou bien-etre', I: 'Infirmiere', S: 'Aide-soignante', P: 'Preparatrice en pharmacie', E: 'Estheticienne', V: 'Auxiliaire de vie', B: 'Vente bio ou parapharmacie' };
-const accroche = t => /France Travail/.test(t) ? t : t.trim().replace(/[.\s]+$/, '') + " : c'est ce que j'ai lu sur votre profil France Travail. Il y a des métiers où ces compétences font l'essentiel du travail.";
-const relance = t => /^Je vous ai /.test(t) ? t : 'Je vous ai écrit la semaine dernière à propos de ' + t.trim().replace(/[.\s]+$/, '') + '.';
+// Jamais « France Travail » dans un mail (Julien, 29/12/2026) ; signés Julien et Eva, les mails disent « nous ».
+const accroche = t => /votre profil/.test(t) ? t.replace(/profil France Travail/g, 'profil') : t.trim().replace(/[.\s]+$/, '') + " : c'est ce que nous avons lu sur votre profil. Il y a des métiers où ces compétences font l'essentiel du travail.";
+const relance = t => /^(Je|Nous) vous a/.test(t) ? t : 'Nous vous avons écrit la semaine dernière à propos de ' + t.trim().replace(/[.\s]+$/, '') + '.';
 
 function construire() {
   const profils = journal().map(r => ({ ...r, ...identite(r.nom) }));

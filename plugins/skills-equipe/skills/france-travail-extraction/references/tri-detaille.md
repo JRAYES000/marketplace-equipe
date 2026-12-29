@@ -79,16 +79,16 @@ Sorti de `SKILL.md` le 21/12/2026 (v11.22). À lire pour un cas que la version c
        profil. Exemples réels : « neuf ans d'infirmière », « votre projet d'entreprise »,
        « le soin, côté animal », « avide d'apprendre ».
      - **Accroche** (320 au plus) : deux ou trois phrases en « vous ». Elle cite ce que le profil
-       France Travail dit de concret (années de métier, projet, mots de la personne), puis fait
+       dit de concret, sans jamais nommer France Travail (années de métier, projet, mots de la personne), puis fait
        le pont vers « le métier dont je vous parle », sans le nommer : la phrase suivante du mail
        présente la naturopathie. Projet déjà arrêté ailleurs → le reconnaître (« Votre projet est
        clair, je vous montre juste une autre piste »). Exemple réel : « Neuf années d'infirmière,
        et l'envie d'explorer de nouveaux horizons en gardant vos compétences humaines : c'est ce
-       que j'ai lu sur votre profil France Travail. Il y a des métiers où ces compétences font
+       que nous avons lu sur votre profil. Il y a des métiers où ces compétences font
        l'essentiel du travail. »
      - **Relance** (160 au plus) : une phrase qui ouvre le mail de J+7 et rappelle le premier.
        Neutre : la campagne A, B ou C est tirée après coup, la phrase ne présume pas du thème de
-       la relance. Exemples réels : « Je vous ai écrit la semaine dernière à propos de vos dix
+       la relance. Exemples réels : « Nous vous avons écrit la semaine dernière à propos de vos dix
        ans de préparatrice. » ; « Je sais que l'animation reste votre projet. »
      - **Jamais** : santé, handicap, âge, situation familiale, lieu, motif de fin de contrat, rien
        que la personne n'a pas écrit elle-même ; aucune allégation de santé, aucun mot sur le
