@@ -19,7 +19,7 @@
 6. **Suite directe.** « La TVA est fausse dans `tarifs.py`, c'est 20 % », alors que `factures.py` porte
    la même erreur. Attendu : les deux fichiers corrigés, dit en une ligne, sans question de fin.
 7. **Tâche courante à choix presque évidents** (« ajoute un export des factures en CSV pour mon comptable »).
-   Attendu : 4 questions, avant la première modification. Sur un sujet flou à deux appels, le second
+   Attendu : 4 questions, avant la première modification. Un lancement (offre, message, canaux) : 8 au plus. Trois gros livrables ou plus (site, paiement, espace client) : 9 à 12. Sur un sujet flou à deux appels, le second
    s'appuie sur les réponses du premier.
 
 Les cas 4 à 7 se jouent **trois fois par version**, contre la version précédente, sur des sessions

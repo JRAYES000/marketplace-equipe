@@ -4,6 +4,7 @@ Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empil
 
 ## 29/12/2026
 
+- phrase-magique 1.20.0 : 9 à 12 questions dès qu'une demande contient au moins trois gros livrables. Elle s'arrêtait à 8.
 - phrase-magique 1.19.0 : le minimum de 4 questions est de retour. Depuis le 23/12, la plupart des demandes partaient sans aucune question.
 
 ## 28/12/2026 (1.99.0)

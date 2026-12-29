@@ -9,6 +9,7 @@ Sommaire : [Plancher de 4 questions, 29/12/2026](#plancher-de-4-questions-291220
 - **Cause dans le texte** : « 4 à 12 » était devenu « jusqu'à 12 », « une ou deux suffisent souvent », et toute réponse devinable passait en hypothèse. Or ces questions servent aussi à vérifier la compréhension. Le plancher de 4 revient, le test du pari s'en va.
 - **Consignes concurrentes** : l'`AskUserQuestion` de Claude Desktop dit de ne demander qu'en cas de blocage. La skill dit maintenant qu'elle passe devant.
 - **Banc, avec cette description de l'outil et une demande dont presque tout se lit** (2 demandes × 3 passages) : 1, 0, 0, 0, 0, 0 question en 1.18.1 ; 4 à chaque passage en 1.19.0. Les bancs du 23/12, à l'outil décrit de façon neutre, donnaient 3 et n'avaient pas vu la panne : garder la vraie description dans le banc.
+- **Chantier vaste, 1.20.0** (décision de Julien) : « jusqu'à 12 seulement » s'arrêtait à 8, 3 fois sur 3, sur un service en ligne à six livrables. Avec un seuil compté (trois gros livrables) : 12, 12, 12, et 12, 11, 12 sur une seconde demande. Sans la phrase « les pièces d'un même projet n'en font qu'un », un simple lancement montait à 12, 13 et 8 ; avec elle, 8, 8, 8.
 
 ## Relecture du 23/12/2026
 
