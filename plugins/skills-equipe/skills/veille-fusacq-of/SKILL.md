@@ -57,7 +57,8 @@ faut lire chaque annonce `…/vente-entreprise-<slug>,<réf>_fr_`. Dans le markd
 1. **n8n** `FQ9UisI8ZmAquhmo` « Veille · Fusacq, OF à racheter ≤ 50 k€ », tous les 3 jours à 7 h
    (Paris) : lit les 7 pages et la table `fusacq_annonces` (`2okloakEd6YEevR4`), puis ouvre les
    nouvelles annonces, celles de l'Excel, et les écartées dont la date a changé dans la liste
-   (choix de Julien, 30/12/2026 : pas de relecture complète). Il enregistre tout et envoie un email à
+   (choix de Julien, 30/12/2026). Le 1er du mois, toutes les écartées encore en ligne sont relues ;
+   même chose à la demande avec `?mensuel=1` au bout de l'adresse de lancement. Il enregistre tout et envoie un email à
    contact@ecole-naturo.fr pour une nouvelle retenue, une écartée entrée dans les critères ou un
    changement de prix. Un retrait se marque sans email, et seulement si l'annonce manque dans une liste
    lue en entier **et** que sa page dit « Annonce introuvable ». Une annonce de l'Excel n'en sort jamais.
@@ -69,8 +70,8 @@ faut lire chaque annonce `…/vente-entreprise-<slug>,<réf>_fr_`. Dans le markd
 3. Sources du workflow : `n8n/construire.py` (republie, `FIRECRAWL_CRED_ID` requis pour l'activer),
    `extraire.js`, `choisir.js`, `analyser.js`, `email.js`. Une annonce mal lue n'est pas enregistrée : relue au
    passage suivant, de même qu'une annonce qui renvoie vers l'accueil de Fusacq (pas encore consultable, sans `Réf. :`).
-   Une écartée dont le prix baisse sans que Fusacq change sa date passe inaperçue.
-   Les titres sont en `#` ou `##` selon la route. Coût : ~22 crédits par passage (7 pages, 13 suivies, quelques nouvelles).
+   Fusacq change parfois un prix sans changer la date (92625) : une écartée peut attendre le 1er du mois.
+   Les titres sont en `#` ou `##` selon la route. Coût : ~22 crédits par passage (7 pages, 13 suivies, quelques nouvelles), ~37 de plus le 1er du mois.
 
 ## Identifier la société d'une annonce
 
