@@ -28,9 +28,12 @@
     { "requete": "diététicienne reconversion", "filtre": "ecole", "statut": "abandonnee", "rendement": 0.1, "note": "6 fiches pour 60 CV le 06/12/2026" },
     { "requete": "formation shiatsu", "filtre": "ecole", "statut": "validee", "rendement": 0.31, "note": "392 resultats le 28/12/2026 ; validee par Julien le 28/12/2026" },
     { "requete": "coach bien-être", "filtre": "ecole", "statut": "validee", "rendement": 0.39, "note": "1534 resultats le 28/12/2026 ; validee par Julien le 28/12/2026" },
-    { "requete": "herboristerie", "filtre": "ecole", "statut": "validee", "rendement": 0.63, "note": "424 resultats le 28/12/2026 ; validee par Julien le 28/12/2026" },
-    { "requete": "reiki", "filtre": "ecole", "statut": "validee", "rendement": 0.65, "note": "894 resultats le 29/12/2026 ; validee par Julien le 29/12/2026" },
+    { "requete": "herboristerie", "filtre": "ecole", "statut": "validee", "rendement": 0.23, "note": "424 resultats le 28/12/2026 ; validee par Julien le 28/12/2026 ; s epuise : 0,63 le 29/12, 0,23 le 30/12/2026" },
+    { "requete": "reiki", "filtre": "ecole", "statut": "validee", "rendement": 0.15, "note": "894 resultats le 29/12/2026 ; validee par Julien le 29/12/2026 ; epuisee : 0,65 le 29/12, 0,15 le 30/12/2026, le reste cite le reiki en loisir" },
     { "requete": "massage ayurvédique", "filtre": "ecole", "statut": "validee", "rendement": 0.43, "note": "453 resultats le 29/12/2026 ; validee par Julien le 29/12/2026" },
-    { "requete": "spa praticienne", "filtre": "ecole", "statut": "validee", "rendement": 0.89, "note": "2 144 resultats le 29/12/2026 ; validee par Julien le 29/12/2026" }
+    { "requete": "spa praticienne", "filtre": "ecole", "statut": "validee", "rendement": 0.94, "note": "2 144 resultats le 29/12/2026 ; validee par Julien le 29/12/2026" },
+    { "requete": "masseuse", "filtre": "ecole", "statut": "validee", "rendement": 0.67, "note": "1 737 resultats le 30/12/2026 ; validee par Julien le 30/12/2026 ; ecarter les kinesitherapeutes" },
+    { "requete": "professeur de pilates", "filtre": "ecole", "statut": "validee", "rendement": 0.48, "note": "210 resultats le 30/12/2026 ; validee par Julien le 30/12/2026" },
+    { "requete": "méditation", "filtre": "ecole", "statut": "proposee", "rendement": null, "note": "acceptee par Julien le 30/12/2026 pour un lot demande, pas encore lancee" }
   ]
 }

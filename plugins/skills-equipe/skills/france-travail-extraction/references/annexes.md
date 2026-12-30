@@ -143,6 +143,8 @@ de `navigateur.js` recopie, après « ### Ran Playwright code », le script exé
 - « Formation shiatsu dispo immediate maj 3 mois », « Coach bien-etre dispo immediate maj 3 mois », « Herboristerie dispo
   immediate maj 3 mois », « Reiki dispo immediate maj 3 mois » (894 résultats), « Massage ayurvedique dispo immediate maj 3 mois »
   (453), « Spa praticienne dispo immediate maj 3 mois » (2 144) : créées le 29/12/2026, filtre `ecole` ;
+- « Masseuse dispo immediate maj 3 mois » (1 737 résultats), « Professeur de pilates dispo immediate maj 3 mois » (210) :
+  créées le 30/12/2026, filtre `ecole` ;
 - « Auxiliaire veterinaire reconversion dispo immediate maj 3 mois » (créée le 24/12/2026, 269 résultats, filtre `ecole`) ;
 - « Conseillere parapharmacie reconversion dispo immediate maj 3 mois » (créée le 24/12/2026, 58 résultats, filtre `vente-bio`) ;
 - « Praticienne bien-etre dispo immediate maj 3 mois » (créée le 21/12/2026, 3 476 résultats, filtre `ecole`) ;
