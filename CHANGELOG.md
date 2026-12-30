@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 30/12/2026
+
+- veille-fusacq-of 1.2.3 : les nouvelles annonces arrivent sur contact@ecole-naturo.fr.
+
 ## 29/12/2026
 
 - france-travail-extraction 11.26.0 : l'accroche est une seule phrase en « vous », sans formule ajoutée. Le pont vers la naturopathie vient du mail, par famille de métier.
