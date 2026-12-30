@@ -4,6 +4,7 @@ Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empil
 
 ## 30/12/2026
 
+- france-travail-extraction 11.26.1 : vues de la base refaites. Lire « Classement des requêtes » avant de choisir les requêtes d'un lot.
 - veille-fusacq-of 1.3.1 : les annonces écartées sont relues le 1er du mois.
 - veille-fusacq-of 1.3.0 : la routine relit les annonces suivies ; changement de prix, retrait et entrée dans les critères détectés.
 - veille-fusacq-of 1.2.3 : les nouvelles annonces arrivent sur contact@ecole-naturo.fr.

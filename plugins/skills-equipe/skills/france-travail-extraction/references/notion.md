@@ -13,7 +13,7 @@ pas y revenir sans demande explicite de Julien.
 Repères Notion : base `42ce7fe5dbf88158b7b4c02bc4e866de` (page ECOLE NATURO), source de données
 `collection://42ce7fe5-dbf8-81bd-813e-000b1acb1dfc`, connexion interne « Leads France Travail -
 API » (espace CLAUDE PARTNERS). Refaite le 04/12/2026 sur le modèle de la base Mes Droits
-Chômage (mêmes vues, plus « Par métier ») ; l'ancienne base (`1cfd41a2…`, 471 fiches) est
+Chômage ; vues refaites le 30/12/2026 (liste ci-dessous) ; l'ancienne base (`1cfd41a2…`, 471 fiches) est
 supprimée, et les 387 anciens leads nommés restent sautés par leurs empreintes (`ecartes.json`,
 section « Empreintes hors-cible »). Les 84 anciens anonymes ne sont plus reconnus.
 Jeton `NOTION_TOKEN_FT` dans le coffre de secrets. Une nouvelle
@@ -88,7 +88,11 @@ Le workflow n8n 43 les lit : avec les trois, le contact entre en campagne et le 
 Posés hors extraction, jamais écrits par `notion.js` (23/11/2026) : les valeurs de `Statut`
 `Contacte`, `A repondu`, `Inscrit`, `Pas interesse` ; les colonnes `Dernier contact` (date),
 `Information RGPD donnee` (case), `Demande de suppression` (date) et la formule `A supprimer
-avant` ; les vues « À appeler », « À relancer », « RGPD - à supprimer ». Valeurs anciennes encore
+avant` ; les vues. Depuis le 30/12/2026 (choix de Julien) : « Tous les leads », « Intéressés à rappeler »,
+« Classement des requêtes », « Classement des scénarios », « Refus par scénario », « Par requête », « À appeler »,
+« RGPD - à supprimer ». `Scenario` et `Resultat` sont des formules : ne jamais les écrire. **Avant de choisir les requêtes
+d'un lot, lire « Classement des requêtes »** : contactés, réponses et intéressés de chacune, recalculés chaque jour à 14 h
+(n8n 119). Les mails partis et les réponses s'écrivent seuls en tête de fiche (n8n 142). Valeurs anciennes encore
 présentes dans l'ancienne base seulement : `Importe SalesHandy`, `Ecarte`. La base de l'École
 du 04/12/2026 n'a plus `Commune` ; `Objet`, `Accroche` et `Relance` y sont revenues le 06/12/2026. Règles de suivi : `references/suivi.md`.
 
