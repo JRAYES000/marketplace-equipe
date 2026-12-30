@@ -55,19 +55,22 @@ faut lire chaque annonce `…/vente-entreprise-<slug>,<réf>_fr_`. Dans le markd
 ## La routine (déjà en place)
 
 1. **n8n** `FQ9UisI8ZmAquhmo` « Veille · Fusacq, OF à racheter ≤ 50 k€ », tous les 3 jours à 7 h
-   (Paris) : lit les 7 pages, garde les références absentes de la table `fusacq_annonces`
-   (`2okloakEd6YEevR4`), lit chaque nouvelle annonce, applique les critères, enregistre tout
-   (retenue ou motif du rejet) et envoie un email à contact@ecole-naturo.fr s'il y a des retenues.
+   (Paris) : lit les 7 pages et la table `fusacq_annonces` (`2okloakEd6YEevR4`), puis ouvre les
+   nouvelles annonces, celles de l'Excel, et les écartées dont la date a changé dans la liste
+   (choix de Julien, 30/12/2026 : pas de relecture complète). Il enregistre tout et envoie un email à
+   contact@ecole-naturo.fr pour une nouvelle retenue, une écartée entrée dans les critères ou un
+   changement de prix. Un retrait se marque sans email, et seulement si l'annonce manque dans une liste
+   lue en entier **et** que sa page dit « Annonce introuvable ». Une annonce de l'Excel n'en sort jamais.
    Lancement manuel : nœud webhook « Lancer à la main » du workflow (adresse dans n8n, pas ici : dépôt public).
 2. **Tâche Windows `FusacqVersExcel`** (PC de bureau depuis le 26/12/2026, 10 h à Sofia, et à l'ouverture de session) :
-   `n8n/fusacq_vers_excel.py` copie les retenues `ajoute_excel = false` dans le tableau, puis les
-   marque ajoutées. Fichier ouvert : écrit dans Excel lui-même et enregistre ;
+   `n8n/fusacq_vers_excel.py` ajoute les retenues `ajoute_excel = false` et reporte prix, « Statut » et
+   « Changements » des lignes `maj_excel = true`, sans toucher aux autres colonnes ni recréer une ligne supprimée. Fichier ouvert : écrit dans Excel lui-même et enregistre ;
    fermé : l'ouvre en arrière-plan, enregistre, referme. Journal : `n8n/fusacq_vers_excel.log`.
 3. Sources du workflow : `n8n/construire.py` (republie, `FIRECRAWL_CRED_ID` requis pour l'activer),
-   `extraire.js`, `analyser.js`, `email.js`. Une annonce mal lue n'est pas enregistrée : relue au
+   `extraire.js`, `choisir.js`, `analyser.js`, `email.js`. Une annonce mal lue n'est pas enregistrée : relue au
    passage suivant, de même qu'une annonce qui renvoie vers l'accueil de Fusacq (pas encore consultable, sans `Réf. :`).
-   Une annonce déjà dans la table n'est plus relue : une baisse de prix ou une vente ne se voit qu'en la rouvrant.
-   Les titres sont en `#` ou `##` selon la route. Coût : ~7 crédits par passage + 1 par nouvelle annonce.
+   Une écartée dont le prix baisse sans que Fusacq change sa date passe inaperçue.
+   Les titres sont en `#` ou `##` selon la route. Coût : ~22 crédits par passage (7 pages, 13 suivies, quelques nouvelles).
 
 ## Identifier la société d'une annonce
 
