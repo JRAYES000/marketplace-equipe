@@ -233,7 +233,8 @@ pertinent est plus petit que la cible, le dire. **Ne jamais compléter avec du h
 
    L'email est lu par `scripts/email-cv.js` (tests : `node --test tests/email-cv.test.js`).
    Il **recolle** une partie locale coupée en fin de ligne (CV en deux
-   colonnes : « …VANDERMEU » puis « LEN@… ») ou séparée par une espace (« prenom. nom@… »), et le
+   colonnes : « …VANDERMEU » puis « LEN@… ») ou séparée par une espace (« prenom. nom@… »),
+   ou une adresse coupée avant l'arobase (« prenom.nom » puis « @gmail.com ») ou après le point (« …@hotmail. » puis « fr »), et la
    marque `[RECOLLE]` ; il **retire** les caractères de tête parasites (`_`, `.`, `-` collés par
    l'icône d'enveloppe). Il ne corrige jamais une lettre mal lue : il la signale (étape 2).
 2. **Revue** :

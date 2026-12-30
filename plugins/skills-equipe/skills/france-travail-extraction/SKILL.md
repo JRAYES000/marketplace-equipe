@@ -9,7 +9,7 @@ description: >
   CV est mentionné.
 compatibility: "Claude Code, en CLI comme dans Claude Desktop (où le navigateur passe par scripts/navigateur.js). Requiert le serveur MCP Playwright avec un profil persistant (--user-data-dir, appareil enrôlé sur France Travail), l'API publique Notion (variable NOTION_TOKEN_FT, connexion interne « Leads France Travail - API »), l'outil Bash avec node, poppler et tesseract. Ni Claude in Chrome, ni le connecteur Notion MCP, ni NocoDB."
 metadata:
-  version: '11.26.2'
+  version: '11.26.3'
   environment: 'Claude Code, rédigé pour Claude Sonnet 5.5 (fonctionne aussi sous Opus). Playwright MCP pour la session recruteur, outil Bash pour les scripts fournis. Livrable = la base Notion « Leads France Travail », seule base de la skill.'
   journal: 'Mesures et incidents des passes réelles : hors de ce dépôt public, dans JRAYES000/claude-config (privé), docs/marketplace-equipe/journal-france-travail.md. En cas de désaccord ce fichier-ci fait foi.'
 ---
@@ -90,8 +90,8 @@ règle. Un bon profil sauté → corriger `filtres.json`, le dire.
 
 **2. Trier et écrire** `<dossier d'état>/passe/choix.json` (chemin exact donné par le script), avec
 **seulement les profils gardés**, règles plus bas. Relire d'abord sur le CV toute adresse marquée
-« A RELIRE » ou presque égale au nom à une lettre près (la lecture optique se trompe d'une lettre), toutes en
-un appel, avec les noms de fichier donnés par la revue :
+« A RELIRE » ou presque égale au nom à une lettre près (la lecture optique se trompe d'une lettre), et tout CV gardé
+« (sans email) » : l'adresse y est parfois dans une image. Toutes en un appel, avec les noms de fichier de la revue :
 
 ```bash
 bash "<skill>/scripts/relire-cv.sh" "Document (3).pdf" "Document (17).pdf"

@@ -93,3 +93,37 @@ test('v11.6 : pas de recollage si la ligne suivante est un mot, ni si l extensio
   assert.strictEqual(lireEmail('camille@exemple.co\nmobile 06\n').email, 'camille@exemple.co');
   assert.strictEqual(lireEmail('camille@exemple.c\nPermis B\n').email, '');
 });
+
+// « | » = fin de ligne : ecrit autrement, scan-secrets.sh lit le « n » du saut de ligne comme une partie locale.
+const enLignes = s => s.replace(/\|/g, '\n');
+
+test('v11.26.3 : adresse coupee avant l arobase ou apres le dernier point, recollee et marquee', () => {
+  for (const [texte, attendu] of [
+    [' claire.exemple|@gmail.com|Competences|', 'claire.exemple@gmail.com'],
+    ['06 00 00 00 05|paul99.exemple|@yahoo.fr|', 'paul99.exemple@yahoo.fr'],
+    ['Email|claireexemple|@orange.fr|', 'claireexemple@orange.fr'],
+    ['Email : claire.exemple|@gmail.com|', 'claire.exemple@gmail.com'],
+    ['claire.exemple@hotmail.|fr|Permis B', 'claire.exemple@hotmail.fr'],
+    ['claire.exemple@laposte.|net|', 'claire.exemple@laposte.net'],
+    ['Masseuse 06 00 00 00 05 claire.exemple @gmail.com Experience', 'claire.exemple@gmail.com'],
+    ['Yoga 06 00 00 00 06 paul.exemple@hotmail. fr Qualites', 'paul.exemple@hotmail.fr'],
+  ]) assert.deepStrictEqual(lireEmail(enLignes(texte)), { email: attendu, marques: ['RECOLLE'] }, texte);
+});
+
+test('v11.26.3 : l adresse coupee du candidat passe avant celle d un employeur citee plus bas', () => {
+  for (const texte of [
+    'claire.exemple|@gmail.com|Experience|contact@institut-exemple.fr',
+    'claire.exemple@gmail.|com|Experience|contact@institut-exemple.fr',
+    'Claire EXEMPLE claire.exemple @gmail.com Experience contact@institut-exemple.fr',
+  ]) assert.strictEqual(lireEmail(enLignes(texte)).email, 'claire.exemple@gmail.com');
+});
+
+test('v11.26.3 : temoins, aucune adresse fabriquee', () => {
+  for (const texte of [
+    'Instagram|@studio.fr|', 'Instagram|@claire.exemple|', 'Massages|@studio-zen.fr|', '06.00.00.00.05|@gmail.com|',
+    'E-mail|@gmail.com|', 'claire.exemple@hotmail.|francais courant|', 'claire.exemple@hotmail.|me former au massage|',
+    'Accueil du public, caisse.v2          06 00|@gmail.com', 'exemple @gmail.com', 'Contact 06.00.00.00.05 @gmail.com',
+    'claire.exemple@hotmail. francais courant',
+  ]) assert.strictEqual(lireEmail(enLignes(texte)).email, '', texte);
+  assert.deepStrictEqual(lireEmail(enLignes('Instagram|@claire.exemple|claire.exemple@exemple.fr')), { email: 'claire.exemple@exemple.fr', marques: [] });
+});

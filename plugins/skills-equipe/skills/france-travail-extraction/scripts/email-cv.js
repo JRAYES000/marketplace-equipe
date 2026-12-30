@@ -13,6 +13,8 @@
 //      une espace est recolle ; le « l » colle au nom est signale, jamais corrige.
 //   3. caractere de tete parasite (icone d'enveloppe) : « _maxou-du-29@… ». Retire.
 //   4. lettres mal lues : « sCsatelierdubois7@… ». Signale (partie locale sans rien du nom).
+//   5. (v11.26.3) adresse coupee avant l'arobase ou apres le dernier point : absente, ou remplacee par
+//      celle d'un employeur citee plus bas. Recollee et marquee, donc relue sur le CV.
 // Tests : node --test tests/email-cv.test.js (fichiers texte fictifs, aucune donnee reelle).
 'use strict';
 
@@ -66,14 +68,60 @@ function prefixeLignePrecedente(prec, ligne, debut, local) {
   return frag;
 }
 
+// Mot pose au-dessus d'un compte de reseau social (« Instagram » / « @studio.fr ») : pas une partie locale.
+const RESEAUX = /^(instagram|insta|facebook|linkedin|tiktok|twitter|snapchat|youtube|pinterest|site|web)$/i;
+const RE_FAI = new RegExp('^(' + FAI + ')\\.', 'i');
+
+// v11.26.3 : adresse coupee juste avant l'arobase, « claire.exemple » / « @gmail.com » (deux CV le 30/12/2026).
+// La ligne commence par « @domaine.extension », extension courante. Le mot qui finit la ligne precedente
+// est pris s'il est seul sur sa ligne (libelle « Email : » admis) ou aligne sur la meme colonne, et s'il
+// ressemble a une partie locale : un separateur ou un chiffre, ou une messagerie connue derriere l'arobase.
+function coupeeAvantArobase(prec, ligne) {
+  const m = ligne.match(/^(\s*)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.([A-Za-z]{2,}))(?=\s|$)/);
+  if (!m || !prec || !EXTENSIONS.has(m[3].toLowerCase())) return '';
+  const q = prec.match(new RegExp('(^|\\s)([' + CAR + ']{2,})\\s*$'));
+  if (!q) return '';
+  const frag = q[2], col = q.index + q[1].length;
+  if (LIBELLES.test(frag) || RESEAUX.test(frag) || !/[A-Za-z]/.test(frag) || /[.]$/.test(frag)) return '';
+  const avant = prec.slice(0, col).replace(/[^A-Za-zÀ-ÿ0-9]+/g, ' ').trim();
+  const seul = !avant || LIBELLES.test(avant.replace(/ /g, '-')) || LIBELLES.test(avant);
+  if (!seul && Math.abs(col - m[1].length) > 3) return '';
+  if (!/[._\-0-9]/.test(frag) && !RE_FAI.test(m[2])) return '';
+  return nettoyer(frag) + '@' + m[2];
+}
+
+// v11.26.3 : adresse coupee juste apres le dernier point, « claire.exemple@hotmail. » / « fr » (30/12/2026). Recollee si elle
+// finit sa ligne et si la ligne suivante est une extension courante, rien d'autre.
+function coupeeApresPoint(ligne, suivante) {
+  const m = ligne.match(new RegExp('(?:^|[^' + CAR + '])([' + CAR + ']+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.)\\s*$'));
+  const ext = (suivante || '').trim();
+  return m && EXTENSIONS.has(ext.toLowerCase()) ? nettoyer(m[1] + ext) : '';
+}
+
+// v11.26.3 : les memes coupures, rendues par pdftotext sur une seule ligne : « claire.exemple @gmail.com », « claire.exemple@hotmail. fr ».
+// Plus strict, faute de fin de ligne pour le prouver : messagerie connue, .com, .fr ou .net, et un separateur ou un chiffre
+// dans le mot d'avant (« exemple @gmail.com » peut avoir perdu son debut). Rend la ligne recollee ; note chaque adresse dans `vues`.
+const RE_AVANT = new RegExp('(^|\\s)([' + CAR + ']*[._\\-0-9][' + CAR + ']*) @((?:' + FAI + ')\\.(?:com|fr|net))(?=\\s|$)', 'gi');
+const RE_APRES = new RegExp('(^|[^' + CAR + '])([' + CAR + ']+@(?:' + FAI + ')\\.) (com|fr|net)(?=\\s|$)', 'gi');
+function recollerLigne(ligne, vues) {
+  const noter = e => { vues.add(nettoyer(e)); return e; };
+  return ligne
+    .replace(RE_AVANT, (tout, bord, frag, dom) => (frag.replace(/[^A-Za-z]/g, '').length < 3 || /\.$/.test(frag) ? tout : bord + noter(frag + '@' + dom)))
+    .replace(RE_APRES, (tout, bord, debut, ext) => bord + noter(debut + ext));
+}
+
 // Premier email du texte, en trois passes, de la plus sure a la plus reconstruite.
 // Rend { email, marques } ; marques : 'RECOLLE' (morceau recolle), 'RECONSTRUIT' (arobase devinee).
 function lireEmail(texte) {
-  const lignes = String(texte || '').split(/\r?\n/);
+  const vues = new Set();
+  const lignes = String(texte || '').split(/\r?\n/).map(l => recollerLigne(l, vues));
 
   // 1) tel quel, avec recollage du debut de la partie locale
   for (let i = 0; i < lignes.length; i++) {
     const l = lignes[i];
+    // Avant les adresses entieres des lignes suivantes : sinon celle d'un employeur, plus bas, prend la place.
+    const coupee = coupeeAvantArobase(lignes[i - 1], l);
+    if (coupee) return { email: coupee, marques: ['RECOLLE'] };
     for (const m of l.matchAll(RE_EMAIL_LARGE)) {
       let email = m[0];
       const marques = [];
@@ -98,8 +146,11 @@ function lireEmail(texte) {
       if (!p && (!avant.trim() || /\s{2,}$/.test(avant))) p = prefixeLignePrecedente(lignes[i - 1], l, debut, email.split('@')[0]);
       if (p) { email = p + email; marques.push('RECOLLE'); }
       email = nettoyer(email);
+      if (vues.has(email) && !marques.length) marques.push('RECOLLE');
       if (email.includes('@')) return { email, marques };
     }
+    const finie = coupeeApresPoint(l, lignes[i + 1]);
+    if (finie) return { email: finie, marques: ['RECOLLE'] };
   }
 
   // 2) coupure parasite dans le domaine : « YAHO O.COM », « YAHO\nO.COM ».
