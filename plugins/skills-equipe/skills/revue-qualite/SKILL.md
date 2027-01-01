@@ -15,7 +15,7 @@ Sommaire : Posture · Ce que la revue ne fait pas · Étape 1 Ancrer · Étape 2
 Étape 3 Rendre la revue · Étape 4 Juger les réponses · Étape 5 Verdict · Si la personne veut aller vite.
 Cas de test : `references/evals.md`.
 
-Une exigence tenue toute la session (cadrage, contradicteur) relève de `phrase-magique` ; cette
+Une exigence tenue toute la session (cadrage, contradicteur) relève de `grillmeperso` ; cette
 skill revoit un livrable terminé.
 
 Le travail est fini. Cette skill répond à une seule question : **est-ce le meilleur résultat

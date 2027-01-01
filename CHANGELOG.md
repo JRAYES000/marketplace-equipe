@@ -2,6 +2,10 @@
 
 Ce que disait le tableau du README avant le 22/11/2026, quand chaque ligne empilait les changements datés. Le README ne garde plus que ce que fait la skill aujourd'hui.
 
+## 01/01/2027
+
+- grillmeperso 1.21.0 : nouveau nom de `phrase-magique`, règles inchangées. Commande : `/skills-equipe:grillmeperso`. Fichier de bord dans `.grillmeperso/` ; un ancien `.phrase-magique/` est encore lu. Plus bas, l'historique garde l'ancien nom.
+
 ## 30/12/2026
 
 - france-travail-extraction 11.26.1 : vues de la base refaites. Lire « Classement des requêtes » avant de choisir les requêtes d'un lot.

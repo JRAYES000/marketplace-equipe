@@ -53,7 +53,7 @@ indépendant à cinq petits.
 ## Activation et arrêt
 
 Sur déclencheur explicite uniquement. Confirmer en une ligne, puis router chaque
-demande suivante jusqu'à l'arrêt : « arrête le routage ». (« mode normal » arrête `phrase-magique`.)
+demande suivante jusqu'à l'arrêt : « arrête le routage ». (« mode normal » arrête `grillmeperso`.)
 
 ---
 
@@ -228,7 +228,7 @@ plancher).
 Le fil se compacte seul, vers 400 000 jetons. Sur un batch de plusieurs vagues, tenir à
 jour après chacune `handoff_YYYYMMDD_HHMM.md` (objectif global, fait / reste, chemins des
 fichiers produits, prochaines étapes précises), et le relire après un compactage. Sous `fonce` ou
-`phrase-magique`, leur fichier de bord en tient lieu : un seul fichier.
+`grillmeperso`, leur fichier de bord en tient lieu : un seul fichier.
 
 ### 7. Récurrence
 

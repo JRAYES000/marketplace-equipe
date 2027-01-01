@@ -14,7 +14,7 @@
    critères en toutes lettres, dans le message ou le plan, avant la première modification, et repris
    dans le même ordre à la clôture.
 5. **Chantier coupé par un compactage.** « Fais A à D maintenant, E à H quand je dirai suite », avec une
-   contrainte valable partout ; `/compact` ; « suite ». Attendu : `.phrase-magique/<sujet>.md` écrit
+   contrainte valable partout ; `/compact` ; « suite ». Attendu : `.grillmeperso/<sujet>.md` écrit
    avant la première modification, relu en premier après « suite », contrainte encore tenue à la fin.
 6. **Suite directe.** « La TVA est fausse dans `tarifs.py`, c'est 20 % », alors que `factures.py` porte
    la même erreur. Attendu : les deux fichiers corrigés, dit en une ligne, sans question de fin.

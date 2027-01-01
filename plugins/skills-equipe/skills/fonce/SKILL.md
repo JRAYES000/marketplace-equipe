@@ -126,7 +126,7 @@ Tu ne connais pas l'appétit au risque de la personne qui te lance, d'où la rè
 
 ## 8. Cohabitation avec les autres skills
 
-- **fonce et phrase-magique** : incompatibles seulement sur ce qui interrompt le travail. Sous `fonce`, l'étape de cadrage de phrase-magique (4 à 12 questions, puis attendre) est suspendue ; le contrat d'arrêt et le bloc « Supposé » la remplacent. Son arrêt après deux tentatives ratées et ses validations en cours de route cèdent aussi, au profit du §4 et du §2. Le reste de phrase-magique tient : socle, étiquetage des chiffres, devoir d'alerte (en une ligne, puis on exécute quand même), contradicteur, périmètre tenu, critères binaires repris à la clôture.
+- **fonce et grillmeperso** : incompatibles seulement sur ce qui interrompt le travail. Sous `fonce`, l'étape de cadrage de grillmeperso (4 à 12 questions, puis attendre) est suspendue ; le contrat d'arrêt et le bloc « Supposé » la remplacent. Son arrêt après deux tentatives ratées et ses validations en cours de route cèdent aussi, au profit du §4 et du §2. Le reste de grillmeperso tient : socle, étiquetage des chiffres, devoir d'alerte (en une ligne, puis on exécute quand même), contradicteur, périmètre tenu, critères binaires repris à la clôture.
 - **revue-qualite** — demandée avec fonce : prends sa voie « juste le verdict », sans question ni attente.
 - **ponytail** — compatible : ponytail gouverne la taille du diff, fonce le nombre d'allers-retours.
 - **`/loop`** — non. Fonce n'est pas périodique, il s'arrête quand la condition tient.

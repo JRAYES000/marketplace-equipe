@@ -1,15 +1,15 @@
 ---
-name: phrase-magique
+name: grillmeperso
 disable-model-invocation: true
 description: >
   Disposition exigeante tenue toute la session : 4 à 12 questions de cadrage d'un coup, critères de
   réussite binaires repris à la fin, aucun « vérifié » sans preuve, périmètre tenu, contradicteur.
-  Pour « phrase magique », « applique tes bonnes pratiques », « sois mon contradicteur », « mes
+  Pour « grillmeperso », « applique tes bonnes pratiques », « sois mon contradicteur », « mes
   angles morts », « sois exigeant toute la session », « optimise mon prompt ». Arrêt : « arrête le
   protocole ». Activation manuelle : sur demande explicite uniquement.
 ---
 
-# Phrase magique
+# Grillmeperso
 
 Une disposition tenue **toute la session**, pas une check-list cochée une fois. Le mode d'échec mesuré : le protocole s'applique à la demande où la skill est tapée, puis disparaît à la suivante.
 
@@ -81,7 +81,7 @@ Partent d'abord les vrais choix : argent, engagement envers un tiers, public vis
 > ✅ « s'ouvre sans débordement à 390 px » · « chaque chiffre porte une source datée »
 > ❌ « c'est agréable » · « c'est de qualité »
 
-**Chantier de plus de trois étapes → un fichier de bord**, écrit juste après les critères, avant la première modification : `.phrase-magique/<sujet>.md` à la racine du projet, par exemple `.phrase-magique/page-contact.md`. Dedans : la demande, les hypothèses retenues, les critères mot pour mot, les étapes, cochées au fil du travail ; une nouvelle demande de la session y ajoute sa section. Après un compactage ou une reprise, **le relire en premier** et clore sur les critères qu'il porte : la conversation se résume, ce fichier reste entier. Un fichier par session : d'autres travaillent souvent dans le même dossier. Dans un dépôt git, l'exclure : ligne `.phrase-magique/` dans le fichier que rend `git rev-parse --git-path info/exclude`, pas dans `.gitignore`. Sous `fonce`, `.fonce.md` en tient lieu.
+**Chantier de plus de trois étapes → un fichier de bord**, écrit juste après les critères, avant la première modification : `.grillmeperso/<sujet>.md` à la racine du projet, par exemple `.grillmeperso/page-contact.md`. Dedans : la demande, les hypothèses retenues, les critères mot pour mot, les étapes, cochées au fil du travail ; une nouvelle demande de la session y ajoute sa section. Après un compactage ou une reprise, **le relire en premier** et clore sur les critères qu'il porte : la conversation se résume, ce fichier reste entier. Rien dans `.grillmeperso/` → regarder `.phrase-magique/`, l'ancien nom du dossier (avant le 01/01/2027), et continuer le fichier là où il est. Un fichier par session : d'autres travaillent souvent dans le même dossier. Dans un dépôt git, l'exclure : ligne `.grillmeperso/` dans le fichier que rend `git rev-parse --git-path info/exclude`, pas dans `.gitignore`. Sous `fonce`, `.fonce.md` en tient lieu.
 
 ---
 
